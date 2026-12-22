@@ -1,3 +1,12 @@
+/* Phones keep :hover on after a tap, so it's only for real pointers */
+@mixin hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @content;
+    }
+  }
+}
+
 /* Colors from Chakra UI */
 :root {
   --purple-50: #faf5ff;
@@ -14,11 +23,17 @@
   --green-shadow: #b2f5ea;
   --red: #c53030;
   --red-shadow: #fed7d7;
+  --ease-out: cubic-bezier(0.25, 1, 0.3, 1);
 }
 
 html {
+  color-scheme: light;
   /* Same width with and without a scrollbar */
   scrollbar-gutter: stable;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  /* Pulling to refresh would lose the game */
+  overscroll-behavior: none;
 }
 body {
   background-color: var(--purple-50);
@@ -46,12 +61,19 @@ h3 {
 
 button {
   cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .main-container {
   max-width: 500px;
   margin: 0 auto;
-  padding: 2em min(2.5em, 11vw) 3em;
+  padding: calc(2em + env(safe-area-inset-top, 0px))
+    calc(min(2.5em, 11vw) + env(safe-area-inset-right, 0px))
+    calc(3em + env(safe-area-inset-bottom, 0px))
+    calc(min(2.5em, 11vw) + env(safe-area-inset-left, 0px));
 }
 
 /* Home */
@@ -71,7 +93,7 @@ img {
 }
 
 .home {
-  padding-top: 5em;
+  padding-top: calc(5em + env(safe-area-inset-top, 0px));
 
   header {
     mark {
@@ -103,11 +125,15 @@ img {
     border-radius: 15px;
     padding: 0.6rem 1.5rem;
     box-shadow: 0px 5px 16px var(--purple-100);
-    transition: box-shadow 0.2s cubic-bezier(0.25, 1, 0.3, 1),
-      background-color 0.2s cubic-bezier(0.25, 1, 0.3, 1);
+    transition: box-shadow 0.2s var(--ease-out),
+      background-color 0.2s var(--ease-out),
+      transform 0.15s var(--ease-out);
 
-    &:hover {
+    @include hover {
       box-shadow: 0px 5px 10px var(--purple-200);
+    }
+    &:active {
+      transform: scale(0.97);
     }
     &[aria-pressed="true"] {
       color: white;
@@ -153,10 +179,9 @@ img {
     font: inherit;
     color: inherit;
     background-color: transparent;
-    animation: 0.3s ease-in-out both fade-in;
+    animation: 0.3s ease-in-out backwards fade-in;
 
-    &:hover,
-    &:focus {
+    @mixin raised {
       .image-container {
         transform: scale(1.1);
       }
@@ -164,10 +189,19 @@ img {
         filter: blur(25px);
       }
     }
+    @include hover {
+      @include raised;
+    }
+    &:focus-visible {
+      @include raised;
+    }
+    &:active .image-container {
+      transform: scale(0.97);
+    }
 
     .image-container {
       position: relative;
-      transition: transform 0.2s cubic-bezier(0.25, 1, 0.3, 1);
+      transition: transform 0.2s var(--ease-out);
 
       .album-cover,
       .album-cover-shadow {
@@ -182,7 +216,7 @@ img {
         top: 7px;
         left: 0;
         filter: blur(15px);
-        transition: filter 0.2s cubic-bezier(0.25, 1, 0.3, 1);
+        transition: filter 0.2s var(--ease-out);
         opacity: 0.7;
         user-select: none;
         z-index: -1;
@@ -236,6 +270,10 @@ img {
     width: 1.3em;
     height: 1.3em;
     fill: var(--purple-600);
+    transition: transform 0.15s var(--ease-out);
+  }
+  &:active svg {
+    transform: scale(0.9);
   }
 }
 
@@ -358,11 +396,14 @@ img {
     border-radius: 50%;
     color: white;
     background-color: var(--purple-500);
-    transition: background-color 0.2s cubic-bezier(0.25, 1, 0.3, 1);
+    transition: background-color 0.2s var(--ease-out),
+      transform 0.15s var(--ease-out);
 
-    &:hover,
-    &:focus {
+    @include hover {
       background-color: var(--purple-400);
+    }
+    &:active {
+      transform: scale(0.95);
     }
     svg {
       width: 1.8rem;
@@ -391,7 +432,7 @@ img {
 }
 
 .options button {
-  animation: 0.3s ease-in-out both fade-in;
+  animation: 0.3s ease-in-out backwards fade-in;
   &.option {
     border: 0;
     font: inherit;
@@ -405,11 +446,15 @@ img {
     color: var(--purple-700);
     padding: 0.6rem 1rem;
     margin-bottom: 0.9em;
-    transition: box-shadow 0.2s cubic-bezier(0.25, 1, 0.3, 1);
+    transition: box-shadow 0.2s var(--ease-out),
+      transform 0.15s var(--ease-out);
     position: relative;
 
-    &:hover {
+    @include hover {
       box-shadow: 0px 5px 10px var(--purple-200);
+    }
+    &:active {
+      transform: scale(0.98);
     }
 
     &.correct {
@@ -454,7 +499,7 @@ img {
   &.expanded {
     visibility: visible;
     opacity: 1;
-    transition: opacity 0.3s cubic-bezier(0.25, 1, 0.3, 1);
+    transition: opacity 0.3s var(--ease-out);
   }
 }
 
@@ -495,15 +540,16 @@ img {
   width: fit-content;
   margin: 2rem auto;
   box-shadow: 0px 5px 16px var(--purple-200);
-  transition: box-shadow 0.2s cubic-bezier(0.25, 1, 0.3, 1),
-    background-color 0.2s cubic-bezier(0.25, 1, 0.3, 1);
+  transition: box-shadow 0.2s var(--ease-out),
+    background-color 0.2s var(--ease-out),
+    transform 0.15s var(--ease-out);
 
-  &:hover,
-  &:focus {
+  @include hover {
     background-color: var(--purple-400);
     box-shadow: 0px 5px 16px var(--purple-400);
   }
   &:active {
+    transform: scale(0.97);
     background-color: var(--purple-700);
     box-shadow: 0px 5px 16px var(--purple-200);
   }
