@@ -217,7 +217,7 @@ test("plays the daily challenge once, across visits", async () => {
 
   await visit(/5\/5 · 1,500 pts/)
   screen.getByText("✅✅✅✅✅")
-  await user.click(screen.getByRole("button", { name: "Share result" }))
+  await user.click(screen.getByRole("button", { name: "Copy as text" }))
   await screen.findByRole("button", { name: "Copied!" })
   expect(writeText.mock.calls[0][0]).toContain("✅✅✅✅✅")
   vi.unstubAllGlobals()
