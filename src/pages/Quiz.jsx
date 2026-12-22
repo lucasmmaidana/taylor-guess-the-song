@@ -1,9 +1,9 @@
 import { useEffect, useRef } from "react"
 import { ROUNDS } from "../config"
 import AlbumChip from "../components/AlbumChip"
+import Clue from "../components/Clue"
 import ErrorMessage from "../components/ErrorMessage"
 import ExitButton from "../components/ExitButton"
-import Lyrics from "../components/Lyrics"
 import Option from "../components/Option"
 import RoundCounter from "../components/RoundCounter"
 
@@ -21,7 +21,7 @@ function getOptionState(option, { selected, question }) {
 }
 
 function Quiz({ game }) {
-  const { album, question, round, selected, status } = game
+  const { album, mode, question, round, selected, status } = game
   const isAnswered = selected !== null
   const bottomRef = useRef(null)
 
@@ -42,7 +42,7 @@ function Quiz({ game }) {
           <AlbumChip album={album} />
           <RoundCounter current={round} total={ROUNDS} />
         </header>
-        {status !== "error" && <Lyrics lines={question?.lines} />}
+        {status !== "error" && <Clue mode={mode} clue={question?.clue} />}
       </div>
       {status === "error" && (
         <ErrorMessage onRetry={game.retry}>

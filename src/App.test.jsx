@@ -10,7 +10,8 @@ const json = (body) => new Response(JSON.stringify(body))
 let failing
 let withoutLyrics
 
-/* The lyrics of each fake song are "<title> a" and "<title> b" */
+/* The lyrics of each fake song say its title and then "hint <index>" twice.
+   Its preview is "<index>.m4a" */
 function fakeFetch(input) {
   const url = new URL(input)
   if (failing.some((part) => input.includes(part))) {
@@ -21,7 +22,9 @@ function fakeFetch(input) {
     return Promise.resolve(
       title === withoutLyrics
         ? new Response("{}", { status: 404 })
-        : json({ lyrics: `${title} a\n${title} b` })
+        : json({
+            lyrics: `oh, ${title}!\nhint ${TITLES.indexOf(title)}\nhint ${TITLES.indexOf(title)}`,
+          })
     )
   }
   if (url.searchParams.get("entity") === "song") {
@@ -29,6 +32,7 @@ function fakeFetch(input) {
       kind: "song",
       trackId,
       trackName,
+      previewUrl: `https://example.com/${trackId}.m4a`,
     }))
     return Promise.resolve(json({ results: [{ kind: undefined }, ...results] }))
   }
@@ -40,10 +44,16 @@ function fakeFetch(input) {
   return Promise.resolve(json({ results }))
 }
 
-const currentAnswer = async () =>
-  (await screen.findByText(/ a/, { selector: ".lyrics p" })).textContent.split(
-    " "
-  )[0]
+async function currentAnswer() {
+  const clue = await screen.findByText(/hint/)
+  expect(clue.textContent).not.toContain("oh")
+  return TITLES[clue.textContent.at(-1)]
+}
+
+const getOptions = () =>
+  screen
+    .getAllByRole("button")
+    .filter((button) => button.classList.contains("option"))
 
 beforeEach(() => {
   failing = []
@@ -71,9 +81,7 @@ test("plays a whole game without repeating songs", async () => {
   for (let round = 1; round <= ROUNDS; round++) {
     const answer = await currentAnswer()
     asked.push(answer)
-    const options = screen
-      .getAllByRole("button")
-      .filter((button) => button.classList.contains("option"))
+    const options = getOptions()
     expect(options).toHaveLength(3)
     // Miss the first round, guess the rest
     const isRight = round > 1
@@ -107,4 +115,32 @@ test("recovers when the lyrics fail to load", async () => {
   failing = []
   await userEvent.click(retry)
   await currentAnswer()
+})
+
+test("plays a game in audio mode", async () => {
+  const play = vi
+    .spyOn(HTMLMediaElement.prototype, "play")
+    .mockImplementation(async function () {
+      this.dispatchEvent(new Event("play"))
+    })
+  vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(function () {
+    this.dispatchEvent(new Event("pause"))
+  })
+  render(<App />)
+  await userEvent.click(screen.getByRole("button", { name: "Audio" }))
+  await userEvent.click((await screen.findAllByRole("button", { name: /Album/ }))[0])
+
+  for (let round = 1; round <= ROUNDS; round++) {
+    // It starts on its own
+    await userEvent.click(await screen.findByRole("button", { name: "Stop" }))
+    screen.getByRole("button", { name: "Play" })
+    expect(play).toHaveBeenCalledTimes(round)
+    const answer = TITLES[document.querySelector("audio").src.at(-5)]
+    await userEvent.click(
+      getOptions().find((option) => option.textContent === answer)
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Next song" }))
+  }
+  screen.getByText("5 / 5")
+  expect(fetch.mock.calls.flat().join()).not.toContain("lyrics.ovh")
 })

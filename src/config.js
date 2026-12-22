@@ -1,6 +1,13 @@
 export const ARTIST = "Taylor Swift"
 export const ROUNDS = 5
 export const OPTIONS_PER_ROUND = 3
+/* How much of each song is played in audio mode, in seconds (30 at most) */
+export const CLIP_SECONDS = 10
+
+export const MODES = [
+  { id: "lyrics", label: "Lyrics" },
+  { id: "audio", label: "Audio" },
+]
 
 /* iTunes collection ids. One edition per album, in release order */
 export const ALBUM_IDS = [

@@ -3,6 +3,7 @@ import { ROUNDS } from "../config"
 export const initialState = {
   screen: "home", // home | quiz | over
   status: "loading", // loading | ready | error (of the current question)
+  mode: null, // one of MODES
   album: null,
   question: null,
   selected: null,
@@ -13,7 +14,12 @@ export const initialState = {
 export function gameReducer(state, action) {
   switch (action.type) {
     case "started":
-      return { ...initialState, screen: "quiz", album: action.album }
+      return {
+        ...initialState,
+        screen: "quiz",
+        mode: action.mode,
+        album: action.album,
+      }
     case "questionRequested":
       return { ...state, status: "loading" }
     case "questionLoaded":

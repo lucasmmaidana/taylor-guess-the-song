@@ -1,25 +1,24 @@
-import { ARTIST, OPTIONS_PER_ROUND, ROUNDS } from "../config"
-import { fetchLyrics } from "../api/lyrics"
-import { randomInt, shuffle } from "./random"
+import { OPTIONS_PER_ROUND, ROUNDS } from "../config"
+import { shuffle } from "./random"
 
 const MAX_FAILURES = 3
 
-export function createQuestion(song, songs, lyrics) {
+function createQuestion(song, songs, clue) {
   const others = shuffle(songs.filter(({ id }) => id !== song.id))
-  const start = randomInt(lyrics.length - 1)
   return {
     answer: song.title,
     options: shuffle([song, ...others.slice(0, OPTIONS_PER_ROUND - 1)]).map(
       ({ title }) => title
     ),
-    lines: lyrics.slice(start, start + 2),
+    clue,
   }
 }
 
 /* Serves the questions of one game, never asking for the same song twice.
    While a round is being played the next one is already loading.
-   `loadSongs` decides which songs take part, e.g. those of an album. */
-export function createQuestionQueue(loadSongs) {
+   `loadSongs` decides which songs take part, e.g. those of an album, and
+   `getClue` what is shown of each one. */
+export function createQuestionQueue(loadSongs, getClue) {
   let songs = null
   let pending = []
   let upcoming = null
@@ -34,15 +33,15 @@ export function createQuestionQueue(loadSongs) {
     while (pending.length > 0) {
       const song = pending.pop()
       try {
-        const lyrics = await fetchLyrics(ARTIST, song.title)
-        if (lyrics.length >= 2) return createQuestion(song, songs, lyrics)
+        const clue = await getClue(song)
+        if (clue) return createQuestion(song, songs, clue)
       } catch (error) {
         pending.unshift(song)
         failures += 1
         if (failures === MAX_FAILURES) throw error
       }
     }
-    throw new Error("There are no songs left with lyrics")
+    throw new Error("There are no songs left to ask about")
   }
 
   return {

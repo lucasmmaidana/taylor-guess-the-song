@@ -75,6 +75,32 @@ img {
   }
 }
 
+.mode-picker {
+  display: flex;
+  gap: 0.8em;
+  margin-bottom: 2.5em;
+
+  button {
+    border: 0;
+    font: inherit;
+    color: var(--purple-700);
+    background: #ffffff;
+    border-radius: 15px;
+    padding: 0.6rem 1.5rem;
+    box-shadow: 0px 5px 16px var(--purple-100);
+    transition: box-shadow 0.2s cubic-bezier(0.25, 1, 0.3, 1),
+      background-color 0.2s cubic-bezier(0.25, 1, 0.3, 1);
+
+    &:hover {
+      box-shadow: 0px 5px 10px var(--purple-200);
+    }
+    &[aria-pressed="true"] {
+      color: white;
+      background-color: var(--purple-500);
+    }
+  }
+}
+
 .albums-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(8em, 1fr));
@@ -256,7 +282,7 @@ img {
   }
 }
 
-.quizz .lyrics {
+.quizz .clue {
   background: var(--purple-100);
   border-radius: 15px;
   font-family: Merriweather;
@@ -268,6 +294,48 @@ img {
   line-height: 150%;
   p {
     margin: 0;
+  }
+}
+
+.audio-player {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+
+  .play-button {
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border: 0;
+    border-radius: 50%;
+    color: white;
+    background-color: var(--purple-500);
+    transition: background-color 0.2s cubic-bezier(0.25, 1, 0.3, 1);
+
+    &:hover,
+    &:focus {
+      background-color: var(--purple-400);
+    }
+    svg {
+      width: 1.8rem;
+      height: 1.8rem;
+    }
+  }
+  .progress {
+    flex-grow: 1;
+    height: 0.5rem;
+    border-radius: 0.25rem;
+    overflow: hidden;
+    background: #ffffff;
+  }
+  .bar {
+    height: 100%;
+    background-color: var(--purple-500);
+    transform-origin: left;
+    transition: transform 0.25s linear;
   }
 }
 

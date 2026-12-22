@@ -1,12 +1,12 @@
 ![Project cover Guess the song](https://1.bp.blogspot.com/-QW5Z3zsVStc/YBR5h3STYFI/AAAAAAACb1Q/7vBzpdgsD0AzLpDwMRS0lPrgPY_ZpjffgCLcBGAsYHQ/s2000/social.png)
 
 # Guess the song - Taylor Swift
-Quiz game made with React and Vite: read two lines of a song and guess which one it is.
+Quiz game made with React and Vite: read two lines of a song, or listen to a few seconds of it, and guess which one it is.
 
 [**📱 Prototype in Figma**](https://www.figma.com/proto/F36sSIDponxiFMix3ALfK2/Guess-the-Song-Taylor-Swift?node-id=1%3A3&scaling=scale-down)
 
 ### APIs
-* [iTunes Search API](https://performance-partners.apple.com/search-api) for albums and songs (no API key needed)
+* [iTunes Search API](https://performance-partners.apple.com/search-api) for albums, songs and audio previews (no API key needed)
 * [lyrics.ovh](https://lyricsovh.docs.apiary.io/) for lyrics
 
 > **You can change the artist, the albums and the number of rounds in `src/config.js`**

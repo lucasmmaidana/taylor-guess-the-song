@@ -1,4 +1,6 @@
+import { useState } from "react"
 import "./App.scss"
+import { MODES } from "./config"
 import { useAlbums } from "./hooks/useAlbums"
 import { useGame } from "./hooks/useGame"
 import Home from "./pages/Home"
@@ -8,6 +10,7 @@ import Quiz from "./pages/Quiz"
 function App() {
   const albums = useAlbums()
   const game = useGame()
+  const [mode, setMode] = useState(MODES[0].id)
 
   switch (game.screen) {
     case "quiz":
@@ -15,7 +18,14 @@ function App() {
     case "over":
       return <Over game={game} />
     default:
-      return <Home {...albums} onSelect={game.start} />
+      return (
+        <Home
+          {...albums}
+          mode={mode}
+          onModeChange={setMode}
+          onSelect={(album) => game.start(album, mode)}
+        />
+      )
   }
 }
 

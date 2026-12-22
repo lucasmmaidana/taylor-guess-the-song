@@ -35,11 +35,11 @@ export async function fetchAlbums(ids) {
 export async function fetchSongs(albumId) {
   const results = await lookup({ id: albumId, entity: "song" })
   const songs = new Map()
-  for (const { kind, trackId, trackName } of results) {
+  for (const { kind, trackId, trackName, previewUrl } of results) {
     if (kind !== "song") continue
     const title = cleanTitle(trackName)
     const key = title.toLowerCase()
-    if (!songs.has(key)) songs.set(key, { id: trackId, title })
+    if (!songs.has(key)) songs.set(key, { id: trackId, title, previewUrl })
   }
   return [...songs.values()]
 }

@@ -1,6 +1,7 @@
 import { useReducer, useRef } from "react"
 import { ROUNDS } from "../config"
 import { fetchSongs } from "../api/itunes"
+import { getClue } from "../game/clues"
 import { createQuestionQueue } from "../game/questions"
 import { gameReducer, initialState } from "../game/reducer"
 
@@ -23,9 +24,12 @@ export function useGame() {
     }
   }
 
-  function start(album) {
-    queueRef.current = createQuestionQueue(() => fetchSongs(album.id))
-    dispatch({ type: "started", album })
+  function start(album, mode) {
+    queueRef.current = createQuestionQueue(
+      () => fetchSongs(album.id),
+      getClue[mode]
+    )
+    dispatch({ type: "started", album, mode })
     loadQuestion()
   }
 
