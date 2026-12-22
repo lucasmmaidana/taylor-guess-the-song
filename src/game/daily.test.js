@@ -17,6 +17,7 @@ test("numbers the days from the first challenge", () => {
 const answers = [true, true, false, true, true].map((isCorrect, i) => ({
   title: `Song ${i}`,
   isCorrect,
+  points: isCorrect ? 100 : 0,
 }))
 
 test("the shared result doesn't give the songs away", () => {
@@ -34,6 +35,6 @@ test("saves and loads, ignoring broken data", () => {
   const daily = { lyrics: { date: DAILY_START, answers } }
   saveDaily(daily)
   expect(loadDaily()).toEqual(daily)
-  saveDaily({ ...daily, audio: { date: DAILY_START, answers: [1] }, other: 1 })
+  saveDaily({ ...daily, audio: { date: DAILY_START, answers: [{ ...answers[0], points: "1" }] }, other: 1 })
   expect(loadDaily()).toEqual(daily)
 })

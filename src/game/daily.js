@@ -29,7 +29,10 @@ export const getDailyAnswers = (daily, mode, date) =>
   daily[mode]?.date === date ? daily[mode].answers : []
 
 const isAnswer = (answer) =>
-  typeof answer?.title === "string" && typeof answer.isCorrect === "boolean"
+  typeof answer?.title === "string" &&
+  typeof answer.isCorrect === "boolean" &&
+  // The first ones didn't have them
+  (answer.points === undefined || Number.isInteger(answer.points))
 
 export function loadDaily() {
   const saved = load("daily")

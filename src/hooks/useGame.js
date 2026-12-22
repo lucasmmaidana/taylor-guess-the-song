@@ -70,8 +70,8 @@ export function useGame() {
     if (state.round < ROUNDS) loadQuestion()
   }
 
-  function answer(option) {
-    dispatch({ type: "answered", option })
+  function answer(option, seconds) {
+    dispatch({ type: "answered", option, seconds })
   }
 
   function exit() {

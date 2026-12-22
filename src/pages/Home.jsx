@@ -68,9 +68,10 @@ function Home({
         <h3>How to play</h3>
         <p>
           Read two lines of a {ARTIST} song, or listen to {CLIP_SECONDS} seconds
-          of it, and choose its title out of {OPTIONS_PER_ROUND}. Play one of
-          her {ALBUMS.length} albums or all of them at once, and come back every
-          day for a new challenge with the same songs for everybody.
+          of it, and choose its title out of {OPTIONS_PER_ROUND}. The faster you
+          answer, the more points you get. Play one of her {ALBUMS.length} albums
+          or all of them at once, and come back every day for a new challenge
+          with the same songs for everybody.
         </p>
       </footer>
     </div>

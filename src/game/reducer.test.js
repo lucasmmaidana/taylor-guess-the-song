@@ -10,7 +10,13 @@ const start = (id = 1, mode = "lyrics") => ({
   mode,
 })
 const load = { type: "questionLoaded", question: { answer: "yes" } }
-const answer = (option) => ({ type: "answered", option })
+// Worth 100 points
+const SECONDS = 50 / 9
+const answer = (option, seconds = SECONDS) => ({
+  type: "answered",
+  option,
+  seconds,
+})
 const next = { type: "roundFinished" }
 const round = (option) => [load, answer(option), next]
 const game = (...options) => options.flatMap(round)
@@ -124,4 +130,13 @@ test("the daily challenge doesn't touch the streak of the other games", () => {
   const challenge = run(playing, daily(), load, answer("yes"))
   expect(challenge).toMatchObject({ streak: 1, score: 100 })
   expect(run(challenge, next, load, answer("no"), { type: "exited" }).streak).toBe(3)
+})
+
+test("a faster answer gives more points, also in the daily challenge", () => {
+  const state = createInitialState(nothingSaved)
+  const fast = run(state, daily(), load, answer("yes", 0), next)
+  const slow = run(fast, load, answer("yes", 60))
+  expect(slow).toMatchObject({ points: 20 * 2, score: 200 + 40 })
+  // The same after coming back
+  expect(run(slow, { type: "exited" }, daily()).score).toBe(240)
 })

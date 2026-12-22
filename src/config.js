@@ -6,8 +6,12 @@ export const CLIP_SECONDS = 10
 /* How long the answer is shown before the next song starts on its own */
 export const NEXT_SONG_SECONDS = 4
 
-/* A correct song gives POINTS times the current streak, up to MAX_MULTIPLIER */
-export const POINTS = 100
+/* A correct song gives MAX_POINTS if it's answered at once. They go down to
+   MIN_POINTS in SLOWEST_SECONDS, and are multiplied by the current streak, up
+   to MAX_MULTIPLIER */
+export const MAX_POINTS = 200
+export const MIN_POINTS = 20
+export const SLOWEST_SECONDS = 10
 export const MAX_MULTIPLIER = 5
 
 /* The first one is selected at the start */
