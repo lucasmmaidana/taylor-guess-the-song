@@ -1,18 +1,12 @@
-import React, { useContext } from "react"
-
-import { Context } from "../Context"
-
-function AlbumCard({ album }) {
-  const { startGame } = useContext(Context)
-
+function AlbumCard({ album, onSelect }) {
   return (
-    <button className="album-card" onClick={() => startGame(album)}>
+    <button className="album-card" onClick={() => onSelect(album)}>
       <div className="image-container">
         <img className="album-cover-shadow" src={album.thumbUrl} alt="" />
         <img
           className="album-cover"
           src={album.coverUrl}
-          alt={album.name + " cover"}
+          alt={`${album.name} cover`}
           height="153"
           width="153"
         />

@@ -1,0 +1,52 @@
+import { useReducer, useRef } from "react"
+import { ROUNDS } from "../config"
+import { fetchSongs } from "../api/itunes"
+import { createQuestionQueue } from "../game/questions"
+import { gameReducer, initialState } from "../game/reducer"
+
+export function useGame() {
+  const [state, dispatch] = useReducer(gameReducer, initialState)
+  const queueRef = useRef(null)
+
+  async function loadQuestion() {
+    const queue = queueRef.current
+    // The player may leave, or start another game, before the answer arrives
+    const dispatchIfCurrent = (action) => {
+      if (queueRef.current === queue) dispatch(action)
+    }
+    try {
+      const question = await queue.next()
+      dispatchIfCurrent({ type: "questionLoaded", question })
+    } catch (error) {
+      console.error(error)
+      dispatchIfCurrent({ type: "questionFailed" })
+    }
+  }
+
+  function start(album) {
+    queueRef.current = createQuestionQueue(() => fetchSongs(album.id))
+    dispatch({ type: "started", album })
+    loadQuestion()
+  }
+
+  function retry() {
+    dispatch({ type: "questionRequested" })
+    loadQuestion()
+  }
+
+  function nextRound() {
+    dispatch({ type: "roundFinished" })
+    if (state.round < ROUNDS) loadQuestion()
+  }
+
+  function answer(option) {
+    dispatch({ type: "answered", option })
+  }
+
+  function exit() {
+    queueRef.current = null
+    dispatch({ type: "exited" })
+  }
+
+  return { ...state, start, retry, nextRound, answer, exit }
+}

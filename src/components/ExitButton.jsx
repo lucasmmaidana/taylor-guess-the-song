@@ -1,16 +1,8 @@
-import React, { useContext } from "react"
-import { Context } from "../Context"
-
-function Exit({ song }) {
-  const { restartGame } = useContext(Context)
+function ExitButton({ onClick }) {
   return (
-    <button
-      onClick={() => {
-        restartGame()
-      }}
-      className="exit-button"
-    >
+    <button className="exit-button" aria-label="Exit" onClick={onClick}>
       <svg
+        aria-hidden="true"
         width="24"
         height="24"
         viewBox="0 0 24 24"
@@ -26,4 +18,4 @@ function Exit({ song }) {
   )
 }
 
-export default Exit
+export default ExitButton
