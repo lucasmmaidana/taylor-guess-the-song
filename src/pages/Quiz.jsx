@@ -24,15 +24,19 @@ function Quiz({ game }) {
   const { album, mode, question, round, selected, status } = game
   const isAnswered = selected !== null
   const bottomRef = useRef(null)
+  const nextRef = useRef(null)
 
   /* Each round starts from its clue */
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" })
   }, [round])
 
-  /* Reveal the "Next song" button on small screens */
+  /* Reveal the "Next song" button on small screens, and focus it: the option
+     that had the focus is now disabled */
   useEffect(() => {
-    if (isAnswered) bottomRef.current?.scrollIntoView()
+    if (!isAnswered) return
+    nextRef.current.focus({ preventScroll: true })
+    bottomRef.current.scrollIntoView()
   }, [isAnswered])
 
   return (
@@ -67,7 +71,11 @@ function Quiz({ game }) {
             <div
               className={`next-song-container ${isAnswered ? "expanded" : ""}`}
             >
-              <button className="button-primary" onClick={game.nextRound}>
+              <button
+                ref={nextRef}
+                className="button-primary"
+                onClick={game.nextRound}
+              >
                 Next song
               </button>
             </div>

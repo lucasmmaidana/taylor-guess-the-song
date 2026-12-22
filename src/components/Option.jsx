@@ -3,10 +3,9 @@ const CROSS =
 const TICK =
   "M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
 
-function Icon({ className, path }) {
+function Icon({ path }) {
   return (
     <svg
-      className={className}
       aria-hidden="true"
       viewBox="0 0 20 20"
       fill="currentColor"
@@ -21,8 +20,8 @@ function Option({ children, state, disabled, onClick }) {
   return (
     <button className={`option ${state}`} disabled={disabled} onClick={onClick}>
       {children}
-      {state === "incorrect" && <Icon className="cross" path={CROSS} />}
-      {state === "correct" && <Icon className="tick" path={TICK} />}
+      {state === "incorrect" && <Icon path={CROSS} />}
+      {state === "correct" && <Icon path={TICK} />}
     </button>
   )
 }

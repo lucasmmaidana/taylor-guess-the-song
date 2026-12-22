@@ -47,6 +47,10 @@ h1,
 h2 {
   font-family: "Merriweather", "Merriweather Fallback", serif;
 }
+h1,
+.album--title {
+  text-wrap: balance;
+}
 h1 {
   font-size: 2em;
   color: var(--purple-700);
@@ -67,6 +71,11 @@ button {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+
+  &:focus-visible {
+    outline: 3px solid var(--purple-300);
+    outline-offset: 3px;
+  }
 }
 
 .main-container {
@@ -212,6 +221,10 @@ img {
         width: 100%;
         aspect-ratio: 1;
         object-fit: cover;
+      }
+      /* Until the image loads */
+      .album-cover {
+        background-color: var(--purple-100);
       }
       .album-cover-shadow {
         position: absolute;
@@ -447,9 +460,10 @@ img {
     border-radius: 15px;
     font-size: 1.3em;
     color: var(--purple-700);
-    padding: 0.6rem 1rem;
+    /* Room for the icon, so the title doesn't wrap again when it appears */
+    padding: 0.6rem 1.8em 0.6rem 1rem;
     margin-bottom: 0.9em;
-    transition: box-shadow 0.2s var(--ease-out),
+    transition: box-shadow 0.2s var(--ease-out), color 0.2s ease,
       transform 0.15s var(--ease-out);
     position: relative;
 
@@ -463,18 +477,10 @@ img {
     &.correct {
       color: var(--green);
       box-shadow: 0px 5px 16px var(--green-shadow);
-      padding-right: 1.8em;
-      svg.tick {
-        visibility: visible;
-      }
     }
     &.incorrect {
       color: var(--red);
       box-shadow: 0px 5px 16px var(--red-shadow);
-      padding-right: 1.8em;
-      svg.cross {
-        visibility: visible;
-      }
     }
 
     &.disabled {
@@ -490,8 +496,13 @@ img {
       width: 1.3em;
       position: absolute;
       right: 0.6em;
-      visibility: hidden;
       top: 0.6em;
+      transition: opacity 0.2s var(--ease-out), transform 0.2s var(--ease-out);
+
+      @starting-style {
+        opacity: 0;
+        transform: scale(0.8);
+      }
     }
   }
 }
@@ -578,6 +589,7 @@ img {
   .next-song-container,
   .mode-picker button,
   .option,
+  .option svg,
   .play-button,
   .button-primary,
   .exit-button svg {
