@@ -1,5 +1,6 @@
-import { ALBUM_IDS, ARTIST } from "../config"
+import { ALBUMS, ARTIST } from "../config"
 import AlbumCard from "../components/AlbumCard"
+import AlbumPlaceholder from "../components/AlbumPlaceholder"
 import ErrorMessage from "../components/ErrorMessage"
 import ModePicker from "../components/ModePicker"
 
@@ -22,8 +23,8 @@ function Home({ albums, status, retry, mode, onModeChange, onSelect }) {
         ) : (
           <div className="albums-list">
             {status === "loading"
-              ? ALBUM_IDS.map((id) => (
-                  <div key={id} className="album-placeholder"></div>
+              ? ALBUMS.map(({ id, name }) => (
+                  <AlbumPlaceholder key={id} name={name} />
                 ))
               : albums.map((album) => (
                   <AlbumCard key={album.id} album={album} onSelect={onSelect} />

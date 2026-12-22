@@ -1,0 +1,44 @@
+@import "@fontsource/merriweather/latin-400-italic.css";
+@import "@fontsource/merriweather/latin-700.css";
+@import "@fontsource/merriweather/latin-900.css";
+@import "@fontsource/poppins/latin-600.css";
+
+/* Arial with the measures of each web font, so that text doesn't move when
+   they load. Values computed from the font files, comparing average widths */
+@font-face {
+  font-family: "Merriweather Fallback";
+  font-style: italic;
+  font-weight: 400;
+  src: local("Arial Italic"), local("Arial-ItalicMT"), local("Liberation Sans Italic");
+  size-adjust: 101.11%;
+  ascent-override: 97.32%;
+  descent-override: 27%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Merriweather Fallback";
+  font-weight: 700;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+  size-adjust: 102.57%;
+  ascent-override: 95.94%;
+  descent-override: 26.62%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Merriweather Fallback";
+  font-weight: 900;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+  size-adjust: 104.19%;
+  ascent-override: 94.44%;
+  descent-override: 26.2%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Poppins Fallback";
+  font-weight: 600;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+  size-adjust: 104.92%;
+  ascent-override: 100.08%;
+  descent-override: 33.36%;
+  line-gap-override: 9.53%;
+}

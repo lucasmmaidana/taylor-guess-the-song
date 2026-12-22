@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { ALBUM_IDS } from "../config"
+import { ALBUMS } from "../config"
 import { fetchAlbums } from "../api/itunes"
 
 export function useAlbums() {
@@ -9,7 +9,7 @@ export function useAlbums() {
 
   useEffect(() => {
     let isCurrent = true
-    fetchAlbums(ALBUM_IDS)
+    fetchAlbums(ALBUMS.map(({ id }) => id))
       .then((loaded) => {
         if (!isCurrent) return
         setAlbums(loaded)

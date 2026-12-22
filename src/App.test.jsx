@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest"
 import { cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import App from "./App"
-import { ALBUM_IDS, ROUNDS } from "./config"
+import { ALBUMS, ROUNDS } from "./config"
 
 const TITLES = ["One", "Two", "Three", "Four", "Five", "Six"]
 const json = (body) => new Response(JSON.stringify(body))
@@ -36,7 +36,7 @@ function fakeFetch(input) {
     }))
     return Promise.resolve(json({ results: [{ kind: undefined }, ...results] }))
   }
-  const results = ALBUM_IDS.map((id) => ({
+  const results = ALBUMS.map(({ id }) => ({
     collectionId: id,
     collectionName: `Album ${id}`,
     artworkUrl100: "https://example.com/100x100bb.jpg",
@@ -70,7 +70,7 @@ afterEach(() => {
 async function startGame() {
   render(<App />)
   const albums = await screen.findAllByRole("button", { name: /Album/ })
-  expect(albums).toHaveLength(ALBUM_IDS.length)
+  expect(albums).toHaveLength(ALBUMS.length)
   await userEvent.click(albums[0])
 }
 

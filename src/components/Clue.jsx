@@ -1,38 +1,20 @@
 import AudioPlayer from "./AudioPlayer"
+import ClueLoader from "./ClueLoader"
 
-function Loader() {
+function getContent(mode, clue) {
+  if (!clue) return <ClueLoader mode={mode} />
+  if (mode === "audio") return <AudioPlayer key={clue} src={clue} />
   return (
-    <div className="loader">
-      <div className="line long"></div>
-      <div className="line short"></div>
-      <div className="line long"></div>
-      <div className="line short"></div>
-    </div>
+    <p>
+      {clue[0]}
+      <br />
+      {clue[1]}
+    </p>
   )
 }
 
-/* Shows a loading animation until there is a clue */
 function Clue({ mode, clue }) {
-  if (clue && mode === "audio") {
-    return (
-      <div className="clue">
-        <AudioPlayer key={clue} src={clue} />
-      </div>
-    )
-  }
-  return (
-    <div className="clue">
-      {clue ? (
-        <p>
-          {clue[0]}
-          <br />
-          {clue[1]}
-        </p>
-      ) : (
-        <Loader />
-      )}
-    </div>
-  )
+  return <div className="clue">{getContent(mode, clue)}</div>
 }
 
 export default Clue

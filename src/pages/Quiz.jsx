@@ -66,11 +66,9 @@ function Quiz({ game }) {
             <div
               className={`next-song-container ${isAnswered ? "expanded" : ""}`}
             >
-              {isAnswered && (
-                <button className="button-primary" onClick={game.nextRound}>
-                  Next song
-                </button>
-              )}
+              <button className="button-primary" onClick={game.nextRound}>
+                Next song
+              </button>
             </div>
             <div ref={bottomRef}></div>
           </div>
