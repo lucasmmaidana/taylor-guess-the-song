@@ -1,5 +1,5 @@
-import { useEffect, useRef } from "react"
-import { ROUNDS } from "../config"
+import { useEffect, useEffectEvent, useRef } from "react"
+import { NEXT_SONG_SECONDS, ROUNDS } from "../config"
 import AlbumChip from "../components/AlbumChip"
 import Clue from "../components/Clue"
 import ErrorMessage from "../components/ErrorMessage"
@@ -32,6 +32,14 @@ function Quiz({ game }) {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" })
   }, [round])
+
+  /* The button fills up in the meantime */
+  const goNext = useEffectEvent(() => game.nextRound())
+  useEffect(() => {
+    if (!isAnswered) return
+    const timer = setTimeout(() => goNext(), NEXT_SONG_SECONDS * 1000)
+    return () => clearTimeout(timer)
+  }, [isAnswered])
 
   /* Reveal the "Next song" button on small screens, and focus it: the option
      that had the focus is now disabled */
@@ -79,6 +87,7 @@ function Quiz({ game }) {
               <button
                 ref={nextRef}
                 className="button-primary"
+                style={{ "--fill-duration": `${NEXT_SONG_SECONDS}s` }}
                 onClick={game.nextRound}
               >
                 Next song

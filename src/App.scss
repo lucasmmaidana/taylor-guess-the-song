@@ -553,6 +553,32 @@ img {
     opacity: 1;
     transform: none;
     transition: opacity 0.25s var(--ease-out), transform 0.25s var(--ease-out);
+
+    .button-primary::before {
+      animation: fill var(--fill-duration) linear both;
+    }
+  }
+}
+
+/* Fills up until the next song starts */
+.next-song-container .button-primary {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--purple-700);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+}
+@keyframes fill {
+  to {
+    transform: scaleX(1);
   }
 }
 

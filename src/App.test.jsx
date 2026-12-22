@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
-import { cleanup, render, screen } from "@testing-library/react"
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import App from "./App"
-import { ALBUMS, ROUNDS } from "./config"
+import { ALBUMS, NEXT_SONG_SECONDS, ROUNDS } from "./config"
 
 const TITLES = ["One", "Two", "Three", "Four", "Five", "Six"]
 const json = (body) => new Response(JSON.stringify(body))
@@ -121,6 +121,41 @@ test("shows the points and remembers the record", async () => {
   // Each mode has its own
   await userEvent.click(screen.getByRole("button", { name: "Audio" }))
   expect(screen.queryByRole("button", { name: /Best score/ })).toBeNull()
+})
+
+test("goes to the next song on its own, once per answer", async () => {
+  await startGame()
+  await currentAnswer()
+  vi.useFakeTimers()
+  try {
+    const wait = (ms) => act(() => vi.advanceTimersByTimeAsync(ms))
+    const total = NEXT_SONG_SECONDS * 1000
+    const round = () => document.querySelector(".actual").textContent
+
+    // Nothing happens until there is an answer
+    await wait(total * 2)
+    expect(round()).toBe("1")
+    fireEvent.click(getOptions()[0])
+    await wait(total - 1)
+    expect(round()).toBe("1")
+    await wait(1)
+    expect(round()).toBe("2")
+
+    // Skipping the wait doesn't skip the following song too
+    fireEvent.click(getOptions()[0])
+    await wait(total / 2)
+    fireEvent.click(screen.getByRole("button", { name: "Next song" }))
+    await wait(total * 2)
+    expect(round()).toBe("3")
+
+    // Nor does leaving
+    fireEvent.click(getOptions()[0])
+    fireEvent.click(screen.getByRole("button", { name: "Exit" }))
+    await wait(total * 2)
+    screen.getByText("Choose your favorite album")
+  } finally {
+    vi.useRealTimers()
+  }
 })
 
 test("recovers when the albums fail to load", async () => {

@@ -3,6 +3,8 @@ export const ROUNDS = 5
 export const OPTIONS_PER_ROUND = 3
 /* How much of each song is played in audio mode, in seconds (30 at most) */
 export const CLIP_SECONDS = 10
+/* How long the answer is shown before the next song starts on its own */
+export const NEXT_SONG_SECONDS = 4
 
 /* A correct song gives POINTS times the current streak, up to MAX_MULTIPLIER */
 export const POINTS = 100
