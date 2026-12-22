@@ -15,6 +15,9 @@ export const MODES = [
   { id: "audio", label: "Audio" },
 ]
 
+/* The date of the first daily challenge */
+export const DAILY_START = "2026-12-22"
+
 /* The card that mixes the songs of every album */
 export const ALL_ALBUMS_NAME = "All albums"
 

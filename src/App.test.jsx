@@ -184,6 +184,45 @@ test("plays with the songs of every album", async () => {
   screen.getByRole("button", { name: /Best score: 1,500 All albums/ })
 })
 
+test("plays the daily challenge once, across visits", async () => {
+  const writeText = vi.fn(async () => {})
+  const user = userEvent.setup()
+  vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } })
+  const visit = async (status) => {
+    cleanup()
+    render(<App />)
+    await user.click(screen.getByRole("button", { name: status }))
+  }
+  const play = async () => {
+    const answer = await currentAnswer()
+    await user.click(
+      getOptions().find((option) => option.textContent === answer)
+    )
+    return answer
+  }
+
+  await visit(/^Daily #\d+ ?Play$/)
+  const asked = [await play()]
+  await user.click(screen.getByRole("button", { name: "Next song" }))
+  asked.push(await play())
+
+  // Reloading goes on with the third song
+  await visit(/Continue 2\/5/)
+  for (let round = 3; round <= ROUNDS; round++) {
+    expect(document.querySelector(".actual").textContent).toBe(`${round}`)
+    asked.push(await play())
+    await user.click(screen.getByRole("button", { name: "Next song" }))
+  }
+  expect(new Set(asked).size).toBe(ROUNDS)
+
+  await visit(/5\/5 · 1,500 pts/)
+  screen.getByText("✅✅✅✅✅")
+  await user.click(screen.getByRole("button", { name: "Share result" }))
+  await screen.findByRole("button", { name: "Copied!" })
+  expect(writeText.mock.calls[0][0]).toContain("✅✅✅✅✅")
+  vi.unstubAllGlobals()
+})
+
 test("recovers when the albums fail to load", async () => {
   failing = ["itunes"]
   render(<App />)
