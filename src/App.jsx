@@ -22,6 +22,7 @@ function App() {
         <Home
           {...albums}
           mode={mode}
+          records={game.records}
           onModeChange={setMode}
           onSelect={(album) => game.start(album, mode)}
         />

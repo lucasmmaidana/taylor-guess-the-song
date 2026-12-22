@@ -236,6 +236,17 @@ img {
         user-select: none;
         z-index: -1;
       }
+      .record {
+        position: absolute;
+        top: 0.4rem;
+        right: 0.4rem;
+        padding: 0.15rem 0.5rem;
+        border-radius: 10px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--purple-700);
+        background: #ffffff;
+      }
     }
   }
 }
@@ -300,6 +311,32 @@ img {
   justify-content: space-between;
   align-items: center;
   margin: 1em 0;
+}
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1em;
+}
+.score-board {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  column-gap: 0.5em;
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+  color: var(--purple-600);
+  > span {
+    white-space: nowrap;
+  }
+  /* Room for "2,500 pts", so the streak stays still as the score grows */
+  .points {
+    min-width: 5.6em;
+    text-align: right;
+  }
+  strong {
+    font-weight: 600;
+  }
 }
 .album-chip {
   display: flex;
@@ -538,6 +575,28 @@ img {
       background-color: transparent;
       font-weight: 900;
       color: var(--purple-700);
+    }
+  }
+  .results {
+    margin: 2.5em 0 0;
+    padding: 0.4rem 1.2rem;
+    border-radius: 15px;
+    background: #ffffff;
+    box-shadow: 0px 5px 16px var(--purple-100);
+    div {
+      display: flex;
+      justify-content: space-between;
+      gap: 1em;
+      padding: 0.6rem 0;
+    }
+    dt {
+      color: var(--purple-800);
+    }
+    dd {
+      margin: 0;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--purple-500);
     }
   }
 }

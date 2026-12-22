@@ -56,6 +56,7 @@ const getOptions = () =>
     .filter((button) => button.classList.contains("option"))
 
 beforeEach(() => {
+  localStorage.clear()
   failing = []
   withoutLyrics = null
   vi.stubGlobal("fetch", vi.fn(fakeFetch))
@@ -98,6 +99,28 @@ test("plays a whole game without repeating songs", async () => {
 
   await userEvent.click(screen.getByRole("button", { name: "Start again" }))
   screen.getByText("Choose your favorite album")
+})
+
+test("shows the points and remembers the record", async () => {
+  await startGame()
+  for (let round = 1; round <= ROUNDS; round++) {
+    const answer = await currentAnswer()
+    await userEvent.click(
+      getOptions().find((option) => option.textContent === answer)
+    )
+    screen.getByText(`Correct! +${round * 100} 😄`)
+    await userEvent.click(screen.getByRole("button", { name: "Next song" }))
+  }
+  screen.getByText("New record! 🎉")
+  expect(screen.getAllByText("1,500")).toHaveLength(2)
+
+  // Another visit
+  cleanup()
+  render(<App />)
+  await screen.findByRole("button", { name: /Best score: 1,500/ })
+  // Each mode has its own
+  await userEvent.click(screen.getByRole("button", { name: "Audio" }))
+  expect(screen.queryByRole("button", { name: /Best score/ })).toBeNull()
 })
 
 test("recovers when the albums fail to load", async () => {

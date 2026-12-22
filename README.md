@@ -11,6 +11,9 @@ Quiz game made with React and Vite: read two lines of a song, or listen to a few
 
 > **You can change the artist, the albums and the number of rounds in `src/config.js`**
 
+### Score
+Each correct song gives 100 points times the current streak, up to ×5. The streak goes on from one game to the next, and ends with a wrong answer or by leaving a question unanswered. The best streak, and the best score of each album and mode, are saved in the browser.
+
 ## Scripts
 
 Requires Node 22.13 or newer and Yarn 1.

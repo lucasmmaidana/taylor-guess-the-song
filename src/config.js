@@ -4,6 +4,10 @@ export const OPTIONS_PER_ROUND = 3
 /* How much of each song is played in audio mode, in seconds (30 at most) */
 export const CLIP_SECONDS = 10
 
+/* A correct song gives POINTS times the current streak, up to MAX_MULTIPLIER */
+export const POINTS = 100
+export const MAX_MULTIPLIER = 5
+
 export const MODES = [
   { id: "lyrics", label: "Lyrics" },
   { id: "audio", label: "Audio" },

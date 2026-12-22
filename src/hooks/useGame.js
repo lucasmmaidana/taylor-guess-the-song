@@ -1,13 +1,18 @@
-import { useReducer, useRef } from "react"
+import { useEffect, useReducer, useRef } from "react"
 import { ROUNDS } from "../config"
 import { fetchSongs } from "../api/itunes"
 import { getClue } from "../game/clues"
 import { createQuestionQueue } from "../game/questions"
-import { gameReducer, initialState } from "../game/reducer"
+import { loadRecords, saveRecords } from "../game/records"
+import { createInitialState, gameReducer } from "../game/reducer"
 
 export function useGame() {
-  const [state, dispatch] = useReducer(gameReducer, initialState)
+  const [state, dispatch] = useReducer(gameReducer, null, () =>
+    createInitialState(loadRecords())
+  )
   const queueRef = useRef(null)
+
+  useEffect(() => saveRecords(state.records), [state.records])
 
   async function loadQuestion() {
     const queue = queueRef.current

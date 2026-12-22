@@ -3,8 +3,17 @@ import AlbumCard from "../components/AlbumCard"
 import AlbumPlaceholder from "../components/AlbumPlaceholder"
 import ErrorMessage from "../components/ErrorMessage"
 import ModePicker from "../components/ModePicker"
+import { recordKey } from "../game/score"
 
-function Home({ albums, status, retry, mode, onModeChange, onSelect }) {
+function Home({
+  albums,
+  status,
+  retry,
+  mode,
+  records,
+  onModeChange,
+  onSelect,
+}) {
   return (
     <div className="home main-container">
       <header>
@@ -27,7 +36,12 @@ function Home({ albums, status, retry, mode, onModeChange, onSelect }) {
                   <AlbumPlaceholder key={id} name={name} />
                 ))
               : albums.map((album) => (
-                  <AlbumCard key={album.id} album={album} onSelect={onSelect} />
+                  <AlbumCard
+                    key={album.id}
+                    album={album}
+                    record={records.scores[recordKey(mode, album)]}
+                    onSelect={onSelect}
+                  />
                 ))}
           </div>
         )}

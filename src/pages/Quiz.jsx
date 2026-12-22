@@ -6,11 +6,13 @@ import ErrorMessage from "../components/ErrorMessage"
 import ExitButton from "../components/ExitButton"
 import Option from "../components/Option"
 import RoundCounter from "../components/RoundCounter"
+import ScoreBoard from "../components/ScoreBoard"
+import { getPoints } from "../game/score"
 
-function getTitle({ selected, question }) {
+function getTitle({ selected, question, streak }) {
   if (selected === null) return "Guess the song"
   return selected === question.answer
-    ? "Correct! 😄"
+    ? `Correct! +${getPoints(streak)} 😄`
     : "That's not correct! 😕"
 }
 
@@ -42,7 +44,10 @@ function Quiz({ game }) {
   return (
     <div className="quizz main-container">
       <div>
-        <ExitButton onClick={game.exit} />
+        <div className="top-bar">
+          <ExitButton onClick={game.exit} />
+          <ScoreBoard score={game.score} streak={game.streak} />
+        </div>
         <header>
           <AlbumChip album={album} />
           <RoundCounter current={round} total={ROUNDS} />
