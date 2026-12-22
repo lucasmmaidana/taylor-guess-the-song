@@ -95,6 +95,20 @@ img {
 .no-cover {
   background-color: var(--purple-100);
 }
+.mosaic {
+  /* Over the "block" that each kind of cover sets for its image */
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+
+  .tile {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+}
 
 /* Titles and lyrics come from outside: any word may be wider than its box */
 .album--title,
@@ -252,7 +266,7 @@ img {
 }
 
 /* The last ones share the delay, so nobody waits for the whole list */
-@for $i from 1 through 16 {
+@for $i from 1 through 17 {
   .album-card,
   .option {
     &:nth-child(#{$i}) {
@@ -260,7 +274,7 @@ img {
     }
   }
 }
-@for $i from 1 through 16 {
+@for $i from 1 through 17 {
   .album-placeholder {
     &:nth-child(#{$i}) {
       animation-delay: $i * (0.07s);

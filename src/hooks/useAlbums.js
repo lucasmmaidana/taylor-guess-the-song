@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { ALBUMS } from "../config"
-import { fetchAlbums } from "../api/itunes"
+import { fetchAlbums, fetchSongs } from "../api/itunes"
 
 export function useAlbums() {
   const [albums, setAlbums] = useState([])
@@ -14,6 +14,9 @@ export function useAlbums() {
         if (!isCurrent) return
         setAlbums(loaded)
         setStatus("ready")
+        // The whole discography takes iTunes some seconds. Asking now leaves it
+        // in the browser's cache; a failure is reported if it's played
+        fetchSongs(loaded.map(({ id }) => id)).catch(() => {})
       })
       .catch((error) => {
         console.error(error)

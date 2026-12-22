@@ -15,6 +15,9 @@ export const MODES = [
   { id: "audio", label: "Audio" },
 ]
 
+/* The card that mixes the songs of every album */
+export const ALL_ALBUMS_NAME = "All albums"
+
 /* iTunes collection ids. One edition per album, in release order */
 export const ALBUMS = [
   { id: 1860454442, name: "Taylor Swift" },

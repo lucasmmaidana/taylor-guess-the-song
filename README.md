@@ -13,6 +13,8 @@ Quiz game made with React and Vite: read two lines of a song, or listen to a few
 
 After each answer the next song starts on its own (`NEXT_SONG_SECONDS` in `src/config.js`), or right away with "Next song".
 
+"All albums" mixes the songs of the whole discography, asking once for those that were recorded again.
+
 ### Score
 Each correct song gives 100 points times the current streak, up to ×5. The streak goes on from one game to the next, and ends with a wrong answer or by leaving a question unanswered. The best streak, and the best score of each album and mode, are saved in the browser.
 

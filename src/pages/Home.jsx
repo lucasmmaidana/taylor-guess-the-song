@@ -1,8 +1,9 @@
-import { ALBUMS, ARTIST } from "../config"
+import { ALBUMS, ALL_ALBUMS_NAME, ARTIST } from "../config"
 import AlbumCard from "../components/AlbumCard"
 import AlbumPlaceholder from "../components/AlbumPlaceholder"
 import ErrorMessage from "../components/ErrorMessage"
 import ModePicker from "../components/ModePicker"
+import { createAllAlbums } from "../game/allAlbums"
 import { recordKey } from "../game/score"
 
 function Home({
@@ -14,6 +15,10 @@ function Home({
   onModeChange,
   onSelect,
 }) {
+  const names = [ALL_ALBUMS_NAME, ...ALBUMS.map(({ name }) => name)]
+  const choices =
+    albums.length > 1 ? [createAllAlbums(albums), ...albums] : albums
+
   return (
     <div className="home main-container">
       <header>
@@ -32,10 +37,10 @@ function Home({
         ) : (
           <div className="albums-list">
             {status === "loading"
-              ? ALBUMS.map(({ id, name }) => (
-                  <AlbumPlaceholder key={id} name={name} />
+              ? names.map((name) => (
+                  <AlbumPlaceholder key={name} name={name} />
                 ))
-              : albums.map((album) => (
+              : choices.map((album) => (
                   <AlbumCard
                     key={album.id}
                     album={album}

@@ -32,14 +32,18 @@ export async function fetchAlbums(ids) {
   return ids.map((id) => albums.find((album) => album.id === id)).filter(Boolean)
 }
 
-/* Alternate takes share their lyrics with the original, so only one is kept */
-export async function fetchSongs(albumId) {
-  const results = await lookup({ id: albumId, entity: "song" })
+/* The same title is written with other apostrophes and capitals across albums */
+const titleKey = (title) => title.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "")
+
+/* Alternate takes share their lyrics with the original, so only one is kept,
+   also when they are in different albums */
+export async function fetchSongs(albumIds) {
+  const results = await lookup({ id: albumIds.join(","), entity: "song" })
   const songs = new Map()
   for (const { kind, trackId, trackName, previewUrl } of results) {
     if (kind !== "song") continue
     const title = cleanTitle(trackName)
-    const key = title.toLowerCase()
+    const key = titleKey(title)
     if (!songs.has(key)) songs.set(key, { id: trackId, title, previewUrl })
   }
   return [...songs.values()]

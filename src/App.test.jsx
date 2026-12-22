@@ -72,6 +72,7 @@ afterEach(() => {
 async function startGame() {
   render(<App />)
   const albums = await screen.findAllByRole("button", { name: /Album/ })
+  // "All albums" isn't one of them
   expect(albums).toHaveLength(ALBUMS.length)
   await userEvent.click(albums[0])
 }
@@ -156,6 +157,31 @@ test("goes to the next song on its own, once per answer", async () => {
   } finally {
     vi.useRealTimers()
   }
+})
+
+test("plays with the songs of every album", async () => {
+  render(<App />)
+  await userEvent.click(
+    await screen.findByRole("button", { name: "All albums" })
+  )
+  const answer = await currentAnswer()
+  const request = fetch.mock.calls
+    .map(([url]) => new URL(url))
+    .find((url) => url.searchParams.get("entity") === "song")
+  expect(request.searchParams.get("id")).toBe(
+    ALBUMS.map(({ id }) => id).join(",")
+  )
+  for (let round = 1; round <= ROUNDS; round++) {
+    const title = round === 1 ? answer : await currentAnswer()
+    await userEvent.click(
+      getOptions().find((option) => option.textContent === title)
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Next song" }))
+  }
+  await userEvent.click(screen.getByRole("button", { name: "Start again" }))
+  // It has its own record
+  expect(screen.getAllByRole("img", { name: /Best score/ })).toHaveLength(1)
+  screen.getByRole("button", { name: /Best score: 1,500 All albums/ })
 })
 
 test("recovers when the albums fail to load", async () => {

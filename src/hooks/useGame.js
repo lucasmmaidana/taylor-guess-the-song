@@ -31,7 +31,7 @@ export function useGame() {
 
   function start(album, mode) {
     queueRef.current = createQuestionQueue(
-      () => fetchSongs(album.id),
+      () => fetchSongs(album.albumIds ?? [album.id]),
       getClue[mode]
     )
     dispatch({ type: "started", album, mode })
