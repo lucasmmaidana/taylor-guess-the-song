@@ -27,6 +27,10 @@ export function createQuestionQueue(loadSongs, getClue) {
   async function build() {
     if (!songs) {
       songs = await loadSongs()
+      if (songs.length < OPTIONS_PER_ROUND) {
+        songs = null
+        throw new Error("There aren't enough songs to choose from")
+      }
       pending = shuffle(songs)
     }
     let failures = 0

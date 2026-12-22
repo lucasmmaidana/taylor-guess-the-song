@@ -11,7 +11,7 @@ async function lookup(params) {
 
 /* "…/100x100bb.jpg" is a template: any size and format can be requested */
 const artwork = (url, size) =>
-  url.replace(/\/\d+x\d+bb\.\w+$/, `/${size}x${size}bb.webp`)
+  url?.replace(/\/\d+x\d+bb\.\w+$/, `/${size}x${size}bb.webp`)
 
 /* Everything iTunes appends to a title that isn't part of the song's name:
    "(feat. …)", "[Taylor's Version]", "(From The Vault)", "(Piano Version)" */
@@ -22,6 +22,7 @@ export const cleanTitle = (title) => title.replace(TITLE_EXTRAS, "").trim()
 
 export async function fetchAlbums(ids) {
   const results = await lookup({ id: ids.join(",") })
+  if (results.length === 0) throw new Error("iTunes returned no albums")
   const albums = results.map((album) => ({
     id: album.collectionId,
     name: album.collectionName,

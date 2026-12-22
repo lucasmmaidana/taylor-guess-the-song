@@ -1,15 +1,11 @@
+import Cover from "./Cover"
+
 function AlbumCard({ album, onSelect }) {
   return (
     <button className="album-card" onClick={() => onSelect(album)}>
       <div className="image-container">
-        <img className="album-cover-shadow" src={album.thumbUrl} alt="" />
-        <img
-          className="album-cover"
-          src={album.coverUrl}
-          alt={`${album.name} cover`}
-          height="153"
-          width="153"
-        />
+        <Cover className="album-cover-shadow" src={album.thumbUrl} />
+        <Cover className="album-cover" src={album.coverUrl} />
       </div>
       <div className="album--info">
         <h3 className="album--title">{album.name}</h3>

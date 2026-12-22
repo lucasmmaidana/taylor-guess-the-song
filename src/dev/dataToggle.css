@@ -1,0 +1,22 @@
+.data-toggle {
+  position: fixed;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  padding: 2px;
+  border-radius: 8px;
+  background: #ddd;
+  font: 11px system-ui;
+  white-space: nowrap;
+}
+.data-toggle a {
+  padding: 4px 8px;
+  border-radius: 6px;
+  color: #333;
+  text-decoration: none;
+}
+.data-toggle a[aria-current] {
+  background: #fff;
+}

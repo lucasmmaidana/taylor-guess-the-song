@@ -47,13 +47,23 @@ button {
 .main-container {
   max-width: 500px;
   margin: 0 auto;
-  padding: 2em 2.5em 3em;
+  padding: 2em min(2.5em, 11vw) 3em;
 }
 
 /* Home */
 
 img {
   max-width: 100%;
+}
+.no-cover {
+  background-color: var(--purple-100);
+}
+
+/* Titles and lyrics come from outside: any word may be wider than its box */
+.album--title,
+.clue,
+.option {
+  overflow-wrap: anywhere;
 }
 
 .home {
@@ -77,6 +87,7 @@ img {
 
 .mode-picker {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.8em;
   margin-bottom: 2.5em;
 
@@ -143,15 +154,18 @@ img {
       position: relative;
       transition: transform 0.2s cubic-bezier(0.25, 1, 0.3, 1);
 
-      .album-cover {
+      .album-cover,
+      .album-cover-shadow {
+        display: block;
         height: auto;
         width: 100%;
+        aspect-ratio: 1;
+        object-fit: cover;
       }
       .album-cover-shadow {
         position: absolute;
         top: 7px;
         left: 0;
-        width: 100%;
         filter: blur(15px);
         transition: filter 0.2s cubic-bezier(0.25, 1, 0.3, 1);
         opacity: 0.7;
@@ -218,11 +232,12 @@ img {
   display: flex;
   flex-flow: column;
   justify-content: space-between;
-  height: 100vh;
+  min-height: 100vh;
   box-sizing: border-box;
 }
 .quizz header {
   display: flex;
+  gap: 1em;
   justify-content: space-between;
   align-items: center;
   margin: 1em 0;
@@ -230,16 +245,24 @@ img {
 .album-chip {
   display: flex;
   align-items: center;
-  img {
+  gap: 0.8em;
+  min-width: 0;
+  .album-thumbnail {
+    flex-shrink: 0;
     width: 2.1em;
     height: 2.1em;
+    object-fit: cover;
   }
   h3 {
-    padding-left: 0.8em;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
   }
 }
 .round-counter {
-  background: linear-gradient(-75deg, var(--purple-100) 50%, #ffffff 50%);
+  flex-shrink: 0;
+  white-space: nowrap;
   background: linear-gradient(-75deg, var(--purple-100) 50%, #ffffff 50%);
   border-radius: 10px;
   span {
@@ -416,7 +439,7 @@ img {
   display: flex;
   flex-flow: column;
   justify-content: space-between;
-  height: 100vh;
+  min-height: 100vh;
   box-sizing: border-box;
 
   header {
@@ -442,7 +465,8 @@ img {
   border-radius: 15px;
   color: white;
   border: 0;
-  padding: 0.7rem 3rem;
+  max-width: 100%;
+  padding: 0.7rem min(3rem, 10vw);
   display: block;
   width: fit-content;
   margin: 2rem auto;
