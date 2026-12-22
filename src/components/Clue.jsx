@@ -1,20 +1,29 @@
+import { useEffect } from "react"
 import AudioPlayer from "./AudioPlayer"
 import ClueLoader from "./ClueLoader"
 
-function getContent(mode, clue) {
-  if (!clue) return <ClueLoader mode={mode} />
-  if (mode === "audio") return <AudioPlayer key={clue} src={clue} />
+function Lyrics({ lines, onStart }) {
+  useEffect(() => onStart(), [lines, onStart])
   return (
     <p>
-      {clue[0]}
+      {lines[0]}
       <br />
-      {clue[1]}
+      {lines[1]}
     </p>
   )
 }
 
-function Clue({ mode, clue }) {
-  return <div className="clue">{getContent(mode, clue)}</div>
+function getContent({ mode, clue, onStart }) {
+  if (!clue) return <ClueLoader mode={mode} />
+  if (mode === "audio") {
+    return <AudioPlayer key={clue} src={clue} onStart={onStart} />
+  }
+  return <Lyrics lines={clue} onStart={onStart} />
+}
+
+/* `onStart` is called once the clue can be read or heard */
+function Clue(props) {
+  return <div className="clue">{getContent(props)}</div>
 }
 
 export default Clue

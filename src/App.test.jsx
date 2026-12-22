@@ -3,12 +3,14 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import App from "./App"
 import { ALBUMS, NEXT_SONG_SECONDS, ROUNDS } from "./config"
+import { formatPoints } from "./game/score"
 
 const TITLES = ["One", "Two", "Three", "Four", "Five", "Six"]
 const json = (body) => new Response(JSON.stringify(body))
 
 let failing
 let withoutLyrics
+let now
 
 /* The lyrics of each fake song say its title and then "hint <index>" twice.
    Its preview is "<index>.m4a" */
@@ -59,6 +61,9 @@ beforeEach(() => {
   localStorage.clear()
   failing = []
   withoutLyrics = null
+  // Every answer is instant, unless a test moves the clock
+  now = 0
+  vi.spyOn(performance, "now").mockImplementation(() => now)
   vi.stubGlobal("fetch", vi.fn(fakeFetch))
   vi.spyOn(console, "error").mockImplementation(() => {})
   Element.prototype.scrollIntoView = () => {}
@@ -69,8 +74,13 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-async function startGame() {
+function renderInLyricsMode() {
   render(<App />)
+  fireEvent.click(screen.getByRole("button", { name: "Lyrics" }))
+}
+
+async function startGame() {
+  renderInLyricsMode()
   const albums = await screen.findAllByRole("button", { name: /Album/ })
   // "All albums" isn't one of them
   expect(albums).toHaveLength(ALBUMS.length)
@@ -109,16 +119,16 @@ test("shows the points and remembers the record", async () => {
     await userEvent.click(
       getOptions().find((option) => option.textContent === answer)
     )
-    screen.getByText(`Correct! +${round * 100} 😄`)
+    screen.getByText(`Correct! +${formatPoints(round * 200)} 😄`)
     await userEvent.click(screen.getByRole("button", { name: "Next song" }))
   }
   screen.getByText("New record! 🎉")
-  expect(screen.getAllByText("1,500")).toHaveLength(2)
+  expect(screen.getAllByText("3,000")).toHaveLength(2)
 
   // Another visit
   cleanup()
-  render(<App />)
-  await screen.findByRole("button", { name: /Best score: 1,500/ })
+  renderInLyricsMode()
+  await screen.findByRole("button", { name: /Best score: 3,000/ })
   // Each mode has its own
   await userEvent.click(screen.getByRole("button", { name: "Audio" }))
   expect(screen.queryByRole("button", { name: /Best score/ })).toBeNull()
@@ -160,7 +170,7 @@ test("goes to the next song on its own, once per answer", async () => {
 })
 
 test("plays with the songs of every album", async () => {
-  render(<App />)
+  renderInLyricsMode()
   await userEvent.click(
     await screen.findByRole("button", { name: "All albums" })
   )
@@ -181,7 +191,7 @@ test("plays with the songs of every album", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Start again" }))
   // It has its own record
   expect(screen.getAllByRole("img", { name: /Best score/ })).toHaveLength(1)
-  screen.getByRole("button", { name: /Best score: 1,500 All albums/ })
+  screen.getByRole("button", { name: /Best score: 3,000 All albums/ })
 })
 
 test("plays the daily challenge once, across visits", async () => {
@@ -190,7 +200,7 @@ test("plays the daily challenge once, across visits", async () => {
   vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } })
   const visit = async (status) => {
     cleanup()
-    render(<App />)
+    renderInLyricsMode()
     await user.click(screen.getByRole("button", { name: status }))
   }
   const play = async () => {
@@ -215,9 +225,9 @@ test("plays the daily challenge once, across visits", async () => {
   }
   expect(new Set(asked).size).toBe(ROUNDS)
 
-  await visit(/5\/5 · 1,500 pts/)
+  await visit(/5\/5 · 3,000 pts/)
   screen.getByText("✅✅✅✅✅")
-  await user.click(screen.getByRole("button", { name: "Share result" }))
+  await user.click(screen.getByRole("button", { name: "Copy as text" }))
   await screen.findByRole("button", { name: "Copied!" })
   expect(writeText.mock.calls[0][0]).toContain("✅✅✅✅✅")
   vi.unstubAllGlobals()
@@ -225,7 +235,7 @@ test("plays the daily challenge once, across visits", async () => {
 
 test("recovers when the albums fail to load", async () => {
   failing = ["itunes"]
-  render(<App />)
+  renderInLyricsMode()
   const retry = await screen.findByRole("button", { name: "Try again" })
   failing = []
   await userEvent.click(retry)
@@ -251,7 +261,10 @@ test("plays a game in audio mode", async () => {
     this.dispatchEvent(new Event("pause"))
   })
   render(<App />)
-  await userEvent.click(screen.getByRole("button", { name: "Audio" }))
+  // It's the mode selected at the start
+  expect(
+    screen.getByRole("button", { name: "Audio" }).getAttribute("aria-pressed")
+  ).toBe("true")
   await userEvent.click((await screen.findAllByRole("button", { name: /Album/ }))[0])
 
   for (let round = 1; round <= ROUNDS; round++) {
@@ -267,4 +280,41 @@ test("plays a game in audio mode", async () => {
   }
   screen.getByText("5 / 5")
   expect(fetch.mock.calls.flat().join()).not.toContain("lyrics.ovh")
+})
+
+test("the time counts from when the clue can be read", async () => {
+  await startGame()
+  const answer = await currentAnswer()
+  now += 5000
+  await userEvent.click(
+    getOptions().find((option) => option.textContent === answer)
+  )
+  screen.getByText("Correct! +110 😄")
+  now += 60_000
+  await userEvent.click(screen.getByRole("button", { name: "Next song" }))
+  const next = await currentAnswer()
+  await userEvent.click(
+    getOptions().find((option) => option.textContent === next)
+  )
+  screen.getByText("Correct! +400 😄")
+})
+
+test("the time counts from the first sound", async () => {
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(async () => {})
+  vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {})
+  render(<App />)
+  await userEvent.click((await screen.findAllByRole("button", { name: /Album/ }))[0])
+  await screen.findByRole("button", { name: "Play" })
+  const audio = document.querySelector("audio")
+  // Still loading
+  now += 60_000
+  fireEvent.playing(audio)
+  now += 4000
+  // Listening again doesn't start over
+  fireEvent.playing(audio)
+  now += 1000
+  await userEvent.click(
+    getOptions().find((option) => option.textContent === TITLES[audio.src.at(-5)])
+  )
+  screen.getByText("Correct! +110 😄")
 })

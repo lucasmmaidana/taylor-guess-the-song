@@ -19,8 +19,9 @@ function Icon({ status }) {
   )
 }
 
-/* Plays the first seconds of a song, as many times as the player wants */
-function AudioPlayer({ src }) {
+/* Plays the first seconds of a song, as many times as the player wants.
+   `onStart` is called whenever there is sound */
+function AudioPlayer({ src, onStart }) {
   const audioRef = useRef(null)
   // stopped | loading (it was asked to play, but there is no sound yet) | playing
   const [status, setStatus] = useState("stopped")
@@ -59,7 +60,10 @@ function AudioPlayer({ src }) {
         preload="auto"
         onPlay={() => setStatus("loading")}
         onWaiting={() => setStatus("loading")}
-        onPlaying={() => setStatus("playing")}
+        onPlaying={() => {
+          setStatus("playing")
+          onStart()
+        }}
         onPause={() => setStatus("stopped")}
         onEnded={stop}
         onError={() => {

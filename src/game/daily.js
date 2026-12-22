@@ -29,7 +29,10 @@ export const getDailyAnswers = (daily, mode, date) =>
   daily[mode]?.date === date ? daily[mode].answers : []
 
 const isAnswer = (answer) =>
-  typeof answer?.title === "string" && typeof answer.isCorrect === "boolean"
+  typeof answer?.title === "string" &&
+  typeof answer.isCorrect === "boolean" &&
+  // The first ones didn't have them
+  (answer.points === undefined || Number.isInteger(answer.points))
 
 export function loadDaily() {
   const saved = load("daily")
@@ -46,15 +49,16 @@ export function loadDaily() {
 
 export const saveDaily = (daily) => save("daily", daily)
 
+export const getModeLabel = (mode) => MODES.find(({ id }) => id === mode).label
+
 export const toMarks = (answers) =>
   answers.map(({ isCorrect }) => (isCorrect ? "✅" : "❌")).join("")
 
 export function getShareText({ date, mode, answers, url }) {
-  const { label } = MODES.find(({ id }) => id === mode)
   const { correctCount, score } = summarize(answers)
   return [
     `Guess the song: ${ARTIST}`,
-    `Daily #${getDailyNumber(date)} · ${label} · ${correctCount}/${ROUNDS} · ${formatPoints(score)} pts`,
+    `Daily #${getDailyNumber(date)} · ${getModeLabel(mode)} · ${correctCount}/${ROUNDS} · ${formatPoints(score)} pts`,
     toMarks(answers),
     url,
   ].join("\n")

@@ -1,6 +1,6 @@
 import { ROUNDS } from "../config"
 import { getDailyAnswers } from "./daily"
-import { getPoints, recordKey, summarize } from "./score"
+import { getPoints, getSpeedPoints, recordKey, summarize } from "./score"
 
 const newGame = {
   screen: "home", // home | quiz | over
@@ -10,6 +10,7 @@ const newGame = {
   date: null, // of the daily challenge, if this is one
   question: null,
   selected: null,
+  points: 0, // given by the last answer
   round: 1,
   correctCount: 0,
   score: 0,
@@ -43,12 +44,12 @@ function startDaily(state, { album, mode, date }) {
   }
 }
 
-function saveDailyAnswer(state, isCorrect) {
+function saveDailyAnswer(state, isCorrect, points) {
   const { daily, date, mode, question } = state
   if (!date) return daily
   const answers = [
     ...getDailyAnswers(daily, mode, date),
-    { title: question.answer, isCorrect },
+    { title: question.answer, isCorrect, points },
   ]
   return { ...daily, [mode]: { date, answers } }
 }
@@ -89,17 +90,20 @@ export function gameReducer(state, action) {
     case "answered": {
       if (state.selected !== null) return state
       const isCorrect = action.option === state.question.answer
-      const daily = saveDailyAnswer(state, isCorrect)
+      const speedPoints = isCorrect ? getSpeedPoints(action.seconds) : 0
+      const daily = saveDailyAnswer(state, isCorrect, speedPoints)
       if (!isCorrect) {
         return { ...state, selected: action.option, streak: 0, daily }
       }
       const streak = state.streak + 1
+      const points = getPoints(speedPoints, streak)
       const { records } = state
       return {
         ...state,
         selected: action.option,
         correctCount: state.correctCount + 1,
-        score: state.score + getPoints(streak),
+        points,
+        score: state.score + points,
         streak,
         daily,
         records:

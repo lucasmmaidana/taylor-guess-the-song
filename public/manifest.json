@@ -1,12 +1,10 @@
 {
-  "short_name": "Guess the song",
+  "id": "/",
   "name": "Guess the song - Taylor Swift",
+  "short_name": "Guess the song",
+  "description": "Guess Taylor Swift’s songs from their lyrics or a short audio clip",
+  "lang": "en",
   "icons": [
-    {
-      "src": "favicon.png",
-      "sizes": "64x64 32x32 24x24 16x16",
-      "type": "image/x-icon"
-    },
     {
       "src": "logo192.png",
       "type": "image/png",
@@ -18,7 +16,7 @@
       "sizes": "512x512"
     }
   ],
-  "start_url": ".",
+  "start_url": "/",
   "display": "standalone",
   "theme_color": "#faf5ff",
   "background_color": "#faf5ff"

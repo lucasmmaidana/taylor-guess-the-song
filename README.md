@@ -15,10 +15,10 @@ After each answer the next song starts on its own (`NEXT_SONG_SECONDS` in `src/c
 
 "All albums" mixes the songs of the whole discography, asking once for those that were recorded again.
 
-The daily challenge has the same five songs for everybody, one set for each mode. It can be played once a day, going on later if it's left halfway, and its result can be shared.
+The daily challenge has the same five songs for everybody, one set for each mode. It can be played once a day, going on later if it's left halfway, and its result can be shared as a picture for a story or as a text.
 
 ### Score
-Each correct song gives 100 points times the current streak, up to ×5. The streak goes on from one game to the next, and ends with a wrong answer or by leaving a question unanswered. The best streak, and the best score of each album and mode, are saved in the browser.
+Each correct song gives from 200 points, if it's answered at once, to 20, after 10 seconds. The time counts from when the lyrics are shown or the song starts to sound. The points are multiplied by the current streak, up to ×5. The streak goes on from one game to the next, and ends with a wrong answer or by leaving a question unanswered. The best streak, and the best score of each album and mode, are saved in the browser.
 
 ## Scripts
 
@@ -27,7 +27,7 @@ Requires Node 22.13 or newer and Yarn 1.
 | Command | |
 | --- | --- |
 | `yarn start` | Development server on http://localhost:3000 |
-| `yarn build` | Production build in `build/` |
+| `yarn build` | Production build in `build/`, with the first screen already in the HTML |
 | `yarn preview` | Serves the production build |
 | `yarn test` | Tests |
 | `yarn lint` | ESLint |
@@ -36,5 +36,6 @@ Requires Node 22.13 or newer and Yarn 1.
 
 * `src/api` talks to iTunes and lyrics.ovh
 * `src/game` has the rules of the game, without React
+* `src/share` draws the picture of a result and shares it
 * `src/hooks` connects both with the components
 * `src/pages` and `src/components` are the UI

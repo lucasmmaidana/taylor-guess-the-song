@@ -1,8 +1,8 @@
 import { ROUNDS } from "../config"
 import AlbumChip from "../components/AlbumChip"
 import ExitButton from "../components/ExitButton"
-import ShareButton from "../components/ShareButton"
-import { getDailyAnswers, getShareText, toMarks } from "../game/daily"
+import ShareResult from "../components/ShareResult"
+import { getDailyAnswers, toMarks } from "../game/daily"
 import { formatPoints, recordKey } from "../game/score"
 
 function getResults({ album, daily, date, isNewRecord, mode, records, score }) {
@@ -56,13 +56,10 @@ function Over({ game }) {
         </dl>
       </div>
       {date ? (
-        <ShareButton
-          text={getShareText({
-            date,
-            mode,
-            answers: getDailyAnswers(daily, mode, date),
-            url: window.location.origin,
-          })}
+        <ShareResult
+          date={date}
+          mode={mode}
+          answers={getDailyAnswers(daily, mode, date)}
         />
       ) : (
         <button className="button-primary" onClick={exit}>
