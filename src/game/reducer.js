@@ -1,5 +1,6 @@
 import { ROUNDS } from "../config"
 import { getDailyAnswers } from "./daily"
+import { addDay } from "./days"
 import { getPoints, getSpeedPoints, recordKey, summarize } from "./score"
 
 const newGame = {
@@ -18,7 +19,7 @@ const newGame = {
 }
 
 /* The streak, the records and the daily challenges outlive each game */
-export const createInitialState = ({ records, daily }) => ({
+export const createInitialState = ({ records, daily, days }) => ({
   ...newGame,
   streak: 0,
   // The streak to go back to after a daily challenge, which has its own so that
@@ -26,6 +27,7 @@ export const createInitialState = ({ records, daily }) => ({
   heldStreak: 0,
   records,
   daily,
+  days,
 })
 
 /* Starts the challenge, goes on from the last answer or shows the result */
@@ -44,14 +46,19 @@ function startDaily(state, { album, mode, date }) {
   }
 }
 
+/* The day counts from the last answer, whatever the result is */
 function saveDailyAnswer(state, isCorrect, points) {
-  const { daily, date, mode, question } = state
-  if (!date) return daily
+  const { daily, date, days, mode, question } = state
+  if (!date) return state
   const answers = [
     ...getDailyAnswers(daily, mode, date),
     { title: question.answer, isCorrect, points },
   ]
-  return { ...daily, [mode]: { date, answers } }
+  return {
+    ...state,
+    daily: { ...daily, [mode]: { date, answers } },
+    days: answers.length === ROUNDS ? addDay(days, date) : days,
+  }
 }
 
 function finishGame(state) {
@@ -91,21 +98,20 @@ export function gameReducer(state, action) {
       if (state.selected !== null) return state
       const isCorrect = action.option === state.question.answer
       const speedPoints = isCorrect ? getSpeedPoints(action.seconds) : 0
-      const daily = saveDailyAnswer(state, isCorrect, speedPoints)
+      const saved = saveDailyAnswer(state, isCorrect, speedPoints)
       if (!isCorrect) {
-        return { ...state, selected: action.option, streak: 0, daily }
+        return { ...saved, selected: action.option, streak: 0 }
       }
       const streak = state.streak + 1
       const points = getPoints(speedPoints, streak)
       const { records } = state
       return {
-        ...state,
+        ...saved,
         selected: action.option,
         correctCount: state.correctCount + 1,
         points,
         score: state.score + points,
         streak,
-        daily,
         records:
           streak > records.bestStreak
             ? { ...records, bestStreak: streak }

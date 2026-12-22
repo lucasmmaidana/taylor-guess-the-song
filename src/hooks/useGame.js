@@ -9,18 +9,24 @@ import {
   loadDaily,
   saveDaily,
 } from "../game/daily"
+import { loadDays, saveDays } from "../game/days"
 import { createQuestionQueue } from "../game/questions"
 import { loadRecords, saveRecords } from "../game/records"
 import { createInitialState, gameReducer } from "../game/reducer"
 
 export function useGame() {
   const [state, dispatch] = useReducer(gameReducer, null, () =>
-    createInitialState({ records: loadRecords(), daily: loadDaily() })
+    createInitialState({
+      records: loadRecords(),
+      daily: loadDaily(),
+      days: loadDays(),
+    })
   )
   const queueRef = useRef(null)
 
   useEffect(() => saveRecords(state.records), [state.records])
   useEffect(() => saveDaily(state.daily), [state.daily])
+  useEffect(() => saveDays(state.days), [state.days])
 
   async function loadQuestion() {
     const queue = queueRef.current

@@ -227,6 +227,7 @@ test("plays the daily challenge once, across visits", async () => {
 
   await visit(/5\/5 · 3,000 pts/)
   screen.getByText("✅✅✅✅✅")
+  expect(screen.getByText("Days in a row").nextSibling.textContent).toBe("1")
   await user.click(screen.getByRole("button", { name: "Copy as text" }))
   await screen.findByRole("button", { name: "Copied!" })
   expect(writeText.mock.calls[0][0]).toContain("✅✅✅✅✅")

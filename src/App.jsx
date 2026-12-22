@@ -24,6 +24,7 @@ function App() {
           mode={mode}
           records={game.records}
           daily={game.daily}
+          days={game.days}
           onDaily={() => game.startDaily(albums.albums, mode)}
           onModeChange={setMode}
           onSelect={(album) => game.start(album, mode)}

@@ -3,13 +3,20 @@ import AlbumChip from "../components/AlbumChip"
 import ExitButton from "../components/ExitButton"
 import ShareResult from "../components/ShareResult"
 import { getDailyAnswers, toMarks } from "../game/daily"
+import { getDayStreak } from "../game/days"
 import { formatPoints, recordKey } from "../game/score"
 
-function getResults({ album, daily, date, isNewRecord, mode, records, score }) {
+function formatDays(days, date) {
+  const count = getDayStreak(days, date)
+  return days.best > count ? `${count} (best ${days.best})` : count
+}
+
+function getResults({ album, daily, date, days, isNewRecord, mode, records, score }) {
   if (date) {
     return [
       ["Score", formatPoints(score)],
       ["Your answers", toMarks(getDailyAnswers(daily, mode, date))],
+      ["Days in a row", formatDays(days, date)],
       ["Next challenge", "Tomorrow"],
     ]
   }

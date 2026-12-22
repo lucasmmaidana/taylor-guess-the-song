@@ -2,7 +2,11 @@ import { expect, test } from "vitest"
 import { ROUNDS } from "../config"
 import { createInitialState, gameReducer } from "./reducer"
 
-const nothingSaved = { records: { bestStreak: 0, scores: {} }, daily: {} }
+const nothingSaved = {
+  records: { bestStreak: 0, scores: {} },
+  daily: {},
+  days: { count: 0, best: 0, last: null },
+}
 const run = (state, ...actions) => actions.reduce(gameReducer, state)
 const start = (id = 1, mode = "lyrics") => ({
   type: "started",
@@ -139,4 +143,22 @@ test("a faster answer gives more points, also in the daily challenge", () => {
   expect(slow).toMatchObject({ points: 20 * 2, score: 200 + 40 })
   // The same after coming back
   expect(run(slow, { type: "exited" }, daily()).score).toBe(240)
+})
+
+test("a day counts once its challenge is finished, right or wrong", () => {
+  const four = run(
+    createInitialState(nothingSaved),
+    daily(),
+    ...game("no", "no", "no", "no")
+  )
+  expect(four.days.count).toBe(0)
+  const last = run(four, load, answer("no"))
+  expect(last.days).toEqual({ count: 1, best: 1, last: "2026-12-22" })
+  const other = { ...daily(), mode: "audio" }
+  const both = run(last, next, { type: "exited" }, other, ...perfect)
+  expect(both.days.count).toBe(1)
+  const tomorrow = [{ type: "exited" }, daily("2026-12-23"), ...perfect]
+  expect(run(both, ...tomorrow).days.count).toBe(2)
+  // The other games don't count
+  expect(run(createInitialState(nothingSaved), start(), ...perfect).days.count).toBe(0)
 })
