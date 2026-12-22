@@ -1,12 +1,12 @@
 import { formatPoints } from "../game/score"
 import Cover from "./Cover"
 
-function AlbumCard({ album, record, onSelect }) {
+function AlbumCard({ album, record, loading, onSelect }) {
   return (
     <button className="album-card" onClick={() => onSelect(album)}>
       <div className="image-container">
-        <Cover className="album-cover-shadow" src={album.thumbUrl} />
-        <Cover className="album-cover" src={album.coverUrl} />
+        <Cover className="album-cover-shadow" src={album.thumbUrl} loading={loading} />
+        <Cover className="album-cover" src={album.coverUrl} loading={loading} />
         {record && (
           <span
             className="record"

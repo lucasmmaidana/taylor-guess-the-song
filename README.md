@@ -27,7 +27,7 @@ Requires Node 22.13 or newer and Yarn 1.
 | Command | |
 | --- | --- |
 | `yarn start` | Development server on http://localhost:3000 |
-| `yarn build` | Production build in `build/` |
+| `yarn build` | Production build in `build/`, with the first screen already in the HTML |
 | `yarn preview` | Serves the production build |
 | `yarn test` | Tests |
 | `yarn lint` | ESLint |

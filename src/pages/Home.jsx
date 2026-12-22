@@ -1,4 +1,10 @@
-import { ALBUMS, ALL_ALBUMS_NAME, ARTIST } from "../config"
+import {
+  ALBUMS,
+  ALL_ALBUMS_NAME,
+  ARTIST,
+  CLIP_SECONDS,
+  OPTIONS_PER_ROUND,
+} from "../config"
 import AlbumCard from "../components/AlbumCard"
 import AlbumPlaceholder from "../components/AlbumPlaceholder"
 import DailyButton from "../components/DailyButton"
@@ -45,17 +51,28 @@ function Home({
               ? names.map((name) => (
                   <AlbumPlaceholder key={name} name={name} />
                 ))
-              : choices.map((album) => (
+              : choices.map((album, i) => (
                   <AlbumCard
                     key={album.id}
                     album={album}
                     record={records.scores[recordKey(mode, album)]}
+                    // The first ones may be in view
+                    loading={i < 6 ? "eager" : "lazy"}
                     onSelect={onSelect}
                   />
                 ))}
           </div>
         )}
       </main>
+      <footer>
+        <h3>How to play</h3>
+        <p>
+          Read two lines of a {ARTIST} song, or listen to {CLIP_SECONDS} seconds
+          of it, and choose its title out of {OPTIONS_PER_ROUND}. Play one of
+          her {ALBUMS.length} albums or all of them at once, and come back every
+          day for a new challenge with the same songs for everybody.
+        </p>
+      </footer>
     </div>
   )
 }

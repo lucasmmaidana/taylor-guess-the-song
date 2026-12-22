@@ -10,6 +10,10 @@ function getStatus(answers) {
 }
 
 function DailyButton({ daily, mode, onClick }) {
+  // The page is also rendered when it's built, days before it's opened
+  if (typeof window === "undefined") {
+    return <button className="daily-button">Daily</button>
+  }
   const today = getToday()
 
   return (
