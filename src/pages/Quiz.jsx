@@ -25,13 +25,14 @@ function Quiz({ game }) {
   const isAnswered = selected !== null
   const bottomRef = useRef(null)
 
-  /* Reveal the "Next song" button on small screens, once it starts expanding */
+  /* Each round starts from its clue */
   useEffect(() => {
-    if (!isAnswered) return
-    const timer = setTimeout(() => {
-      bottomRef.current?.scrollIntoView({ behavior: "smooth" })
-    }, 150)
-    return () => clearTimeout(timer)
+    window.scrollTo({ top: 0, behavior: "instant" })
+  }, [round])
+
+  /* Reveal the "Next song" button on small screens */
+  useEffect(() => {
+    if (isAnswered) bottomRef.current?.scrollIntoView()
   }, [isAnswered])
 
   return (

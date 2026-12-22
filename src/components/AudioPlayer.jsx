@@ -62,7 +62,7 @@ function AudioPlayer({ src }) {
       {hasFailed ? (
         <p role="alert">We couldn't play the song</p>
       ) : (
-        <div className="progress">
+        <div className={`progress ${isPlaying ? "is-playing" : ""}`}>
           <div
             className="bar"
             style={{ transform: `scaleX(${seconds / CLIP_SECONDS})` }}

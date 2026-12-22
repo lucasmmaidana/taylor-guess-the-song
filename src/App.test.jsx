@@ -61,6 +61,7 @@ beforeEach(() => {
   vi.stubGlobal("fetch", vi.fn(fakeFetch))
   vi.spyOn(console, "error").mockImplementation(() => {})
   Element.prototype.scrollIntoView = () => {}
+  window.scrollTo = () => {}
 })
 afterEach(() => {
   cleanup()
