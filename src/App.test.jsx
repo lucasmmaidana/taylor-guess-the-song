@@ -69,8 +69,13 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-async function startGame() {
+function renderInLyricsMode() {
   render(<App />)
+  fireEvent.click(screen.getByRole("button", { name: "Lyrics" }))
+}
+
+async function startGame() {
+  renderInLyricsMode()
   const albums = await screen.findAllByRole("button", { name: /Album/ })
   // "All albums" isn't one of them
   expect(albums).toHaveLength(ALBUMS.length)
@@ -117,7 +122,7 @@ test("shows the points and remembers the record", async () => {
 
   // Another visit
   cleanup()
-  render(<App />)
+  renderInLyricsMode()
   await screen.findByRole("button", { name: /Best score: 1,500/ })
   // Each mode has its own
   await userEvent.click(screen.getByRole("button", { name: "Audio" }))
@@ -160,7 +165,7 @@ test("goes to the next song on its own, once per answer", async () => {
 })
 
 test("plays with the songs of every album", async () => {
-  render(<App />)
+  renderInLyricsMode()
   await userEvent.click(
     await screen.findByRole("button", { name: "All albums" })
   )
@@ -190,7 +195,7 @@ test("plays the daily challenge once, across visits", async () => {
   vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } })
   const visit = async (status) => {
     cleanup()
-    render(<App />)
+    renderInLyricsMode()
     await user.click(screen.getByRole("button", { name: status }))
   }
   const play = async () => {
@@ -225,7 +230,7 @@ test("plays the daily challenge once, across visits", async () => {
 
 test("recovers when the albums fail to load", async () => {
   failing = ["itunes"]
-  render(<App />)
+  renderInLyricsMode()
   const retry = await screen.findByRole("button", { name: "Try again" })
   failing = []
   await userEvent.click(retry)
@@ -251,7 +256,10 @@ test("plays a game in audio mode", async () => {
     this.dispatchEvent(new Event("pause"))
   })
   render(<App />)
-  await userEvent.click(screen.getByRole("button", { name: "Audio" }))
+  // It's the mode selected at the start
+  expect(
+    screen.getByRole("button", { name: "Audio" }).getAttribute("aria-pressed")
+  ).toBe("true")
   await userEvent.click((await screen.findAllByRole("button", { name: /Album/ }))[0])
 
   for (let round = 1; round <= ROUNDS; round++) {

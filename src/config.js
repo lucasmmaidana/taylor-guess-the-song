@@ -10,9 +10,10 @@ export const NEXT_SONG_SECONDS = 4
 export const POINTS = 100
 export const MAX_MULTIPLIER = 5
 
+/* The first one is selected at the start */
 export const MODES = [
-  { id: "lyrics", label: "Lyrics" },
   { id: "audio", label: "Audio" },
+  { id: "lyrics", label: "Lyrics" },
 ]
 
 /* The date of the first daily challenge */
