@@ -1,15 +1,16 @@
 import { OPTIONS_PER_ROUND, ROUNDS } from "../config"
-import { shuffle } from "./random"
+import { createSeededRandom, shuffle } from "./random"
 
 const MAX_FAILURES = 3
 
-function createQuestion(song, songs, clue) {
-  const others = shuffle(songs.filter(({ id }) => id !== song.id))
+function createQuestion(song, songs, clue, random) {
+  const others = shuffle(songs.filter(({ id }) => id !== song.id), random)
   return {
     answer: song.title,
-    options: shuffle([song, ...others.slice(0, OPTIONS_PER_ROUND - 1)]).map(
-      ({ title }) => title
-    ),
+    options: shuffle(
+      [song, ...others.slice(0, OPTIONS_PER_ROUND - 1)],
+      random
+    ).map(({ title }) => title),
     clue,
   }
 }
@@ -17,12 +18,31 @@ function createQuestion(song, songs, clue) {
 /* Serves the questions of one game, never asking for the same song twice.
    While a round is being played the next one is already loading.
    `loadSongs` decides which songs take part, e.g. those of an album, and
-   `getClue` what is shown of each one. */
-export function createQuestionQueue(loadSongs, getClue) {
+   `getClue` what is shown of each one.
+   With a `seed` the questions are always the same ones, in the same order, and
+   `asked` has the titles of those that were already answered. */
+export function createQuestionQueue(
+  loadSongs,
+  getClue,
+  { seed, asked = [] } = {}
+) {
   let songs = null
   let pending = []
   let upcoming = null
-  let served = 0
+  let served = asked.length
+
+  // Each song has its own, so the clue of one doesn't depend on the others
+  const randomFor = (name) =>
+    seed ? createSeededRandom(`${seed}:${name}`) : Math.random
+
+  function sortSongs() {
+    // iTunes may send them in another order
+    if (seed) songs.sort((a, b) => (a.title < b.title ? -1 : 1))
+    const shuffled = shuffle(songs, randomFor("order"))
+    // They are taken from the end
+    const last = shuffled.findIndex(({ title }) => title === asked.at(-1))
+    return last === -1 ? shuffled : shuffled.slice(0, last)
+  }
 
   async function build() {
     if (!songs) {
@@ -31,16 +51,19 @@ export function createQuestionQueue(loadSongs, getClue) {
         songs = null
         throw new Error("There aren't enough songs to choose from")
       }
-      pending = shuffle(songs)
+      pending = sortSongs()
     }
     let failures = 0
     while (pending.length > 0) {
       const song = pending.pop()
+      const random = randomFor(song.title)
       try {
-        const clue = await getClue(song)
-        if (clue) return createQuestion(song, songs, clue)
+        const clue = await getClue(song, random)
+        if (clue) return createQuestion(song, songs, clue, random)
       } catch (error) {
-        pending.unshift(song)
+        // Try another one, unless everybody has to get the same
+        if (seed) pending.push(song)
+        else pending.unshift(song)
         failures += 1
         if (failures === MAX_FAILURES) throw error
       }

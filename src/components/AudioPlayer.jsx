@@ -4,10 +4,26 @@ import { CLIP_SECONDS } from "../config"
 const PLAY = "M6 4l10 6-10 6z"
 const STOP = "M5 5h10v10H5z"
 
+function Icon({ status }) {
+  if (status === "loading") {
+    return (
+      <svg className="spinner" aria-hidden="true" viewBox="0 0 20 20">
+        <circle cx="10" cy="10" r="7" />
+      </svg>
+    )
+  }
+  return (
+    <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor">
+      <path d={status === "playing" ? STOP : PLAY} />
+    </svg>
+  )
+}
+
 /* Plays the first seconds of a song, as many times as the player wants */
 function AudioPlayer({ src }) {
   const audioRef = useRef(null)
-  const [isPlaying, setIsPlaying] = useState(false)
+  // stopped | loading (it was asked to play, but there is no sound yet) | playing
+  const [status, setStatus] = useState("stopped")
   const [seconds, setSeconds] = useState(0)
   const [hasFailed, setHasFailed] = useState(false)
 
@@ -21,7 +37,7 @@ function AudioPlayer({ src }) {
   }
 
   function toggle() {
-    if (isPlaying) return stop()
+    if (status !== "stopped") return stop()
     if (hasFailed) {
       setHasFailed(false)
       audioRef.current.load()
@@ -41,10 +57,15 @@ function AudioPlayer({ src }) {
         ref={audioRef}
         src={src}
         preload="auto"
-        onPlay={() => setIsPlaying(true)}
-        onPause={() => setIsPlaying(false)}
+        onPlay={() => setStatus("loading")}
+        onWaiting={() => setStatus("loading")}
+        onPlaying={() => setStatus("playing")}
+        onPause={() => setStatus("stopped")}
         onEnded={stop}
-        onError={() => setHasFailed(true)}
+        onError={() => {
+          setStatus("stopped")
+          setHasFailed(true)
+        }}
         onTimeUpdate={({ currentTarget }) => {
           if (currentTarget.currentTime >= CLIP_SECONDS) stop()
           setSeconds(currentTarget.currentTime)
@@ -52,17 +73,16 @@ function AudioPlayer({ src }) {
       />
       <button
         className="play-button"
-        aria-label={isPlaying ? "Stop" : "Play"}
+        aria-label={status === "stopped" ? "Play" : "Stop"}
+        aria-busy={status === "loading"}
         onClick={toggle}
       >
-        <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor">
-          <path d={isPlaying ? STOP : PLAY} />
-        </svg>
+        <Icon status={status} />
       </button>
       {hasFailed ? (
         <p role="alert">We couldn't play the song</p>
       ) : (
-        <div className={`progress ${isPlaying ? "is-playing" : ""}`}>
+        <div className={`progress ${status === "playing" ? "is-playing" : ""}`}>
           <div
             className="bar"
             style={{ transform: `scaleX(${seconds / CLIP_SECONDS})` }}

@@ -2,17 +2,25 @@ import { useEffect, useReducer, useRef } from "react"
 import { ROUNDS } from "../config"
 import { fetchSongs } from "../api/itunes"
 import { getClue } from "../game/clues"
+import {
+  createDailyAlbum,
+  getDailyAnswers,
+  getToday,
+  loadDaily,
+  saveDaily,
+} from "../game/daily"
 import { createQuestionQueue } from "../game/questions"
 import { loadRecords, saveRecords } from "../game/records"
 import { createInitialState, gameReducer } from "../game/reducer"
 
 export function useGame() {
   const [state, dispatch] = useReducer(gameReducer, null, () =>
-    createInitialState(loadRecords())
+    createInitialState({ records: loadRecords(), daily: loadDaily() })
   )
   const queueRef = useRef(null)
 
   useEffect(() => saveRecords(state.records), [state.records])
+  useEffect(() => saveDaily(state.daily), [state.daily])
 
   async function loadQuestion() {
     const queue = queueRef.current
@@ -38,6 +46,20 @@ export function useGame() {
     loadQuestion()
   }
 
+  function startDaily(albums, mode) {
+    const album = createDailyAlbum(albums)
+    const date = getToday()
+    const answers = getDailyAnswers(state.daily, mode, date)
+    dispatch({ type: "dailyStarted", album, mode, date })
+    if (answers.length === ROUNDS) return
+    queueRef.current = createQuestionQueue(
+      () => fetchSongs(album.albumIds),
+      getClue[mode],
+      { seed: `${date}:${mode}`, asked: answers.map(({ title }) => title) }
+    )
+    loadQuestion()
+  }
+
   function retry() {
     dispatch({ type: "questionRequested" })
     loadQuestion()
@@ -57,5 +79,5 @@ export function useGame() {
     dispatch({ type: "exited" })
   }
 
-  return { ...state, start, retry, nextRound, answer, exit }
+  return { ...state, start, startDaily, retry, nextRound, answer, exit }
 }

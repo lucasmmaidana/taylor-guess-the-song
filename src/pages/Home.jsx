@@ -1,6 +1,7 @@
 import { ALBUMS, ALL_ALBUMS_NAME, ARTIST } from "../config"
 import AlbumCard from "../components/AlbumCard"
 import AlbumPlaceholder from "../components/AlbumPlaceholder"
+import DailyButton from "../components/DailyButton"
 import ErrorMessage from "../components/ErrorMessage"
 import ModePicker from "../components/ModePicker"
 import { createAllAlbums } from "../game/allAlbums"
@@ -12,6 +13,8 @@ function Home({
   retry,
   mode,
   records,
+  daily,
+  onDaily,
   onModeChange,
   onSelect,
 }) {
@@ -31,6 +34,8 @@ function Home({
       <main>
         <h3>Guess by</h3>
         <ModePicker value={mode} onChange={onModeChange} />
+        <h3>Daily challenge</h3>
+        <DailyButton daily={daily} mode={mode} onClick={onDaily} />
         <h3>Choose your favorite album</h3>
         {status === "error" ? (
           <ErrorMessage onRetry={retry}>We couldn't load the albums</ErrorMessage>

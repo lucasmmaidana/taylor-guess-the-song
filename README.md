@@ -15,6 +15,8 @@ After each answer the next song starts on its own (`NEXT_SONG_SECONDS` in `src/c
 
 "All albums" mixes the songs of the whole discography, asking once for those that were recorded again.
 
+The daily challenge has the same five songs for everybody, one set for each mode. It can be played once a day, going on later if it's left halfway, and its result can be shared.
+
 ### Score
 Each correct song gives 100 points times the current streak, up to ×5. The streak goes on from one game to the next, and ends with a wrong answer or by leaving a question unanswered. The best streak, and the best score of each album and mode, are saved in the browser.
 

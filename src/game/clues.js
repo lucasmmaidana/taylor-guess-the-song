@@ -27,9 +27,9 @@ export function getLinePairs(lines, title) {
 /* What the player gets to guess each song, by game mode.
    A song without a clue (null) is skipped */
 export const getClue = {
-  async lyrics({ title }) {
+  async lyrics({ title }, random) {
     const pairs = getLinePairs(await fetchLyrics(ARTIST, title), title)
-    return pairs.length > 0 ? pairs[randomInt(pairs.length)] : null
+    return pairs.length > 0 ? pairs[randomInt(pairs.length, random)] : null
   },
   async audio({ previewUrl }) {
     return previewUrl ?? null

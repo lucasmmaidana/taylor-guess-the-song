@@ -2,7 +2,7 @@ import { expect, test } from "vitest"
 import { ROUNDS } from "../config"
 import { createInitialState, gameReducer } from "./reducer"
 
-const noRecords = { bestStreak: 0, scores: {} }
+const nothingSaved = { records: { bestStreak: 0, scores: {} }, daily: {} }
 const run = (state, ...actions) => actions.reduce(gameReducer, state)
 const start = (id = 1, mode = "lyrics") => ({
   type: "started",
@@ -17,7 +17,7 @@ const game = (...options) => options.flatMap(round)
 const perfect = game(...Array(ROUNDS).fill("yes"))
 
 test("each correct song in a row is worth more, up to a limit", () => {
-  const first = run(createInitialState(noRecords), start(), ...perfect)
+  const first = run(createInitialState(nothingSaved), start(), ...perfect)
   expect(first.score).toBe(100 + 200 + 300 + 400 + 500)
   // The streak goes on in the next game
   const second = run(first, { type: "exited" }, start(), load, answer("yes"))
@@ -27,7 +27,7 @@ test("each correct song in a row is worth more, up to a limit", () => {
 
 test("a wrong answer ends the streak, but keeps the points and the record", () => {
   const state = run(
-    createInitialState(noRecords),
+    createInitialState(nothingSaved),
     start(),
     ...game("yes", "yes", "no"),
     load,
@@ -39,7 +39,7 @@ test("a wrong answer ends the streak, but keeps the points and the record", () =
 
 test("answering twice counts once", () => {
   const state = run(
-    createInitialState(noRecords),
+    createInitialState(nothingSaved),
     start(),
     load,
     answer("yes"),
@@ -49,7 +49,7 @@ test("answering twice counts once", () => {
 })
 
 test("leaving a question unanswered ends the streak", () => {
-  const playing = run(createInitialState(noRecords), start(), ...round("yes"))
+  const playing = run(createInitialState(nothingSaved), start(), ...round("yes"))
   expect(run(playing, load, { type: "exited" }).streak).toBe(0)
   // There was nothing to answer yet
   expect(run(playing, { type: "exited" }).streak).toBe(1)
@@ -57,7 +57,7 @@ test("leaving a question unanswered ends the streak", () => {
 })
 
 test("keeps the best score of each album and mode", () => {
-  const first = run(createInitialState(noRecords), start(), ...perfect)
+  const first = run(createInitialState(nothingSaved), start(), ...perfect)
   expect(first).toMatchObject({ screen: "over", isNewRecord: true })
   const misses = game(...Array(ROUNDS).fill("no"))
   const worse = run(first, start(), ...misses)
@@ -70,11 +70,58 @@ test("keeps the best score of each album and mode", () => {
 
 test("a game that isn't finished has no record", () => {
   const state = run(
-    createInitialState(noRecords),
+    createInitialState(nothingSaved),
     start(),
     load,
     answer("yes"),
     { type: "exited" }
   )
   expect(state.records.scores).toEqual({})
+})
+
+const daily = (date = "2026-12-22") => ({
+  type: "dailyStarted",
+  album: { id: "daily" },
+  mode: "lyrics",
+  date,
+})
+
+test("the daily challenge goes on where it was left, and is played once", () => {
+  const left = run(
+    createInitialState(nothingSaved),
+    daily(),
+    ...game("yes", "yes"),
+    load,
+    { type: "exited" }
+  )
+  const resumed = run(left, daily())
+  expect(resumed).toMatchObject({
+    screen: "quiz",
+    round: 3,
+    streak: 2,
+    score: 300,
+  })
+  const finished = run(resumed, ...game("no", "yes", "yes"))
+  expect(finished).toMatchObject({ screen: "over", score: 600, correctCount: 4 })
+  // It isn't an album: there is no record to beat
+  expect(finished.records.scores).toEqual({})
+  const again = run(finished, { type: "exited" }, daily())
+  expect(again).toMatchObject({ screen: "over", score: 600, correctCount: 4 })
+  expect(run(again, { type: "exited" }, daily("2026-12-23"))).toMatchObject({
+    screen: "quiz",
+    round: 1,
+    score: 0,
+  })
+})
+
+test("the daily challenge doesn't touch the streak of the other games", () => {
+  const playing = run(
+    createInitialState(nothingSaved),
+    start(),
+    ...game("yes", "yes", "yes"),
+    { type: "exited" }
+  )
+  const challenge = run(playing, daily(), load, answer("yes"))
+  expect(challenge).toMatchObject({ streak: 1, score: 100 })
+  expect(run(challenge, next, load, answer("no"), { type: "exited" }).streak).toBe(3)
 })

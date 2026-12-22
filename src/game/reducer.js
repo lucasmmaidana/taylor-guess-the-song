@@ -1,11 +1,13 @@
 import { ROUNDS } from "../config"
-import { getPoints, recordKey } from "./score"
+import { getDailyAnswers } from "./daily"
+import { getPoints, recordKey, summarize } from "./score"
 
 const newGame = {
   screen: "home", // home | quiz | over
   status: "loading", // loading | ready | error (of the current question)
   mode: null, // one of MODES
   album: null,
+  date: null, // of the daily challenge, if this is one
   question: null,
   selected: null,
   round: 1,
@@ -14,14 +16,45 @@ const newGame = {
   isNewRecord: false,
 }
 
-/* The streak and the records outlive each game */
-export const createInitialState = (records) => ({
+/* The streak, the records and the daily challenges outlive each game */
+export const createInitialState = ({ records, daily }) => ({
   ...newGame,
   streak: 0,
+  // The streak to go back to after a daily challenge, which has its own so that
+  // everybody can get the same points
+  heldStreak: 0,
   records,
+  daily,
 })
 
+/* Starts the challenge, goes on from the last answer or shows the result */
+function startDaily(state, { album, mode, date }) {
+  const answers = getDailyAnswers(state.daily, mode, date)
+  return {
+    ...state,
+    ...newGame,
+    ...summarize(answers),
+    screen: answers.length === ROUNDS ? "over" : "quiz",
+    round: Math.min(answers.length + 1, ROUNDS),
+    mode,
+    album,
+    date,
+    heldStreak: state.streak,
+  }
+}
+
+function saveDailyAnswer(state, isCorrect) {
+  const { daily, date, mode, question } = state
+  if (!date) return daily
+  const answers = [
+    ...getDailyAnswers(daily, mode, date),
+    { title: question.answer, isCorrect },
+  ]
+  return { ...daily, [mode]: { date, answers } }
+}
+
 function finishGame(state) {
+  if (state.date) return { ...state, screen: "over" }
   const { album, mode, records, score } = state
   const key = recordKey(mode, album)
   const isNewRecord = score > (records.scores[key] ?? 0)
@@ -45,6 +78,8 @@ export function gameReducer(state, action) {
         mode: action.mode,
         album: action.album,
       }
+    case "dailyStarted":
+      return startDaily(state, action)
     case "questionRequested":
       return { ...state, status: "loading" }
     case "questionLoaded":
@@ -54,7 +89,10 @@ export function gameReducer(state, action) {
     case "answered": {
       if (state.selected !== null) return state
       const isCorrect = action.option === state.question.answer
-      if (!isCorrect) return { ...state, selected: action.option, streak: 0 }
+      const daily = saveDailyAnswer(state, isCorrect)
+      if (!isCorrect) {
+        return { ...state, selected: action.option, streak: 0, daily }
+      }
       const streak = state.streak + 1
       const { records } = state
       return {
@@ -63,6 +101,7 @@ export function gameReducer(state, action) {
         correctCount: state.correctCount + 1,
         score: state.score + getPoints(streak),
         streak,
+        daily,
         records:
           streak > records.bestStreak
             ? { ...records, bestStreak: streak }
@@ -80,6 +119,9 @@ export function gameReducer(state, action) {
             round: state.round + 1,
           }
     case "exited": {
+      if (state.date) {
+        return { ...state, ...newGame, streak: state.heldStreak }
+      }
       // Leaving is not a way to save the streak from a difficult song
       const isGivingUp = state.status === "ready" && state.selected === null
       return { ...state, ...newGame, streak: isGivingUp ? 0 : state.streak }
