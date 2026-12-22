@@ -1,0 +1,19 @@
+import { ALL_ALBUMS_NAME } from "../config"
+
+const TILES = 4
+
+/* Four covers from the first album to the last. They repeat if there are fewer */
+const pickTiles = (albums, key) =>
+  Array.from(
+    { length: TILES },
+    (_, i) => albums[Math.floor((i * albums.length) / TILES)][key]
+  )
+
+/* Every album together, to be played as if it were one more */
+export const createAllAlbums = (albums) => ({
+  id: "all",
+  albumIds: albums.map(({ id }) => id),
+  name: ALL_ALBUMS_NAME,
+  thumbUrl: pickTiles(albums, "thumbUrl"),
+  coverUrl: pickTiles(albums, "coverUrl"),
+})

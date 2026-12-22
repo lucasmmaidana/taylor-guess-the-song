@@ -1,5 +1,13 @@
-/* Fonts: Merriweather and Poppins */
-@import url("https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,700;0,900;1,400&family=Poppins:wght@600&display=swap");
+@use "sass:math";
+
+/* Phones keep :hover on after a tap, so it's only for real pointers */
+@mixin hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @content;
+    }
+  }
+}
 
 /* Colors from Chakra UI */
 :root {
@@ -17,17 +25,31 @@
   --green-shadow: #b2f5ea;
   --red: #c53030;
   --red-shadow: #fed7d7;
+  --ease-out: cubic-bezier(0.25, 1, 0.3, 1);
 }
 
+html {
+  color-scheme: light;
+  /* Same width with and without a scrollbar */
+  scrollbar-gutter: stable;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  /* Pulling to refresh would lose the game */
+  overscroll-behavior: none;
+}
 body {
   background-color: var(--purple-50);
-  font-family: "Poppins", sans-serif;
+  font-family: "Poppins", "Poppins Fallback", sans-serif;
 }
 
 /* Headings */
 h1,
 h2 {
-  font-family: "Merriweather", serif;
+  font-family: "Merriweather", "Merriweather Fallback", serif;
+}
+h1,
+.album--title {
+  text-wrap: balance;
 }
 h1 {
   font-size: 2em;
@@ -45,12 +67,24 @@ h3 {
 
 button {
   cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+
+  &:focus-visible {
+    outline: 3px solid var(--purple-300);
+    outline-offset: 3px;
+  }
 }
 
 .main-container {
   max-width: 500px;
   margin: 0 auto;
-  padding: 2em 2.5em 3em;
+  padding: calc(2em + env(safe-area-inset-top, 0px))
+    calc(min(2.5em, 11vw) + env(safe-area-inset-right, 0px))
+    calc(3em + env(safe-area-inset-bottom, 0px))
+    calc(min(2.5em, 11vw) + env(safe-area-inset-left, 0px));
 }
 
 /* Home */
@@ -58,9 +92,33 @@ button {
 img {
   max-width: 100%;
 }
+.no-cover {
+  background-color: var(--purple-100);
+}
+.mosaic {
+  /* Over the "block" that each kind of cover sets for its image */
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+
+  .tile {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+}
+
+/* Titles and lyrics come from outside: any word may be wider than its box */
+.album--title,
+.clue,
+.option {
+  overflow-wrap: anywhere;
+}
 
 .home {
-  padding-top: 5em;
+  padding-top: calc(5em + env(safe-area-inset-top, 0px));
 
   header {
     mark {
@@ -78,22 +136,65 @@ img {
   }
 }
 
+.mode-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8em;
+  margin-bottom: 2.5em;
+
+  button {
+    border: 0;
+    font: inherit;
+    color: var(--purple-700);
+    background: #ffffff;
+    border-radius: 15px;
+    padding: 0.6rem 1.5rem;
+    box-shadow: 0px 5px 16px var(--purple-100);
+    transition: box-shadow 0.2s var(--ease-out),
+      background-color 0.2s var(--ease-out),
+      transform 0.15s var(--ease-out);
+
+    @include hover {
+      box-shadow: 0px 5px 10px var(--purple-200);
+    }
+    &:active {
+      transform: scale(0.97);
+    }
+    &[aria-pressed="true"] {
+      color: white;
+      background-color: var(--purple-500);
+    }
+  }
+}
+
 .albums-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(8em, 1fr));
   column-gap: 1.3em;
   row-gap: 1.5em;
+  align-items: start;
 
+  /* Same size as the card that takes its place */
   .album-placeholder {
-    height: 10em;
-    width: 100%;
-    background: #ffffff;
-    border-radius: 5px;
-    animation: 1s ease-in-out pulsing infinite;
+    text-align: center;
+    animation: 1.2s ease-in-out pulsing infinite;
+
+    .image-container {
+      aspect-ratio: 1;
+      background: #ffffff;
+      border-radius: 5px;
+    }
+    h3 {
+      visibility: hidden;
+    }
+  }
+  .album--title {
+    font-size: 0.8em;
+    margin: 0.4em 0 0;
   }
   @keyframes pulsing {
     50% {
-      opacity: 0;
+      opacity: 0.4;
     }
   }
 
@@ -103,55 +204,77 @@ img {
     font: inherit;
     color: inherit;
     background-color: transparent;
-    animation: 0.3s ease-in-out both fade-in;
+    animation: 0.25s var(--ease-out) backwards appear;
 
-    &:hover,
-    &:focus {
+    @mixin raised {
       .image-container {
-        transform: scale(1.1);
+        transform: scale(1.05);
       }
       .album-cover-shadow {
-        filter: blur(25px);
+        opacity: 1;
       }
+    }
+    @include hover {
+      @include raised;
+    }
+    &:focus-visible {
+      @include raised;
+    }
+    &:active .image-container {
+      transform: scale(0.97);
     }
 
     .image-container {
       position: relative;
-      transition: transform 0.2s cubic-bezier(0.25, 1, 0.3, 1);
+      transition: transform 0.2s var(--ease-out);
 
-      .album-cover {
+      .album-cover,
+      .album-cover-shadow {
+        display: block;
         height: auto;
         width: 100%;
+        aspect-ratio: 1;
+        object-fit: cover;
+      }
+      /* Until the image loads */
+      .album-cover {
+        background-color: var(--purple-100);
       }
       .album-cover-shadow {
         position: absolute;
         top: 7px;
         left: 0;
-        width: 100%;
         filter: blur(15px);
-        transition: filter 0.2s cubic-bezier(0.25, 1, 0.3, 1);
+        transition: opacity 0.2s var(--ease-out);
         opacity: 0.7;
         user-select: none;
         z-index: -1;
       }
-    }
-
-    h3 {
-      font-size: 0.8em;
-      margin: 0.4em 0 0;
+      .record {
+        position: absolute;
+        top: 0.4rem;
+        right: 0.4rem;
+        padding: 0.15rem 0.5rem;
+        border-radius: 10px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--purple-700);
+        background: #ffffff;
+      }
     }
   }
 }
 
-@for $i from 1 through 12 {
+/* The last ones share the delay, so nobody waits for the whole list */
+@for $i from 1 through 17 {
   .album-card,
   .option {
     &:nth-child(#{$i}) {
-      animation-delay: $i * (0.03s);
+      animation-delay: math.min($i - 1, 6) * 0.04s;
     }
   }
 }
-@for $i from 1 through 12 {
+@for $i from 1 through 17 {
   .album-placeholder {
     &:nth-child(#{$i}) {
       animation-delay: $i * (0.07s);
@@ -159,15 +282,10 @@ img {
   }
 }
 
-@keyframes fade-in {
-  0% {
+@keyframes appear {
+  from {
     opacity: 0;
-    transform: scale(0);
-  }
-
-  100% {
-    opacity: 1;
-    transform: scale(1);
+    transform: scale(0.95);
   }
 }
 
@@ -187,6 +305,10 @@ img {
     width: 1.3em;
     height: 1.3em;
     fill: var(--purple-600);
+    transition: transform 0.15s var(--ease-out);
+  }
+  &:active svg {
+    transform: scale(0.9);
   }
 }
 
@@ -194,32 +316,69 @@ img {
   display: flex;
   flex-flow: column;
   justify-content: space-between;
-  height: 100vh;
+  min-height: 100svh;
   box-sizing: border-box;
 }
 .quizz header {
   display: flex;
+  gap: 1em;
   justify-content: space-between;
   align-items: center;
   margin: 1em 0;
 }
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1em;
+}
+.score-board {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  column-gap: 0.5em;
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+  color: var(--purple-600);
+  > span {
+    white-space: nowrap;
+  }
+  /* Room for "2,500 pts", so the streak stays still as the score grows */
+  .points {
+    min-width: 5.6em;
+    text-align: right;
+  }
+  strong {
+    font-weight: 600;
+  }
+}
 .album-chip {
   display: flex;
   align-items: center;
-  img {
+  gap: 0.8em;
+  min-width: 0;
+  .album-thumbnail {
+    flex-shrink: 0;
     width: 2.1em;
     height: 2.1em;
+    object-fit: cover;
   }
   h3 {
-    padding-left: 0.8em;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
   }
 }
 .round-counter {
-  background: linear-gradient(-75deg, var(--purple-100) 50%, #ffffff 50%);
+  flex-shrink: 0;
+  white-space: nowrap;
   background: linear-gradient(-75deg, var(--purple-100) 50%, #ffffff 50%);
   border-radius: 10px;
   span {
-    padding: 0 0.6em;
+    display: inline-block;
+    min-width: 1.85em;
+    text-align: center;
     color: var(--purple-600);
     &:actual {
     }
@@ -229,39 +388,51 @@ img {
 }
 
 .loader {
+  /* A line of text is 1.5em tall */
   .line {
-    margin-bottom: 0.5em;
+    margin: 0.4em 0;
     height: 0.7em;
-    background-color: var(--purple-50);
-    background: linear-gradient(
-      90deg,
-      var(--purple-100) 0%,
-      var(--purple-50) 20%,
-      var(--purple-100) 40%
-    );
-    background-size: 200% 200%;
-    animation: 1s loading ease-out infinite;
-    &.long {
-      width: 100%;
+    &:not(:last-child) {
+      margin-bottom: 0.8em;
     }
-    &.short {
-      width: 30%;
+  }
+  .line,
+  &.audio-player .play-button {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--purple-200);
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        var(--purple-50),
+        transparent
+      );
+      transform: translateX(-100%);
+      animation: 1.2s loading ease-in-out infinite;
     }
+  }
+  .long {
+    width: 100%;
+  }
+  .short {
+    width: 30%;
   }
 }
 @keyframes loading {
-  0% {
-    background-position: 100% 0%;
-  }
-  100% {
-    background-position: 0% 0%;
+  to {
+    transform: translateX(100%);
   }
 }
 
-.quizz .lyrics {
+.quizz .clue {
   background: var(--purple-100);
   border-radius: 15px;
-  font-family: Merriweather;
+  font-family: "Merriweather", "Merriweather Fallback", serif;
   font-style: italic;
   font-size: 1.3em;
   color: var(--purple-700);
@@ -273,15 +444,63 @@ img {
   }
 }
 
+.audio-player {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+
+  .play-button {
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border: 0;
+    border-radius: 50%;
+    color: white;
+    background-color: var(--purple-500);
+    transition: background-color 0.2s var(--ease-out),
+      transform 0.15s var(--ease-out);
+
+    @include hover {
+      background-color: var(--purple-400);
+    }
+    &:active {
+      transform: scale(0.95);
+    }
+    svg {
+      width: 1.8rem;
+      height: 1.8rem;
+    }
+  }
+  .progress {
+    flex-grow: 1;
+    height: 0.5rem;
+    border-radius: 0.25rem;
+    overflow: hidden;
+    background: #ffffff;
+  }
+  .bar {
+    height: 100%;
+    background-color: var(--purple-500);
+    transform-origin: left;
+  }
+  /* Follows the song, but goes back to the start at once */
+  .is-playing .bar {
+    transition: transform 0.25s linear;
+  }
+}
+
 .options-container {
   h3 {
     margin-bottom: 1.3em;
   }
 }
 
-.options button {
-  animation: 0.3s ease-in-out both fade-in;
-  &.option {
+.options {
+  .option {
+    animation: 0.25s var(--ease-out) backwards appear;
     border: 0;
     font: inherit;
     display: block;
@@ -292,30 +511,27 @@ img {
     border-radius: 15px;
     font-size: 1.3em;
     color: var(--purple-700);
-    padding: 0.6rem 1rem;
+    /* Room for the icon, so the title doesn't wrap again when it appears */
+    padding: 0.6rem 1.8em 0.6rem 1rem;
     margin-bottom: 0.9em;
-    transition: box-shadow 0.2s cubic-bezier(0.25, 1, 0.3, 1);
+    transition: box-shadow 0.2s var(--ease-out), color 0.2s ease,
+      transform 0.15s var(--ease-out);
     position: relative;
 
-    &:hover {
+    @include hover {
       box-shadow: 0px 5px 10px var(--purple-200);
+    }
+    &:active {
+      transform: scale(0.98);
     }
 
     &.correct {
       color: var(--green);
       box-shadow: 0px 5px 16px var(--green-shadow);
-      padding-right: 1.8em;
-      svg.tick {
-        visibility: visible;
-      }
     }
     &.incorrect {
       color: var(--red);
       box-shadow: 0px 5px 16px var(--red-shadow);
-      padding-right: 1.8em;
-      svg.cross {
-        visibility: visible;
-      }
     }
 
     &.disabled {
@@ -331,17 +547,52 @@ img {
       width: 1.3em;
       position: absolute;
       right: 0.6em;
-      visibility: hidden;
       top: 0.6em;
+      transition: opacity 0.2s var(--ease-out), transform 0.2s var(--ease-out);
+
+      @starting-style {
+        opacity: 0;
+        transform: scale(0.8);
+      }
     }
   }
 }
+/* Always takes its space, so the options don't move when it appears */
 .next-song-container {
-  max-height: 0;
-  overflow: hidden;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(8px);
   &.expanded {
-    max-height: 10em;
-    transition: max-height 0.5s cubic-bezier(0.25, 1, 0.3, 1);
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.25s var(--ease-out), transform 0.25s var(--ease-out);
+
+    .button-primary::before {
+      animation: fill var(--fill-duration) linear both;
+    }
+  }
+}
+
+/* Fills up until the next song starts */
+.next-song-container .button-primary {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--purple-700);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+}
+@keyframes fill {
+  to {
+    transform: scaleX(1);
   }
 }
 
@@ -350,7 +601,7 @@ img {
   display: flex;
   flex-flow: column;
   justify-content: space-between;
-  height: 100vh;
+  min-height: 100svh;
   box-sizing: border-box;
 
   header {
@@ -366,6 +617,28 @@ img {
       color: var(--purple-700);
     }
   }
+  .results {
+    margin: 2.5em 0 0;
+    padding: 0.4rem 1.2rem;
+    border-radius: 15px;
+    background: #ffffff;
+    box-shadow: 0px 5px 16px var(--purple-100);
+    div {
+      display: flex;
+      justify-content: space-between;
+      gap: 1em;
+      padding: 0.6rem 0;
+    }
+    dt {
+      color: var(--purple-800);
+    }
+    dd {
+      margin: 0;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--purple-500);
+    }
+  }
 }
 
 .button-primary {
@@ -376,23 +649,53 @@ img {
   border-radius: 15px;
   color: white;
   border: 0;
-  padding: 0.7rem 3rem;
+  max-width: 100%;
+  padding: 0.7rem min(3rem, 10vw);
   display: block;
   width: fit-content;
   margin: 2rem auto;
   box-shadow: 0px 5px 16px var(--purple-200);
-  transition: box-shadow 0.2s cubic-bezier(0.25, 1, 0.3, 1),
-    background-color 0.2s cubic-bezier(0.25, 1, 0.3, 1);
+  transition: box-shadow 0.2s var(--ease-out),
+    background-color 0.2s var(--ease-out),
+    transform 0.15s var(--ease-out);
 
-  &:hover,
-  &:focus {
+  @include hover {
     background-color: var(--purple-400);
     box-shadow: 0px 5px 16px var(--purple-400);
   }
   &:active {
+    transform: scale(0.97);
     background-color: var(--purple-700);
     box-shadow: 0px 5px 16px var(--purple-200);
   }
   &:disabled {
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+/* Keep the fades and colors, drop the movement */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+  .album-card .image-container,
+  .next-song-container,
+  .mode-picker button,
+  .option,
+  .option svg,
+  .play-button,
+  .button-primary,
+  .exit-button svg {
+    transform: none !important;
+  }
+  .loader .line::after,
+  .loader .play-button::after {
+    display: none;
   }
 }

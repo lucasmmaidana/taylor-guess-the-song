@@ -1,0 +1,39 @@
+export const ARTIST = "Taylor Swift"
+export const ROUNDS = 5
+export const OPTIONS_PER_ROUND = 3
+/* How much of each song is played in audio mode, in seconds (30 at most) */
+export const CLIP_SECONDS = 10
+/* How long the answer is shown before the next song starts on its own */
+export const NEXT_SONG_SECONDS = 4
+
+/* A correct song gives POINTS times the current streak, up to MAX_MULTIPLIER */
+export const POINTS = 100
+export const MAX_MULTIPLIER = 5
+
+export const MODES = [
+  { id: "lyrics", label: "Lyrics" },
+  { id: "audio", label: "Audio" },
+]
+
+/* The card that mixes the songs of every album */
+export const ALL_ALBUMS_NAME = "All albums"
+
+/* iTunes collection ids. One edition per album, in release order */
+export const ALBUMS = [
+  { id: 1860454442, name: "Taylor Swift" },
+  { id: 1440924803, name: "Fearless" },
+  { id: 1440920310, name: "Speak Now" },
+  { id: 1440935340, name: "Red" },
+  { id: 1440935467, name: "1989" },
+  { id: 1440933849, name: "reputation" },
+  { id: 1468058165, name: "Lover" },
+  { id: 1524801260, name: "folklore" },
+  { id: 1544268281, name: "evermore" },
+  { id: 1552791073, name: "Fearless (Taylor's Version)" },
+  { id: 1589139584, name: "Red (Taylor's Version)" },
+  { id: 1645937456, name: "Midnights" },
+  { id: 1690873457, name: "Speak Now (Taylor's Version)" },
+  { id: 1708308989, name: "1989 (Taylor's Version)" },
+  { id: 1736268193, name: "THE TORTURED POETS DEPARTMENT" },
+  { id: 1838810949, name: "The Life of a Showgirl" },
+]

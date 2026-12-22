@@ -1,0 +1,80 @@
+import { expect, test } from "vitest"
+import { ROUNDS } from "../config"
+import { createInitialState, gameReducer } from "./reducer"
+
+const noRecords = { bestStreak: 0, scores: {} }
+const run = (state, ...actions) => actions.reduce(gameReducer, state)
+const start = (id = 1, mode = "lyrics") => ({
+  type: "started",
+  album: { id },
+  mode,
+})
+const load = { type: "questionLoaded", question: { answer: "yes" } }
+const answer = (option) => ({ type: "answered", option })
+const next = { type: "roundFinished" }
+const round = (option) => [load, answer(option), next]
+const game = (...options) => options.flatMap(round)
+const perfect = game(...Array(ROUNDS).fill("yes"))
+
+test("each correct song in a row is worth more, up to a limit", () => {
+  const first = run(createInitialState(noRecords), start(), ...perfect)
+  expect(first.score).toBe(100 + 200 + 300 + 400 + 500)
+  // The streak goes on in the next game
+  const second = run(first, { type: "exited" }, start(), load, answer("yes"))
+  expect(second).toMatchObject({ streak: 6, score: 500 })
+  expect(second.records.bestStreak).toBe(6)
+})
+
+test("a wrong answer ends the streak, but keeps the points and the record", () => {
+  const state = run(
+    createInitialState(noRecords),
+    start(),
+    ...game("yes", "yes", "no"),
+    load,
+    answer("yes")
+  )
+  expect(state).toMatchObject({ streak: 1, score: 400 })
+  expect(state.records.bestStreak).toBe(2)
+})
+
+test("answering twice counts once", () => {
+  const state = run(
+    createInitialState(noRecords),
+    start(),
+    load,
+    answer("yes"),
+    answer("yes")
+  )
+  expect(state).toMatchObject({ streak: 1, score: 100, correctCount: 1 })
+})
+
+test("leaving a question unanswered ends the streak", () => {
+  const playing = run(createInitialState(noRecords), start(), ...round("yes"))
+  expect(run(playing, load, { type: "exited" }).streak).toBe(0)
+  // There was nothing to answer yet
+  expect(run(playing, { type: "exited" }).streak).toBe(1)
+  expect(run(playing, load, answer("yes"), { type: "exited" }).streak).toBe(2)
+})
+
+test("keeps the best score of each album and mode", () => {
+  const first = run(createInitialState(noRecords), start(), ...perfect)
+  expect(first).toMatchObject({ screen: "over", isNewRecord: true })
+  const misses = game(...Array(ROUNDS).fill("no"))
+  const worse = run(first, start(), ...misses)
+  expect(worse.isNewRecord).toBe(false)
+  const other = run(worse, start(1, "audio"), ...misses)
+  // Zero points is not a record
+  expect(other.isNewRecord).toBe(false)
+  expect(other.records.scores).toEqual({ "lyrics:1": 1500 })
+})
+
+test("a game that isn't finished has no record", () => {
+  const state = run(
+    createInitialState(noRecords),
+    start(),
+    load,
+    answer("yes"),
+    { type: "exited" }
+  )
+  expect(state.records.scores).toEqual({})
+})

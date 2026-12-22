@@ -1,0 +1,231 @@
+import { afterEach, beforeEach, expect, test, vi } from "vitest"
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import App from "./App"
+import { ALBUMS, NEXT_SONG_SECONDS, ROUNDS } from "./config"
+
+const TITLES = ["One", "Two", "Three", "Four", "Five", "Six"]
+const json = (body) => new Response(JSON.stringify(body))
+
+let failing
+let withoutLyrics
+
+/* The lyrics of each fake song say its title and then "hint <index>" twice.
+   Its preview is "<index>.m4a" */
+function fakeFetch(input) {
+  const url = new URL(input)
+  if (failing.some((part) => input.includes(part))) {
+    return Promise.reject(new TypeError("Failed to fetch"))
+  }
+  if (url.hostname === "api.lyrics.ovh") {
+    const title = decodeURIComponent(url.pathname.split("/").at(-1))
+    return Promise.resolve(
+      title === withoutLyrics
+        ? new Response("{}", { status: 404 })
+        : json({
+            lyrics: `oh, ${title}!\nhint ${TITLES.indexOf(title)}\nhint ${TITLES.indexOf(title)}`,
+          })
+    )
+  }
+  if (url.searchParams.get("entity") === "song") {
+    const results = TITLES.map((trackName, trackId) => ({
+      kind: "song",
+      trackId,
+      trackName,
+      previewUrl: `https://example.com/${trackId}.m4a`,
+    }))
+    return Promise.resolve(json({ results: [{ kind: undefined }, ...results] }))
+  }
+  const results = ALBUMS.map(({ id }) => ({
+    collectionId: id,
+    collectionName: `Album ${id}`,
+    artworkUrl100: "https://example.com/100x100bb.jpg",
+  }))
+  return Promise.resolve(json({ results }))
+}
+
+async function currentAnswer() {
+  const clue = await screen.findByText(/hint/)
+  expect(clue.textContent).not.toContain("oh")
+  return TITLES[clue.textContent.at(-1)]
+}
+
+const getOptions = () =>
+  screen
+    .getAllByRole("button")
+    .filter((button) => button.classList.contains("option"))
+
+beforeEach(() => {
+  localStorage.clear()
+  failing = []
+  withoutLyrics = null
+  vi.stubGlobal("fetch", vi.fn(fakeFetch))
+  vi.spyOn(console, "error").mockImplementation(() => {})
+  Element.prototype.scrollIntoView = () => {}
+  window.scrollTo = () => {}
+})
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+})
+
+async function startGame() {
+  render(<App />)
+  const albums = await screen.findAllByRole("button", { name: /Album/ })
+  // "All albums" isn't one of them
+  expect(albums).toHaveLength(ALBUMS.length)
+  await userEvent.click(albums[0])
+}
+
+test("plays a whole game without repeating songs", async () => {
+  withoutLyrics = "Three"
+  await startGame()
+  const asked = []
+  for (let round = 1; round <= ROUNDS; round++) {
+    const answer = await currentAnswer()
+    asked.push(answer)
+    const options = getOptions()
+    expect(options).toHaveLength(3)
+    // Miss the first round, guess the rest
+    const isRight = round > 1
+    await userEvent.click(
+      options.find((option) => (option.textContent === answer) === isRight)
+    )
+    screen.getByText(isRight ? /^Correct!/ : /not correct/)
+    await userEvent.click(screen.getByRole("button", { name: "Next song" }))
+  }
+  expect(new Set(asked).size).toBe(ROUNDS)
+  expect(asked).not.toContain("Three")
+  screen.getByText("4 / 5")
+
+  await userEvent.click(screen.getByRole("button", { name: "Start again" }))
+  screen.getByText("Choose your favorite album")
+})
+
+test("shows the points and remembers the record", async () => {
+  await startGame()
+  for (let round = 1; round <= ROUNDS; round++) {
+    const answer = await currentAnswer()
+    await userEvent.click(
+      getOptions().find((option) => option.textContent === answer)
+    )
+    screen.getByText(`Correct! +${round * 100} 😄`)
+    await userEvent.click(screen.getByRole("button", { name: "Next song" }))
+  }
+  screen.getByText("New record! 🎉")
+  expect(screen.getAllByText("1,500")).toHaveLength(2)
+
+  // Another visit
+  cleanup()
+  render(<App />)
+  await screen.findByRole("button", { name: /Best score: 1,500/ })
+  // Each mode has its own
+  await userEvent.click(screen.getByRole("button", { name: "Audio" }))
+  expect(screen.queryByRole("button", { name: /Best score/ })).toBeNull()
+})
+
+test("goes to the next song on its own, once per answer", async () => {
+  await startGame()
+  await currentAnswer()
+  vi.useFakeTimers()
+  try {
+    const wait = (ms) => act(() => vi.advanceTimersByTimeAsync(ms))
+    const total = NEXT_SONG_SECONDS * 1000
+    const round = () => document.querySelector(".actual").textContent
+
+    // Nothing happens until there is an answer
+    await wait(total * 2)
+    expect(round()).toBe("1")
+    fireEvent.click(getOptions()[0])
+    await wait(total - 1)
+    expect(round()).toBe("1")
+    await wait(1)
+    expect(round()).toBe("2")
+
+    // Skipping the wait doesn't skip the following song too
+    fireEvent.click(getOptions()[0])
+    await wait(total / 2)
+    fireEvent.click(screen.getByRole("button", { name: "Next song" }))
+    await wait(total * 2)
+    expect(round()).toBe("3")
+
+    // Nor does leaving
+    fireEvent.click(getOptions()[0])
+    fireEvent.click(screen.getByRole("button", { name: "Exit" }))
+    await wait(total * 2)
+    screen.getByText("Choose your favorite album")
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+test("plays with the songs of every album", async () => {
+  render(<App />)
+  await userEvent.click(
+    await screen.findByRole("button", { name: "All albums" })
+  )
+  const answer = await currentAnswer()
+  const request = fetch.mock.calls
+    .map(([url]) => new URL(url))
+    .find((url) => url.searchParams.get("entity") === "song")
+  expect(request.searchParams.get("id")).toBe(
+    ALBUMS.map(({ id }) => id).join(",")
+  )
+  for (let round = 1; round <= ROUNDS; round++) {
+    const title = round === 1 ? answer : await currentAnswer()
+    await userEvent.click(
+      getOptions().find((option) => option.textContent === title)
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Next song" }))
+  }
+  await userEvent.click(screen.getByRole("button", { name: "Start again" }))
+  // It has its own record
+  expect(screen.getAllByRole("img", { name: /Best score/ })).toHaveLength(1)
+  screen.getByRole("button", { name: /Best score: 1,500 All albums/ })
+})
+
+test("recovers when the albums fail to load", async () => {
+  failing = ["itunes"]
+  render(<App />)
+  const retry = await screen.findByRole("button", { name: "Try again" })
+  failing = []
+  await userEvent.click(retry)
+  await screen.findAllByRole("button", { name: /Album/ })
+})
+
+test("recovers when the lyrics fail to load", async () => {
+  failing = ["lyrics"]
+  await startGame()
+  const retry = await screen.findByRole("button", { name: "Try again" })
+  failing = []
+  await userEvent.click(retry)
+  await currentAnswer()
+})
+
+test("plays a game in audio mode", async () => {
+  const play = vi
+    .spyOn(HTMLMediaElement.prototype, "play")
+    .mockImplementation(async function () {
+      this.dispatchEvent(new Event("play"))
+    })
+  vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(function () {
+    this.dispatchEvent(new Event("pause"))
+  })
+  render(<App />)
+  await userEvent.click(screen.getByRole("button", { name: "Audio" }))
+  await userEvent.click((await screen.findAllByRole("button", { name: /Album/ }))[0])
+
+  for (let round = 1; round <= ROUNDS; round++) {
+    // It starts on its own
+    await userEvent.click(await screen.findByRole("button", { name: "Stop" }))
+    screen.getByRole("button", { name: "Play" })
+    expect(play).toHaveBeenCalledTimes(round)
+    const answer = TITLES[document.querySelector("audio").src.at(-5)]
+    await userEvent.click(
+      getOptions().find((option) => option.textContent === answer)
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Next song" }))
+  }
+  screen.getByText("5 / 5")
+  expect(fetch.mock.calls.flat().join()).not.toContain("lyrics.ovh")
+})

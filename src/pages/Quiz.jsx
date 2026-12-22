@@ -1,0 +1,104 @@
+import { useEffect, useEffectEvent, useRef } from "react"
+import { NEXT_SONG_SECONDS, ROUNDS } from "../config"
+import AlbumChip from "../components/AlbumChip"
+import Clue from "../components/Clue"
+import ErrorMessage from "../components/ErrorMessage"
+import ExitButton from "../components/ExitButton"
+import Option from "../components/Option"
+import RoundCounter from "../components/RoundCounter"
+import ScoreBoard from "../components/ScoreBoard"
+import { getPoints } from "../game/score"
+
+function getTitle({ selected, question, streak }) {
+  if (selected === null) return "Guess the song"
+  return selected === question.answer
+    ? `Correct! +${getPoints(streak)} 😄`
+    : "That's not correct! 😕"
+}
+
+function getOptionState(option, { selected, question }) {
+  if (selected === null) return ""
+  if (option === question.answer) return "correct"
+  return option === selected ? "incorrect" : "disabled"
+}
+
+function Quiz({ game }) {
+  const { album, mode, question, round, selected, status } = game
+  const isAnswered = selected !== null
+  const bottomRef = useRef(null)
+  const nextRef = useRef(null)
+
+  /* Each round starts from its clue */
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" })
+  }, [round])
+
+  /* The button fills up in the meantime */
+  const goNext = useEffectEvent(() => game.nextRound())
+  useEffect(() => {
+    if (!isAnswered) return
+    const timer = setTimeout(() => goNext(), NEXT_SONG_SECONDS * 1000)
+    return () => clearTimeout(timer)
+  }, [isAnswered])
+
+  /* Reveal the "Next song" button on small screens, and focus it: the option
+     that had the focus is now disabled */
+  useEffect(() => {
+    if (!isAnswered) return
+    nextRef.current.focus({ preventScroll: true })
+    bottomRef.current.scrollIntoView()
+  }, [isAnswered])
+
+  return (
+    <div className="quizz main-container">
+      <div>
+        <div className="top-bar">
+          <ExitButton onClick={game.exit} />
+          <ScoreBoard score={game.score} streak={game.streak} />
+        </div>
+        <header>
+          <AlbumChip album={album} />
+          <RoundCounter current={round} total={ROUNDS} />
+        </header>
+        {status !== "error" && <Clue mode={mode} clue={question?.clue} />}
+      </div>
+      {status === "error" && (
+        <ErrorMessage onRetry={game.retry}>
+          We couldn't load the song
+        </ErrorMessage>
+      )}
+      {status === "ready" && (
+        <div className="options-container" key={round}>
+          <h3 aria-live="polite">{getTitle(game)}</h3>
+          <div className="options">
+            {question.options.map((option) => (
+              <Option
+                key={option}
+                state={getOptionState(option, game)}
+                disabled={isAnswered}
+                onClick={() => game.answer(option)}
+              >
+                {option}
+              </Option>
+            ))}
+            <div
+              className={`next-song-container ${isAnswered ? "expanded" : ""}`}
+            >
+              <button
+                ref={nextRef}
+                className="button-primary"
+                style={{ "--fill-duration": `${NEXT_SONG_SECONDS}s` }}
+                onClick={game.nextRound}
+              >
+                Next song
+              </button>
+            </div>
+            <div ref={bottomRef}></div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default Quiz
