@@ -2,6 +2,18 @@ import React, { useState, useEffect } from "react"
 
 const Context = React.createContext()
 
+/* iTunes Search API: public, no API key needed */
+const ITUNES_LOOKUP = "https://itunes.apple.com/lookup?country=us"
+
+/* iTunes collection ids of the albums available in the game */
+const ALBUM_IDS = [
+  1860454442, // Taylor Swift
+  1440924803, // Fearless
+  1440920310, // Speak Now
+  1440935340, // Red
+  1440935467, // 1989
+]
+
 function ContextProvider({ children }) {
   const [gameState, setGameState] = useState("Home")
 
@@ -27,27 +39,26 @@ function ContextProvider({ children }) {
   function startGame(album) {
     setGameState("Quizz")
     setSelectedAlbum({
-      id: album.mbid,
+      id: album.id,
       name: album.name,
-      imgUrl: album.image[0]["#text"],
+      imgUrl: album.thumbUrl,
     })
     console.log("album seleccionado ", album.name)
   }
 
-  const artistId = "06HL4z0CvFAxyc27GXpf02"
-
-  const api_key =
-    "BQBRi0ia348QpSshxwPbcT1nEAZCpTDpjgQCdPnx11whTfquD-1DbcYIXDbGCY3uQayzs31XgFOZsgVeBkH0n8JZRRAovB8MO48v_6Ww4UgSQeAMokA8yvStn8WMmHpUtreuRX8q0vDDxClQSg"
-
   /* Get albums when mounted */
   useEffect(() => {
-    fetch(
-      `https://ws.audioscrobbler.com/2.0/?method=artist.gettopalbums&artist=Taylor+Swift&api_key=7cdafb7ded210010decc01f3ba16f18a&format=json`
-    )
+    fetch(`${ITUNES_LOOKUP}&id=${ALBUM_IDS.join(",")}`)
       .then((res) => res.json())
       .then((data) => {
-        console.log("albums ", data)
-        setAlbums(data.topalbums.album)
+        setAlbums(
+          data.results.map((album) => ({
+            id: album.collectionId,
+            name: album.collectionName,
+            thumbUrl: album.artworkUrl100,
+            coverUrl: album.artworkUrl100.replace("100x100", "300x300"),
+          }))
+        )
         setIsAlbumsLoading(false)
       })
   }, [])
@@ -55,15 +66,15 @@ function ContextProvider({ children }) {
   /* Get songs when an album is selected */
   useEffect(() => {
     if (selectedAlbum.id) {
-      const escapedAlbum = selectedAlbum.name.split(" ").join("+")
-      console.log("escapado ", escapedAlbum)
-      fetch(
-        `https://ws.audioscrobbler.com/2.0/?method=album.getinfo&api_key=7cdafb7ded210010decc01f3ba16f18a&artist=Taylor+Swift&album=${escapedAlbum}&format=json`
-      )
+      fetch(`${ITUNES_LOOKUP}&id=${selectedAlbum.id}&entity=song`)
         .then((res) => res.json())
         .then((data) => {
-          setSongs(data.album.tracks.track)
-          console.log("songs", data.items)
+          /* The first result is the album itself, the rest are its songs */
+          setSongs(
+            data.results
+              .filter((item) => item.kind === "song")
+              .map((item) => ({ name: item.trackName }))
+          )
         })
     }
   }, [selectedAlbum])

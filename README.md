@@ -4,10 +4,10 @@
 Quizz game made with React
 
 ### APIs
-* [TheAudioDB.com](https://www.theaudiodb.com/api_guide.php) for albums and songs
+* [iTunes Search API](https://performance-partners.apple.com/search-api) for albums and songs (no API key needed)
 * [lyrics.ovh](https://lyricsovh.docs.apiary.io/) for lyrics
 
->  **You can change the artist in the ARTIST constant in Context.js**
+>  **You can change the artist in the ARTIST and ALBUM_IDS constants in Context.js**
 
 
 [**📱 Prototype in Figma**](https://www.figma.com/proto/F36sSIDponxiFMix3ALfK2/Guess-the-Song-Taylor-Swift?node-id=1%3A3&scaling=scale-down)

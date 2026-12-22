@@ -8,18 +8,6 @@ import Loader from "../components/AlbumsLoader"
 function Home() {
   const { ARTIST, albums, isAlbumsLoading } = useContext(Context)
 
-  const mainAlbums = [
-    "Fearless",
-    "Taylor Swift",
-    "Speak Now",
-    "Red",
-    "1989",
-    /* "Reputation",
-    "Lover",
-    "folklore",
-    "evermore", */
-  ]
-
   return (
     <div className="home main-container">
       <header>
@@ -35,9 +23,7 @@ function Home() {
           {isAlbumsLoading ? (
             <Loader />
           ) : (
-            albums
-              .filter((album) => mainAlbums.includes(album.name))
-              .map((item) => <AlbumCard key={item.name} album={item} />)
+            albums.map((item) => <AlbumCard key={item.id} album={item} />)
           )}
         </div>
       </main>

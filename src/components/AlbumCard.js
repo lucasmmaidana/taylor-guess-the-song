@@ -8,10 +8,10 @@ function AlbumCard({ album }) {
   return (
     <button className="album-card" onClick={() => startGame(album)}>
       <div className="image-container">
-        <img className="album-cover-shadow" src={album.image[0]['#text']} alt="" />
+        <img className="album-cover-shadow" src={album.thumbUrl} alt="" />
         <img
           className="album-cover"
-          src={album.image[2]['#text']}
+          src={album.coverUrl}
           alt={album.name + " cover"}
           height="153"
           width="153"
