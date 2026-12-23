@@ -23,6 +23,16 @@ test("an album tells the songs guessed and the record", () => {
   })
 })
 
+test("the story of one album has its cover", () => {
+  const play = (album) => getGameStory({ ...game, album, kind: "album" }).album
+  expect(play({ name: "Lover", bigCoverUrl: "lover.webp" })).toEqual({
+    name: "Lover",
+    mode: "Audio",
+    coverUrl: "lover.webp",
+  })
+  expect(play({ name: "All albums", coverUrl: ["1.webp"] })).toBeUndefined()
+})
+
 test("a whole album tells if it was completed, without a mark for each song", () => {
   const play = (list) => getGameStory({ ...game, answers: list, kind: "whole" })
   expect(play(answers)).toMatchObject({ total: "1 / 2", pill: null })
