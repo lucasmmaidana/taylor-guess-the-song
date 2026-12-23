@@ -86,9 +86,11 @@ button {
 }
 
 .main-container {
-  max-width: 500px;
+  --page-width: 500px;
+  --page-top: 2rem;
+  max-width: var(--page-width);
   margin: 0 auto;
-  padding: calc(2em + env(safe-area-inset-top, 0px))
+  padding: calc(var(--page-top) + env(safe-area-inset-top, 0px))
     calc(min(2.5em, 11vw) + env(safe-area-inset-right, 0px))
     calc(3em + env(safe-area-inset-bottom, 0px))
     calc(min(2.5em, 11vw) + env(safe-area-inset-left, 0px));
@@ -863,6 +865,10 @@ img {
     animation: 0.28s var(--ease-out) 0.04s backwards rise;
     transition: opacity var(--leave), transform 0.15s var(--ease-out);
   }
+  /* Moving it would take the button that floats along */
+  .top {
+    animation-name: fade-in;
+  }
   .ways-to-play button {
     animation-delay: 0.08s;
 
@@ -932,8 +938,8 @@ img {
 @media (max-height: 30em) and (min-width: 34em) {
   .album-dialog {
     .main-container {
-      max-width: 44em;
-      padding-top: 1em;
+      --page-width: 44rem;
+      --page-top: 1rem;
     }
     .first-screen {
       display: grid;
@@ -953,6 +959,11 @@ img {
 }
 body:has(.album-dialog) {
   overflow: hidden;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
 }
 @keyframes rise {
   from {
@@ -1104,24 +1115,43 @@ body:has(.album-dialog) {
 
 /* Quizz */
 
+.exit-space {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+/* Always at hand, wherever the page is scrolled to */
 .exit-button {
-  background: transparent;
-  border: 0;
-  padding: 0;
-  width: 2.7em;
-  height: 2.7em;
+  --size: 2.75rem;
+  position: fixed;
+  z-index: 2;
+  top: calc(var(--page-top) - 0.25rem + env(safe-area-inset-top, 0px));
+  /* A bit out of the column of the page, that is in the middle */
+  left: calc(
+    max(0px, 50% - var(--page-width) / 2) + min(2.5rem, 11vw) - 0.75rem +
+      env(safe-area-inset-left, 0px)
+  );
   display: flex;
   justify-content: center;
   align-items: center;
-  margin-left: -1.3em;
+  width: var(--size);
+  height: var(--size);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 4px 16px rgb(68 51 122 / 0.18);
+  transition: transform 0.15s var(--ease-out);
+
   svg {
-    width: 1.3em;
-    height: 1.3em;
+    width: 1rem;
+    height: 1rem;
     fill: var(--purple-600);
-    transition: transform 0.15s var(--ease-out);
   }
-  &:active svg {
-    transform: scale(0.9);
+  @include hover {
+    box-shadow: 0 4px 12px rgb(68 51 122 / 0.3);
+  }
+  &:active {
+    transform: scale(0.92);
   }
 }
 
@@ -1380,16 +1410,13 @@ body:has(.album-dialog) {
   &.playing .record-cover {
     animation-play-state: running;
   }
-  /* The label, so that the icon can be seen over any cover */
+  /* The shadow makes it stand out over a light cover too */
   .record-cover ~ svg {
     position: relative;
-    box-sizing: border-box;
-    width: 2rem;
-    height: 2rem;
-    padding: 0.35rem;
-    border-radius: 50%;
-    background: var(--purple-500);
-    box-shadow: 0 0 0 2px #ffffff;
+    width: 2.2rem;
+    height: 2.2rem;
+    filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.55))
+      drop-shadow(0 0 5px rgb(0 0 0 / 0.35));
   }
 }
 
@@ -1496,8 +1523,7 @@ body:has(.album-dialog) {
   margin: -0.4em 0 0.9em;
 }
 /* Darker over the colors of the era */
-.backdrop ~ * .score-board,
-.backdrop ~ * .exit-button {
+.backdrop ~ * .score-board {
   color: var(--purple-800);
 }
 
@@ -1781,7 +1807,7 @@ body:has(.album-dialog) {
   .play-button,
   .button-primary,
   .button-text,
-  .exit-button svg {
+  .exit-button {
     transform: none !important;
   }
   .record .record-cover {
