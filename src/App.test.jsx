@@ -240,7 +240,8 @@ test("plays the daily challenge once, across visits", async () => {
 
   await visit(/^Daily #\d+ ?3,000 pts$/)
   expect(screen.getAllByRole("link")).toHaveLength(ROUNDS + 1)
-  screen.getByText("✅✅✅✅✅")
+  const marks = Array(ROUNDS).fill("Correct").join(", ")
+  screen.getByRole("img", { name: marks })
   expect(screen.getByText("Days in a row").nextSibling.textContent).toBe("1")
   await user.click(screen.getByRole("button", { name: "Copy as text" }))
   await screen.findByRole("button", { name: "Copied!" })
@@ -375,7 +376,7 @@ test("a friend gets the same songs with the link of a duel", async () => {
     screen.getByText("By 1,350 points")
     expect(
       [...document.querySelectorAll(".player")].map((player) => player.textContent)
-    ).toEqual(["You 🏆3,000points✅✅✅✅✅", "Friend1,650points✅✅✅✅✅"])
+    ).toEqual(["You 🏆3,000points", "Friend1,650points"])
     await user.click(screen.getByRole("button", { name: "Send the result" }))
     expect(share.mock.calls[1][0].text).toContain("I won our duel!")
 
