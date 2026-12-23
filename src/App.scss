@@ -743,13 +743,17 @@ body:has(.album-dialog) {
 
   button {
     display: grid;
-    gap: 0.1em;
-    padding: 0.8rem 1rem;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 0.6em;
+    padding: 0.7rem 0.8rem;
     border: 0;
     border-radius: 15px;
     font: inherit;
     font-size: 1.1em;
     font-weight: 600;
+    line-height: 1.35;
+    text-align: left;
     color: var(--purple-700);
     background: #ffffff;
     box-shadow: 0px 5px 16px var(--purple-100);
@@ -760,6 +764,13 @@ body:has(.album-dialog) {
     &:active {
       transform: scale(0.97);
     }
+  }
+  /* Next to both lines */
+  img {
+    grid-row: span 2;
+    width: 2.7em;
+    max-width: none;
+    height: 2.7em;
   }
   .main-way {
     color: #ffffff;

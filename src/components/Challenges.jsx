@@ -3,6 +3,7 @@ import { createExtremeAlbum, createSurvivalAlbum } from "../game/allAlbums"
 import { getDailyAnswers, getDailyNumber, getToday } from "../game/daily"
 import { getMisses } from "../game/misses"
 import { formatPoints, recordKey, summarize } from "../game/score"
+import Icon from "./Icon"
 
 const SURVIVAL = createSurvivalAlbum([])
 const EXTREME = createExtremeAlbum([])
@@ -16,11 +17,6 @@ function getDailyStatus(answers) {
 function getPracticeStatus(count) {
   if (count === 0) return "No misses"
   return `${count} ${count === 1 ? "miss" : "misses"}`
-}
-
-/* In public/, as the page is also rendered when it's built */
-function Icon({ name }) {
-  return <img src={`/icons/${name}.webp`} alt="" width="96" height="96" />
 }
 
 /* The games that aren't about one album. They are small, so that the albums are

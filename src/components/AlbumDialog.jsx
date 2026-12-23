@@ -4,6 +4,7 @@ import { ROUNDS } from "../config"
 import { formatPoints } from "../game/score"
 import Cover from "./Cover"
 import ExitButton from "./ExitButton"
+import Icon from "./Icon"
 
 const OPENING = { duration: 420, easing: "cubic-bezier(0.32, 0.72, 0, 1)" }
 const CLOSING = { ...OPENING, duration: 280, fill: "forwards" }
@@ -92,6 +93,7 @@ function AlbumDialog({
         </div>
         <div className="ways-to-play">
           <button className="main-way" onClick={onQuick}>
+            <Icon name="quick" />
             <span>Quick game</span>
             <span className="status">
               {ROUNDS} songs
@@ -99,6 +101,7 @@ function AlbumDialog({
             </span>
           </button>
           <button onClick={onWhole}>
+            <Icon name="whole" />
             <span>Whole album</span>
             <span className="status">
               {getWholeStatus(isCompleted, wholeRecord)}
