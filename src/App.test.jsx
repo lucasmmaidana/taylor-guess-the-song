@@ -496,3 +496,44 @@ test("the options aren't blocked forever if the song can't be heard", async () =
     vi.useRealTimers()
   }
 })
+
+test("extreme starts with a second, and a friend gets the same mode", async () => {
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(async () => {})
+  vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {})
+  const share = vi.fn(async () => {})
+  vi.stubGlobal("navigator", { ...navigator, share })
+  const getUnlock = () => screen.getByRole("button", { name: /seconds/ })
+  async function playExtreme() {
+    for (let round = 1; round <= ROUNDS; round++) {
+      await screen.findByText("Listen to the song")
+      expect(getUnlock().disabled).toBe(true)
+      const audio = document.querySelector("audio")
+      fireEvent.playing(audio)
+      if (round === 1) await userEvent.click(getUnlock())
+      const title = TITLES[audio.src.match(/(\d)\.m4a/)[1]]
+      await userEvent.click(screen.getByRole("button", { name: title }))
+      await click(NEXT)
+    }
+  }
+  try {
+    // It doesn't depend on the mode that is chosen
+    renderInLyricsMode()
+    await click(/Extreme/)
+    await playExtreme()
+    // 160 + 200 × (2 + 3 + 4 + 5)
+    expect(screen.getByText("Score").nextSibling.textContent).toBe("2,960")
+    await click("Challenge a friend")
+    const { text } = share.mock.calls[0][0]
+    expect(text).toContain("Extreme · Audio")
+
+    cleanup()
+    history.replaceState(null, "", new URL(text.split("\n").at(-1)).pathname)
+    render(<App />)
+    await click("Accept the duel")
+    await playExtreme()
+    screen.getByText("It's a tie!")
+  } finally {
+    vi.unstubAllGlobals()
+    history.replaceState(null, "", "/")
+  }
+})

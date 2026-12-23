@@ -3,10 +3,13 @@ import {
   ALL_ALBUMS_NAME,
   ARTIST,
   CLIP_SECONDS,
+  EXTREME_SECONDS,
   HITS_TO_LEARN,
   OPTIONS_PER_ROUND,
+  UNLOCK_SECONDS,
 } from "../config"
 import AlbumCard from "../components/AlbumCard"
+import AlbumCarousel from "../components/AlbumCarousel"
 import AlbumPlaceholder from "../components/AlbumPlaceholder"
 import AppleMusicBadge from "../components/AppleMusicBadge"
 import Challenges from "../components/Challenges"
@@ -28,6 +31,7 @@ function Home({
   misses,
   onDaily,
   onSurvival,
+  onExtreme,
   onPractice,
   onModeChange,
   onSelect,
@@ -61,13 +65,14 @@ function Home({
           records={records}
           onDaily={onDaily}
           onSurvival={onSurvival}
+          onExtreme={onExtreme}
           onPractice={onPractice}
         />
         <h3>Choose your favorite album</h3>
         {status === "error" ? (
           <ErrorMessage onRetry={retry}>We couldn't load the albums</ErrorMessage>
         ) : (
-          <div className="albums-list">
+          <AlbumCarousel isReady={status !== "loading"}>
             {status === "loading"
               ? names.map((name) => (
                   <AlbumPlaceholder key={name} name={name} />
@@ -78,11 +83,11 @@ function Home({
                     album={album}
                     record={records.scores[recordKey(mode, album)]}
                     // The first ones may be in view
-                    loading={i < 6 ? "eager" : "lazy"}
+                    loading={i < 4 ? "eager" : "lazy"}
                     onSelect={onSelect}
                   />
                 ))}
-          </div>
+          </AlbumCarousel>
         )}
       </main>
       <footer>
@@ -95,9 +100,10 @@ function Home({
           with the same songs for everybody.
         </p>
         <p>
-          Survival goes on until you miss a song. Practice has the ones you
-          missed in any game, until you get each one right {HITS_TO_LEARN}{" "}
-          times.
+          Survival goes on until you miss a song. Extreme starts with{" "}
+          {EXTREME_SECONDS} second of each one: you can unlock {UNLOCK_SECONDS}{" "}
+          more at a time, for fewer points. Practice has the ones you missed in
+          any game, until you get each one right {HITS_TO_LEARN} times.
         </p>
         <p>Covers and previews provided courtesy of iTunes.</p>
         <AppleMusicBadge href={ARTIST_URL} />

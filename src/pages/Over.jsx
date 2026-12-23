@@ -4,6 +4,7 @@ import AlbumChip from "../components/AlbumChip"
 import DuelResult from "../components/DuelResult"
 import ExitButton from "../components/ExitButton"
 import Marks from "../components/Marks"
+import ShareImageButton from "../components/ShareImageButton"
 import ShareResult from "../components/ShareResult"
 import ShareTextButton from "../components/ShareTextButton"
 import SongList from "../components/SongList"
@@ -17,6 +18,7 @@ import {
 } from "../game/duel"
 import { getMisses } from "../game/misses"
 import { formatPoints, recordKey } from "../game/score"
+import { getGameStory } from "../share/story"
 
 function formatDays(days, date) {
   const count = getDayStreak(days, date)
@@ -46,10 +48,11 @@ function getResults(game) {
       [isNewRecord ? "New record! 🎉" : "Your record", `${record} in a row`],
     ]
   }
+  const recordLabel = game.kind === "extreme" ? "Your record" : "Album record"
   return [
     ["Score", formatPoints(score)],
     [
-      isNewRecord ? "New record! 🎉" : "Album record",
+      isNewRecord ? "New record! 🎉" : recordLabel,
       formatPoints(record),
     ],
     ["Best streak", records.bestStreak],
@@ -119,6 +122,9 @@ function Actions({ game, albums }) {
         >
           Send the result
         </ShareTextButton>
+        <ShareImageButton className="button-text" story={getGameStory(game)}>
+          Share as a story
+        </ShareImageButton>
         <button className="button-text" onClick={exit}>
           Play something else
         </button>
@@ -147,22 +153,28 @@ function Actions({ game, albums }) {
     )
   }
   const isSurvival = kind === "survival"
+  const startAgain = {
+    survival: () => game.startSurvival(albums, mode),
+    extreme: () => game.startExtreme(albums),
+  }
   return (
     <div className="share-result">
-      <button
-        className="button-primary"
-        onClick={isSurvival ? () => game.startSurvival(albums, mode) : exit}
-      >
+      <button className="button-primary" onClick={startAgain[kind] ?? exit}>
         Start again
       </button>
       {/* There is nothing to beat if the first song was missed */}
       {(!isSurvival || game.correctCount > 0) && (
-        <ShareTextButton
-          className="button-text"
-          text={getChallengeText({ origin, mode, album, seed, answers })}
-        >
-          Challenge a friend
-        </ShareTextButton>
+        <>
+          <ShareTextButton
+            className="button-text"
+            text={getChallengeText({ origin, mode, album, seed, answers })}
+          >
+            Challenge a friend
+          </ShareTextButton>
+          <ShareImageButton className="button-text" story={getGameStory(game)}>
+            Share as a story
+          </ShareImageButton>
+        </>
       )}
     </div>
   )

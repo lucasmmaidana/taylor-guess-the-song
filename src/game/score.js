@@ -3,16 +3,27 @@ import {
   MAX_POINTS,
   MIN_POINTS,
   SLOWEST_SECONDS,
+  UNLOCK_COST,
 } from "../config.js"
 
 /* What every song was worth before the speed counted */
 const OLD_POINTS = 100
 
+/* From 0 to 1 */
+const getSlowness = (seconds) => Math.min(seconds / SLOWEST_SECONDS, 1)
+
 /* The faster the answer, the more points */
 export function getSpeedPoints(seconds) {
-  const slowness = Math.min(seconds / SLOWEST_SECONDS, 1)
+  const slowness = getSlowness(seconds)
   return Math.round(MAX_POINTS - (MAX_POINTS - MIN_POINTS) * slowness)
 }
+
+/* The most that a song of extreme gives, from the audio that was unlocked */
+export const getExtremeMaximum = (unlocks) => MAX_POINTS - UNLOCK_COST * unlocks
+
+/* Down to a half with the time, so that unlocking always costs something */
+export const getExtremePoints = (seconds, unlocks) =>
+  Math.round(getExtremeMaximum(unlocks) * (1 - getSlowness(seconds) / 2))
 
 /* Each correct song in a row is worth more than the one before */
 export const getPoints = (speedPoints, streak) =>

@@ -19,10 +19,17 @@ function Icon({ status }) {
   )
 }
 
-/* Plays the first seconds of a song, as many times as the player wants.
+/* Plays the first `clipSeconds` of a song, as many times as the player wants.
+   If they are fewer than `maxSeconds`, the bar shows how many are left to unlock.
    `onStart` is called whenever there is sound, and `onUnavailable` if it fails or
    takes too long */
-function AudioPlayer({ src, onStart, onUnavailable }) {
+function AudioPlayer({
+  src,
+  clipSeconds = CLIP_SECONDS,
+  maxSeconds = clipSeconds,
+  onStart,
+  onUnavailable,
+}) {
   const audioRef = useRef(null)
   // stopped | loading (it was asked to play, but there is no sound yet) | playing
   const [status, setStatus] = useState("stopped")
@@ -47,11 +54,24 @@ function AudioPlayer({ src, onStart, onUnavailable }) {
     play()
   }
 
+  // At the start, and again when there is more to hear
   useEffect(() => {
     const audio = audioRef.current
     audio.play().catch(() => {})
     return () => audio.pause()
-  }, [])
+  }, [clipSeconds])
+
+  // `onTimeUpdate` comes every 250 ms, too late for a clip of 1 second
+  useEffect(() => {
+    if (status !== "playing") return
+    let frame
+    const check = () => {
+      if (audioRef.current.currentTime >= clipSeconds) stop()
+      else frame = requestAnimationFrame(check)
+    }
+    frame = requestAnimationFrame(check)
+    return () => cancelAnimationFrame(frame)
+  }, [status, clipSeconds])
 
   const giveUp = useEffectEvent(() => onUnavailable())
   useEffect(() => {
@@ -80,7 +100,7 @@ function AudioPlayer({ src, onStart, onUnavailable }) {
           onUnavailable()
         }}
         onTimeUpdate={({ currentTarget }) => {
-          if (currentTarget.currentTime >= CLIP_SECONDS) stop()
+          if (currentTarget.currentTime >= clipSeconds) stop()
           setSeconds(currentTarget.currentTime)
         }}
       />
@@ -97,8 +117,12 @@ function AudioPlayer({ src, onStart, onUnavailable }) {
       ) : (
         <div className={`progress ${status === "playing" ? "is-playing" : ""}`}>
           <div
+            className="unlocked"
+            style={{ transform: `scaleX(${clipSeconds / maxSeconds})` }}
+          ></div>
+          <div
             className="bar"
-            style={{ transform: `scaleX(${seconds / CLIP_SECONDS})` }}
+            style={{ transform: `scaleX(${seconds / maxSeconds})` }}
           ></div>
         </div>
       )}

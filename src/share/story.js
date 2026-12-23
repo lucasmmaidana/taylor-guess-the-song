@@ -1,0 +1,61 @@
+import { ROUNDS } from "../config"
+import { getDailyNumber, getModeLabel } from "../game/daily"
+import { compareDuel, getDuelMargin, getRivalTotals } from "../game/duel"
+import { formatPoints, summarize } from "../game/score"
+
+const toMarks = (answers) => answers.map(({ isCorrect }) => isCorrect)
+const toPoints = (score) => `${formatPoints(score)} pts`
+
+/* What the picture for a story says. It doesn't give the songs away */
+export function getDailyStory({ date, mode, answers, dayStreak }) {
+  const { correctCount, score } = summarize(answers)
+  const number = getDailyNumber(date)
+  return {
+    name: `daily-${number}`,
+    label: `Daily #${number} · ${getModeLabel(mode)}`,
+    total: `${correctCount} / ${ROUNDS}`,
+    marks: toMarks(answers),
+    points: toPoints(score),
+    pill: dayStreak > 1 ? `🔥 ${dayStreak} days in a row` : null,
+  }
+}
+
+function getDuelStory({ album, answers, duel }) {
+  const difference = compareDuel(answers, duel)
+  const isSurvival = Boolean(duel.survival)
+  const getPlayer = (name, list, { correctCount, score }, isWinner) => ({
+    name,
+    isWinner,
+    total: isSurvival ? `${correctCount}` : formatPoints(score),
+    unit: isSurvival ? "in a row" : "points",
+    ...(isSurvival ? { points: toPoints(score) } : { marks: toMarks(list) }),
+  })
+  const winner = difference > 0 ? "I won! 🏆" : "My friend won!"
+  return {
+    name: "duel",
+    label: `${album.name} · ${getModeLabel(duel.mode)}`,
+    title: difference === 0 ? "It's a tie!" : winner,
+    // The margin of a tie is told by the title
+    margin: difference === 0 ? null : getDuelMargin(answers, duel),
+    players: [
+      getPlayer("Me", answers, summarize(answers), difference > 0),
+      getPlayer("Friend", duel.rival, getRivalTotals(duel), difference < 0),
+    ],
+  }
+}
+
+export function getGameStory(game) {
+  if (game.duel) return getDuelStory(game)
+
+  const { album, answers, isNewRecord, kind, mode } = game
+  const { correctCount, score } = summarize(answers)
+  const isSurvival = kind === "survival"
+  return {
+    name: kind,
+    label: `${album.name} · ${getModeLabel(mode)}`,
+    total: isSurvival ? `${correctCount}` : `${correctCount} / ${ROUNDS}`,
+    ...(isSurvival ? { unit: "in a row" } : { marks: toMarks(answers) }),
+    points: toPoints(score),
+    pill: isNewRecord ? "New record! 🎉" : null,
+  }
+}

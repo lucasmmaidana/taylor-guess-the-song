@@ -13,13 +13,14 @@ function Lyrics({ lines, onStart }) {
   )
 }
 
-function getContent({ mode, clue, onStart, onUnavailable }) {
+function getContent({ mode, clue, player, onStart, onUnavailable }) {
   if (!clue) return <ClueLoader mode={mode} />
   if (mode === "audio") {
     return (
       <AudioPlayer
         key={clue}
         src={clue}
+        {...player}
         onStart={onStart}
         onUnavailable={onUnavailable}
       />
@@ -29,9 +30,14 @@ function getContent({ mode, clue, onStart, onUnavailable }) {
 }
 
 /* `onStart` is called once the clue can be read or heard, and `onUnavailable` if
-   it can't be heard */
-function Clue(props) {
-  return <div className="clue">{getContent(props)}</div>
+   it can't be heard. `player` has more props for the audio */
+function Clue({ children, ...props }) {
+  return (
+    <div className="clue">
+      {getContent(props)}
+      {children}
+    </div>
+  )
 }
 
 export default Clue

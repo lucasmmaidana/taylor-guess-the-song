@@ -15,9 +15,11 @@ After each answer the next song (or the result, after the last one) starts on it
 
 "All albums" mixes the songs of the whole discography, asking once for those that were recorded again.
 
-The daily challenge has the same five songs for everybody, one set for each mode. It can be played once a day, going on later if it's left halfway, and its result can be shared as a picture for a story or as a text. The days in a row with a finished challenge, in any mode, are counted too.
+The daily challenge has the same five songs for everybody, one set for each mode. It can be played once a day, going on later if it's left halfway, and its result can be shared as a picture for a story or as a text. Albums, survival and duels can be shared as a picture too. The days in a row with a finished challenge, in any mode, are counted too.
 
 Survival mixes the songs of every album until the first wrong answer. Its record is how many were guessed in a row.
+
+Extreme has five songs of any album, always by audio. It starts with 1 second of each one, and 2 more can be unlocked up to 4 times. See the points below.
 
 Practice has the songs that were missed in any game, one list for each mode. A song leaves it after two right answers (`HITS_TO_LEARN`). It gives no record.
 
@@ -30,7 +32,7 @@ The link has its own preview, with the points to beat. Two Netlify functions mak
 Previews and covers can be used to promote the music, not as entertainment on their own: they have to be next to a link to it, previews need the credit "Provided courtesy of iTunes" and can't be saved. The link is the official badge, which can't be changed: see its [rules](https://marketing.services.apple/apple-music-identity-guidelines). See "Legal" in the [documentation](https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/iTuneSearchAPI/index.html).
 
 ### Score
-Each correct song gives from 200 points, if it's answered at once, to 20, after 10 seconds. The time counts from when the lyrics are shown or the song starts to sound, and until then the options are blocked. The points are multiplied by the current streak, up to ×5. The streak goes on from one game to the next (challenges, practice and duels have their own), and ends with a wrong answer or by leaving a question unanswered. The best streak, and the best score of each album and mode, are saved in the browser.
+Each correct song gives from 200 points, if it's answered at once, to 20, after 10 seconds. The time counts from when the lyrics are shown or the song starts to sound, and until then the options are blocked. In extreme the first figure goes down by 40 with each unlock, and the time takes up to half of it. The points are multiplied by the current streak, up to ×5. The streak goes on from one game to the next (challenges, practice and duels have their own), and ends with a wrong answer or by leaving a question unanswered. The best streak, and the best score of each album and mode, are saved in the browser.
 
 ## Scripts
 

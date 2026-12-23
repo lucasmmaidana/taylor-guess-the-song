@@ -1,5 +1,5 @@
 import { expect, test } from "vitest"
-import { ROUNDS } from "../config"
+import { MAX_UNLOCKS, ROUNDS, UNLOCK_COST, MAX_POINTS } from "../config"
 import { createInitialState, gameReducer } from "./reducer"
 
 const nothingSaved = {
@@ -229,4 +229,26 @@ test("a missed song is practiced until it's guessed twice", () => {
   expect(twice.misses.lyrics).toEqual([])
   // It gives no record
   expect(twice.records.scores).toEqual({})
+})
+
+test("the audio unlocked in extreme lasts one song, and can't be asked for later", () => {
+  const unlock = { type: "unlocked" }
+  const extreme = {
+    type: "started",
+    kind: "extreme",
+    album: { id: "extreme" },
+    mode: "audio",
+  }
+  const first = run(createInitialState(nothingSaved), extreme, load, unlock)
+  expect(first.unlocks).toBe(1)
+  const all = run(first, ...Array(MAX_UNLOCKS + 1).fill(unlock))
+  expect(all.unlocks).toBe(MAX_UNLOCKS)
+
+  const answered = run(first, answer("yes", 0))
+  expect(answered.score).toBe(MAX_POINTS - UNLOCK_COST)
+  expect(run(answered, unlock).unlocks).toBe(1)
+  const second = run(answered, next, load)
+  expect(second.unlocks).toBe(0)
+  const over = run(second, answer("no"), next, ...game("no", "no", "no"))
+  expect(over.records.scores).toEqual({ "audio:extreme": MAX_POINTS - UNLOCK_COST })
 })

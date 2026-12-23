@@ -1,14 +1,20 @@
-import { ROUNDS } from "../config"
+import { MAX_UNLOCKS, ROUNDS } from "../config"
 import { getDailyAnswers } from "./daily"
 import { addDay } from "./days"
 import { updateMisses } from "./misses"
-import { getPoints, getSpeedPoints, recordKey, summarize } from "./score"
+import {
+  getExtremePoints,
+  getPoints,
+  getSpeedPoints,
+  recordKey,
+  summarize,
+} from "./score"
 
 const newGame = {
   screen: "home", // home | invite | quiz | over
   status: "loading", // loading | ready | error (of the current question)
   mode: null, // one of MODES
-  kind: "album", // album | survival (until the first miss) | practice
+  kind: "album", // album | survival (until the first miss) | extreme | practice
   rounds: ROUNDS, // Infinity in survival
   album: null,
   date: null, // of the daily challenge, if this is one
@@ -17,6 +23,7 @@ const newGame = {
   answers: [],
   question: null,
   selected: null,
+  unlocks: 0, // how many times more audio was asked for, in extreme
   points: 0, // given by the last answer
   round: 1,
   correctCount: 0,
@@ -136,13 +143,22 @@ export function gameReducer(state, action) {
       return { ...state, status: "error" }
     case "songsFinished":
       // Every song was guessed, or one to practice isn't there anymore
-      return state.kind === "album" || state.answers.length === 0
+      return !["survival", "practice"].includes(state.kind) ||
+        state.answers.length === 0
         ? { ...state, status: "error" }
         : finishGame({ ...state, rounds: state.answers.length })
+    case "unlocked":
+      return state.selected === null && state.unlocks < MAX_UNLOCKS
+        ? { ...state, unlocks: state.unlocks + 1 }
+        : state
     case "answered": {
       if (state.selected !== null) return state
       const isCorrect = action.option === state.question.answer
-      const speedPoints = isCorrect ? getSpeedPoints(action.seconds) : 0
+      const possiblePoints =
+        state.kind === "extreme"
+          ? getExtremePoints(action.seconds, state.unlocks)
+          : getSpeedPoints(action.seconds)
+      const speedPoints = isCorrect ? possiblePoints : 0
       const saved = {
         ...saveDailyAnswer(state, isCorrect, speedPoints),
         misses: updateMisses(
@@ -189,6 +205,7 @@ export function gameReducer(state, action) {
             status: "loading",
             question: null,
             selected: null,
+            unlocks: 0,
             round: state.round + 1,
           }
     case "exited": {

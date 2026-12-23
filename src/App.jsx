@@ -41,6 +41,7 @@ function App() {
           misses={game.misses}
           onDaily={() => game.startDaily(albums.albums, mode)}
           onSurvival={() => game.startSurvival(albums.albums, mode)}
+          onExtreme={() => game.startExtreme(albums.albums)}
           onPractice={() => game.startPractice(albums.albums, mode)}
           onModeChange={setMode}
           onSelect={(album) => game.start(album, mode)}
