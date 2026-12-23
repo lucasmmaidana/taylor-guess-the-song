@@ -12,6 +12,11 @@ import App from "./App"
 import { ALBUMS, MAX_LOADING_SECONDS, NEXT_SONG_SECONDS, ROUNDS } from "./config"
 import { formatPoints } from "./game/score"
 
+// What is read out, apart from the text that is moving
+const TITLE = { selector: "h3 > .visually-hidden" }
+const getTitle = (text) => screen.getByText(text, TITLE)
+const findTitle = (text) => screen.findByText(text, TITLE)
+
 const TITLES = ["One", "Two", "Three", "Four", "Five", "Six"]
 /* The button after an answer: the last one says something else */
 const NEXT = /^(Next song|See the result)$/
@@ -125,7 +130,7 @@ test("plays a whole game without repeating songs", async () => {
     await userEvent.click(
       options.find((option) => (option.textContent === answer) === isRight)
     )
-    screen.getByText(isRight ? /^Correct!/ : /not correct/)
+    getTitle(isRight ? /^Correct!/ : /not correct/)
     screen.getByText(round < ROUNDS ? "Next song" : "See the result")
     await userEvent.click(screen.getByRole("button", { name: NEXT }))
   }
@@ -149,7 +154,7 @@ test("shows the points and remembers the record", async () => {
     await userEvent.click(
       getOptions().find((option) => option.textContent === answer)
     )
-    screen.getByText(`Correct! +${formatPoints(round * 200)} 😄`)
+    getTitle(`Correct! +${formatPoints(round * 200)} 😄`)
     await userEvent.click(screen.getByRole("button", { name: NEXT }))
   }
   screen.getByText("New record! 🎉")
@@ -327,14 +332,14 @@ test("the time counts from when the clue can be read", async () => {
   await userEvent.click(
     getOptions().find((option) => option.textContent === answer)
   )
-  screen.getByText("Correct! +110 😄")
+  getTitle("Correct! +110 😄")
   now += 60_000
   await userEvent.click(screen.getByRole("button", { name: NEXT }))
   const next = await currentAnswer()
   await userEvent.click(
     getOptions().find((option) => option.textContent === next)
   )
-  screen.getByText("Correct! +400 😄")
+  getTitle("Correct! +400 😄")
 })
 
 test("the time counts from the first sound", async () => {
@@ -346,7 +351,7 @@ test("the time counts from the first sound", async () => {
   const audio = document.querySelector("audio")
   // Still loading: it can't be answered yet
   const areBlocked = () => getOptions().every((option) => option.disabled)
-  screen.getByText("Listen to the song")
+  getTitle("Listen to the song")
   expect(areBlocked()).toBe(true)
   now += 60_000
   fireEvent.playing(audio)
@@ -358,7 +363,7 @@ test("the time counts from the first sound", async () => {
   await userEvent.click(
     getOptions().find((option) => option.textContent === TITLES[audio.src.at(-5)])
   )
-  screen.getByText("Correct! +110 😄")
+  getTitle("Correct! +110 😄")
 })
 
 test("a friend gets the same songs with the link of a duel", async () => {
@@ -498,13 +503,13 @@ test("the options aren't blocked forever if the song can't be heard", async () =
   vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {})
   render(<App />)
   await chooseAlbum((await screen.findAllByRole("button", { name: /Album \d/ }))[0])
-  await screen.findByText("Listen to the song")
+  await findTitle("Listen to the song")
   fireEvent.error(document.querySelector("audio"))
   await userEvent.click(getOptions()[0])
   await click(NEXT)
 
   // The next one is blocked again, and never stops loading
-  await screen.findByText("Listen to the song")
+  await findTitle("Listen to the song")
   vi.useFakeTimers()
   try {
     fireEvent.play(document.querySelector("audio"))
@@ -526,7 +531,7 @@ test("extreme starts with a second, and a friend gets the same mode", async () =
   const getUnlock = () => screen.getByRole("button", { name: /seconds/ })
   async function playExtreme() {
     for (let round = 1; round <= ROUNDS; round++) {
-      await screen.findByText("Listen to the song")
+      await findTitle("Listen to the song")
       expect(getUnlock().disabled).toBe(true)
       const audio = document.querySelector("audio")
       fireEvent.playing(audio)

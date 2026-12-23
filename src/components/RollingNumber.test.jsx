@@ -4,17 +4,24 @@ import RollingNumber from "./RollingNumber"
 
 afterEach(cleanup)
 
-test("only the digits that change are new, and it's read as one number", () => {
-  const getDigits = () => [...document.querySelectorAll(".digit")]
-  const { rerender } = render(<RollingNumber>195</RollingNumber>)
-  const [one, , five] = getDigits()
-  expect(one.className).toBe("digit")
+const getTexts = (selector) =>
+  [...document.querySelectorAll(selector)].map((element) => element.textContent)
 
-  rerender(<RollingNumber>1,185</RollingNumber>)
-  const digits = getDigits()
-  expect(digits.map(({ textContent }) => textContent).join("")).toBe("1,185")
-  expect(digits[2]).toBe(one)
-  expect(digits[4]).toBe(five)
-  expect(digits[3].className).toBe("digit rolling")
-  screen.getByText("1,185")
+test("only the digits that change are replaced, and it's read as one number", () => {
+  const { rerender } = render(<RollingNumber>195</RollingNumber>)
+  expect(getTexts(".t-digit-slot")).toEqual([])
+
+  rerender(<RollingNumber>183</RollingNumber>)
+  expect(getTexts("[data-same]")).toEqual(["1"])
+  expect(getTexts(".t-digit-old")).toEqual(["9", "5"])
+  expect(getTexts(".t-digit")).toEqual(["1", "8", "3"])
+  screen.getByText("183")
+})
+
+test("each digit takes the place of the one that was there, from the right", () => {
+  const { rerender } = render(<RollingNumber>195</RollingNumber>)
+  rerender(<RollingNumber>1,240</RollingNumber>)
+  expect(getTexts(".t-digit-slot")).toEqual(["1", "12", "94", "50"])
+  // The comma isn't a digit
+  expect(getTexts("[data-same]")).toEqual([","])
 })
