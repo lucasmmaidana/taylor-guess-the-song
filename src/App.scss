@@ -764,6 +764,143 @@ img {
   }
 }
 /* In the middle of the empty places, over them */
+.bracelets {
+  margin-top: var(--section-gap);
+
+  ul {
+    margin: 0 0 0.5em;
+    padding: 0.3rem 1rem;
+    list-style: none;
+    border-radius: 15px;
+    background: #ffffff;
+    box-shadow: 0px 5px 16px var(--purple-100);
+  }
+  li {
+    padding: 0.8rem 0;
+
+    &:not(:last-child) {
+      border-bottom: 1px solid var(--purple-100);
+    }
+  }
+}
+.bracelets li,
+.new-bracelets li {
+  container-type: inline-size;
+
+  .goal {
+    display: block;
+    margin-top: 0.4rem;
+    font-size: 0.85em;
+    color: var(--purple-800);
+  }
+}
+.bracelet {
+  /* The longest one has 16 beads */
+  --bead: min(1.25rem, 100cqi / 16);
+  position: relative;
+  display: flex;
+  width: fit-content;
+
+  /* The thread */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: calc(50% - 1px) 0;
+    height: 2px;
+    background: var(--purple-300);
+  }
+  .bead {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: var(--bead);
+    height: var(--bead);
+    border: 0.5px solid #ffffff;
+    border-radius: 50%;
+    /* The light on it */
+    background: radial-gradient(
+        circle at 32% 30%,
+        rgb(255 255 255 / 0.65) 0 12%,
+        transparent 30%
+      ),
+      var(--color);
+    font-size: calc(var(--bead) * 0.62);
+    font-weight: 600;
+    line-height: 1;
+  }
+  /* Threaded by hand, so they aren't straight */
+  .bead:nth-child(even) {
+    rotate: 5deg;
+  }
+  .bead:nth-child(3n) {
+    rotate: -5deg;
+  }
+  .letter {
+    border: 1px solid var(--purple-200);
+    border-radius: 28%;
+    color: var(--purple-800);
+    background: #ffffff;
+  }
+  .heart {
+    border: 0;
+    background: none;
+
+    svg {
+      width: 90%;
+      fill: var(--color);
+    }
+  }
+  &.missing {
+    svg {
+      fill: var(--purple-100);
+    }
+    .bead {
+      background: var(--purple-100);
+    }
+    .letter {
+      color: var(--purple-400);
+      background: var(--purple-50);
+    }
+    .heart {
+      background: none;
+    }
+    &::before {
+      background: var(--purple-100);
+    }
+  }
+  /* One bead after another */
+  &.threading .bead {
+    animation: thread 0.3s var(--ease-out) calc(0.25s + var(--order) * 30ms)
+      backwards;
+  }
+}
+@keyframes thread {
+  from {
+    opacity: 0;
+    transform: translateX(1.5em);
+  }
+}
+.new-bracelets {
+  margin-top: 1em;
+  padding: 1rem;
+  border-radius: 15px;
+  background: #ffffff;
+  box-shadow: 0px 5px 16px var(--purple-100);
+
+  h3 {
+    margin: 0 0 0.7em;
+    color: var(--purple-500);
+  }
+  ul {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
 .shelf-hint {
   align-self: center;
   justify-self: center;
@@ -1846,6 +1983,11 @@ body:has(.album-dialog) {
 }
 /* Keep the fades and colors, drop the movement */
 @media (prefers-reduced-motion: reduce) {
+  @keyframes thread {
+    from {
+      opacity: 0;
+    }
+  }
   @keyframes appear {
     from {
       opacity: 0;

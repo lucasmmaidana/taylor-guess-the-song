@@ -1,6 +1,7 @@
 import { useEffect } from "react"
 import { HITS_TO_LEARN } from "../config"
 import AlbumChip from "../components/AlbumChip"
+import Bracelet from "../components/Bracelet"
 import DuelResult from "../components/DuelResult"
 import EraRow from "../components/EraRow"
 import ExitButton from "../components/ExitButton"
@@ -19,6 +20,7 @@ import {
 } from "../game/duel"
 import { getMisses } from "../game/misses"
 import { THEMES } from "../game/themes"
+import { getBracelets } from "../game/bracelets"
 import { getProgressKey } from "../game/progress"
 import { formatPoints, recordKey } from "../game/score"
 import { getGameStory } from "../share/story"
@@ -246,6 +248,24 @@ function Actions({ game, albums }) {
   )
 }
 
+function NewBracelets({ ids }) {
+  if (ids.length === 0) return null
+  return (
+    <div className="new-bracelets">
+      <h3>{ids.length === 1 ? "New bracelet!" : "New bracelets!"}</h3>
+      <ul>
+        {getBracelets(ids).map((bracelet) => (
+          <li key={bracelet.id}>
+            <Bracelet className="threading" bracelet={bracelet} />
+            <span className="visually-hidden">{bracelet.text}:</span>
+            <span className="goal">{bracelet.goal}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 function Over({ game, albums }) {
   // The last question may have been scrolled down
   useEffect(() => {
@@ -288,6 +308,7 @@ function Over({ game, albums }) {
               ))}
             </dl>
           )}
+          <NewBracelets ids={game.newBracelets} />
         </div>
         <Actions game={game} albums={albums} />
       </div>

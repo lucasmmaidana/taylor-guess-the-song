@@ -681,3 +681,22 @@ test("guesses the album of a song, and the title isn't a miss", async () => {
   await click("Exit")
   screen.getByText("No misses")
 })
+
+test("the first game gives a bracelet, that stays on the home page", async () => {
+  await startGame()
+  for (let round = 1; round <= ROUNDS; round++) {
+    await pick(round !== 1)
+    await click(NEXT)
+  }
+  await screen.findByText("New bracelet!")
+  screen.getByText("Finish your first game")
+  await click("Exit")
+  screen.getByText("Enchanted, earned:")
+  await click(/^See all/)
+  screen.getByText("Daylight, not earned yet:")
+  screen.getByRole("button", { name: "Share my bracelets" })
+
+  cleanup()
+  renderInLyricsMode()
+  screen.getByText("Enchanted, earned:")
+})

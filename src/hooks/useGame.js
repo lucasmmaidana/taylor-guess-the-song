@@ -1,6 +1,7 @@
 import { useEffect, useReducer, useRef } from "react"
 import { ALBUMS, ROUNDS } from "../config"
 import { fetchSongs } from "../api/itunes"
+import { loadBracelets, saveBracelets } from "../game/bracelets"
 import { chooseVerses, getClue } from "../game/clues"
 import {
   createCoversAlbum,
@@ -44,6 +45,7 @@ export function useGame() {
       collection: loadCollection(),
       stats: loadStats(),
       progress: loadProgress(),
+      bracelets: loadBracelets(),
       // The page is also rendered when it's built
       duel: typeof window === "undefined" ? null : parseDuel(location),
     })
@@ -57,6 +59,7 @@ export function useGame() {
   useEffect(() => saveCollection(state.collection), [state.collection])
   useEffect(() => saveStats(state.stats), [state.stats])
   useEffect(() => saveProgress(state.progress), [state.progress])
+  useEffect(() => saveBracelets(state.bracelets), [state.bracelets])
 
   async function loadQuestion() {
     const queue = queueRef.current

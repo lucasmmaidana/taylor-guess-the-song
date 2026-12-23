@@ -33,6 +33,8 @@ Track 5 has the fifth song of each album, and From the Vault the ones released o
 
 These games can't be sent as a duel.
 
+The friendship bracelets are the achievements of the game: 13 feats in `src/game/bracelets.js`, given when a game ends. Those that can be told from what was already saved, like the albums on the shelf, are given when the page is opened.
+
 Practice has the songs that were missed in any game, one list for each mode. A song leaves it after two right answers (`HITS_TO_LEARN`). It gives no record.
 
 ### Duels
