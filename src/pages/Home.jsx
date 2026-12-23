@@ -40,8 +40,10 @@ function Home({
         <h2>Let's find out!</h2>
       </header>
       <main>
-        <h3>Guess by</h3>
-        <ModePicker value={mode} onChange={onModeChange} />
+        <div className="mode-title">
+          <h3>Guess by</h3>
+          <ModePicker value={mode} onChange={onModeChange} />
+        </div>
         <div className="daily-title">
           <h3>Daily challenge</h3>
           <DayStreak days={days} />
