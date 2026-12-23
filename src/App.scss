@@ -1799,7 +1799,8 @@ body:has(.surprise-stage.on) {
   .exit-button {
     background: rgb(255 255 255 / 0.2);
 
-    svg {
+    svg,
+    path {
       fill: #ffffff;
     }
   }
