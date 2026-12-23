@@ -25,11 +25,21 @@ function createQuestion(song, songs, clue, random) {
    the same order. A song that can't be loaded is left for later, unless it's a
    challenge where everybody has to get the same (`isFixed`).
    `asked` has the titles of those that were already answered, and `songIds`
-   the only ones to ask about, if they were chosen before. */
+   the only ones to ask about, if they were chosen before. `isIncluded` limits
+   them too, but the other options can still be any song.
+   `rounds` is how many questions there will be, to load the next one only if it's
+   needed. If there are no songs left the question is null */
 export function createQuestionQueue(
   loadSongs,
   getClue,
-  { seed, isFixed = false, asked = [], songIds } = {}
+  {
+    seed,
+    isFixed = false,
+    asked = [],
+    songIds,
+    isIncluded = () => true,
+    rounds = ROUNDS,
+  } = {}
 ) {
   let songs = null
   let pending = []
@@ -48,7 +58,7 @@ export function createQuestionQueue(
       if (!chosen.every(Boolean)) throw new Error("A song isn't there anymore")
       return chosen.reverse()
     }
-    const shuffled = shuffle(songs, randomFor("order"))
+    const shuffled = shuffle(songs.filter(isIncluded), randomFor("order"))
     // They are taken from the end
     const last = shuffled.findIndex(({ title }) => title === asked.at(-1))
     return last === -1 ? shuffled : shuffled.slice(0, last)
@@ -79,7 +89,7 @@ export function createQuestionQueue(
         if (failures === MAX_FAILURES) throw error
       }
     }
-    throw new Error("There are no songs left to ask about")
+    return null
   }
 
   return {
@@ -88,7 +98,7 @@ export function createQuestionQueue(
       upcoming = null
       const question = await current
       served += 1
-      if (served < ROUNDS) {
+      if (question && served < rounds) {
         upcoming = build()
         // A failure here is reported when the round is actually requested
         upcoming.catch(() => {})

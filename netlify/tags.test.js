@@ -49,3 +49,16 @@ test("draws a tile for each answer", () => {
   expect(documentElement.textContent).toContain("440 points?")
   expect(documentElement.textContent).toContain("All albums · Audio")
 })
+
+test("a duel of survival shows its streak", () => {
+  const url = "https://example.com/duel/audio.survival.k3j9.12-9000"
+  const tags = getTags(addDuelTags(html, url))
+  expect(tags["og:title"]).toBe("Can you beat my streak of 12?")
+  expect(tags["og:description"]).toBe(
+    "Guess the same Taylor Swift songs as me, until you miss one. Survival, by audio."
+  )
+  const survival = { correctCount: 12, score: 9000 }
+  const svg = drawDuel({ mode: "audio", albumId: "survival", survival }, "cat.png")
+  expect(svg).toContain("streak of 12?")
+  expect(svg).toContain("9,000 points<")
+})

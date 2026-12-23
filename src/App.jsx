@@ -29,7 +29,7 @@ function App() {
     case "quiz":
       return <Quiz game={game} />
     case "over":
-      return <Over game={game} />
+      return <Over game={game} albums={albums.albums} />
     default:
       return (
         <Home
@@ -38,7 +38,10 @@ function App() {
           records={game.records}
           daily={game.daily}
           days={game.days}
+          misses={game.misses}
           onDaily={() => game.startDaily(albums.albums, mode)}
+          onSurvival={() => game.startSurvival(albums.albums, mode)}
+          onPractice={() => game.startPractice(albums.albums, mode)}
           onModeChange={setMode}
           onSelect={(album) => game.start(album, mode)}
         />

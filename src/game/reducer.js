@@ -1,12 +1,15 @@
 import { ROUNDS } from "../config"
 import { getDailyAnswers } from "./daily"
 import { addDay } from "./days"
+import { updateMisses } from "./misses"
 import { getPoints, getSpeedPoints, recordKey, summarize } from "./score"
 
 const newGame = {
   screen: "home", // home | invite | quiz | over
   status: "loading", // loading | ready | error (of the current question)
   mode: null, // one of MODES
+  kind: "album", // album | survival (until the first miss) | practice
+  rounds: ROUNDS, // Infinity in survival
   album: null,
   date: null, // of the daily challenge, if this is one
   duel: null, // if this is one (see parseDuel)
@@ -22,18 +25,36 @@ const newGame = {
 }
 
 /* The streak, the records and the daily challenges outlive each game */
-export const createInitialState = ({ records, daily, days, duel = null }) => ({
+export const createInitialState = ({
+  records,
+  daily,
+  days,
+  misses,
+  duel = null,
+}) => ({
   ...newGame,
   // The link of a duel was opened
   ...(duel && { screen: "invite", duel }),
   streak: 0,
-  // The streak to go back to after a daily challenge or a duel, which have their
-  // own so that everybody can get the same points
+  // The streak to go back to after a game that has its own (see hasOwnStreak)
   heldStreak: 0,
   records,
   daily,
   days,
+  misses,
 })
+
+/* In the challenges everybody can get the same points, and the songs to practice
+   are too easy to go on with the streak */
+const hasOwnStreak = ({ date, duel, kind }) =>
+  Boolean(date || duel || kind !== "album")
+
+const getMainStreak = (state) =>
+  hasOwnStreak(state) ? state.heldStreak : state.streak
+
+/* Whether there are no more songs after this one */
+export const isLastRound = ({ kind, question, round, rounds, selected }) =>
+  round === rounds || (kind === "survival" && selected !== question?.answer)
 
 /* Starts the challenge, goes on from the last answer or shows the result */
 function startDaily(state, { album, mode, date }) {
@@ -47,7 +68,7 @@ function startDaily(state, { album, mode, date }) {
     mode,
     album,
     date,
-    heldStreak: state.streak,
+    heldStreak: getMainStreak(state),
   }
 }
 
@@ -66,9 +87,11 @@ function saveDailyAnswer(state, isCorrect, points) {
   }
 }
 
+/* The record of survival is how many songs were guessed */
 function finishGame(state) {
-  if (state.date || state.duel) return { ...state, screen: "over" }
-  const { album, mode, records, score } = state
+  const { album, correctCount, date, duel, kind, mode, records } = state
+  if (date || duel || kind === "practice") return { ...state, screen: "over" }
+  const score = kind === "survival" ? correctCount : state.score
   const key = recordKey(mode, album)
   const isNewRecord = score > (records.scores[key] ?? 0)
   return {
@@ -83,26 +106,26 @@ function finishGame(state) {
 
 export function gameReducer(state, action) {
   switch (action.type) {
-    case "started":
-      return {
-        ...state,
+    case "started": {
+      const { album, duel = null, kind = "album", mode, seed } = action
+      const streak = getMainStreak(state)
+      const game = {
         ...newGame,
         screen: "quiz",
-        mode: action.mode,
-        album: action.album,
-        seed: action.seed,
+        mode,
+        kind,
+        rounds: action.rounds ?? ROUNDS,
+        album,
+        duel,
+        seed,
       }
-    case "duelStarted":
       return {
         ...state,
-        ...newGame,
-        screen: "quiz",
-        mode: state.duel.mode,
-        album: action.album,
-        duel: state.duel,
-        streak: 0,
-        heldStreak: state.streak,
+        ...game,
+        streak: hasOwnStreak(game) ? 0 : streak,
+        heldStreak: streak,
       }
+    }
     case "dailyStarted":
       return startDaily(state, action)
     case "questionRequested":
@@ -111,12 +134,23 @@ export function gameReducer(state, action) {
       return { ...state, status: "ready", question: action.question }
     case "questionFailed":
       return { ...state, status: "error" }
+    case "songsFinished":
+      // Every song was guessed, or one to practice isn't there anymore
+      return state.kind === "album" || state.answers.length === 0
+        ? { ...state, status: "error" }
+        : finishGame({ ...state, rounds: state.answers.length })
     case "answered": {
       if (state.selected !== null) return state
       const isCorrect = action.option === state.question.answer
       const speedPoints = isCorrect ? getSpeedPoints(action.seconds) : 0
       const saved = {
         ...saveDailyAnswer(state, isCorrect, speedPoints),
+        misses: updateMisses(
+          state.misses,
+          state.mode,
+          state.question.answer,
+          isCorrect
+        ),
         answers: [
           ...state.answers,
           {
@@ -148,7 +182,7 @@ export function gameReducer(state, action) {
       }
     }
     case "roundFinished":
-      return state.round === ROUNDS
+      return isLastRound(state)
         ? finishGame(state)
         : {
             ...state,
@@ -158,8 +192,11 @@ export function gameReducer(state, action) {
             round: state.round + 1,
           }
     case "exited": {
-      if (state.date || state.duel) {
-        return { ...state, ...newGame, streak: state.heldStreak }
+      if (hasOwnStreak(state)) {
+        // The songs guessed until now are a record already
+        const { records } =
+          state.kind === "survival" ? finishGame(state) : state
+        return { ...state, ...newGame, records, streak: state.heldStreak }
       }
       // Leaving is not a way to save the streak from a difficult song
       const isGivingUp = state.status === "ready" && state.selected === null

@@ -12,7 +12,8 @@ function Icon({ path }) {
   )
 }
 
-/* `state` is "correct", "incorrect", "disabled" or empty */
+/* `state` is "correct", "incorrect", "disabled", "blocked" (for now)
+   or empty */
 function Option({ children, state, disabled, onClick }) {
   return (
     <button className={`option ${state}`} disabled={disabled} onClick={onClick}>

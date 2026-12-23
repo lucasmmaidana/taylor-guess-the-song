@@ -1,7 +1,7 @@
-import { useEffect, useEffectEvent, useRef } from "react"
-import { NEXT_SONG_SECONDS, ROUNDS } from "../config"
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react"
+import { NEXT_SONG_SECONDS } from "../config"
 import AlbumChip from "../components/AlbumChip"
-import AppleMusicLink from "../components/AppleMusicLink"
+import AppleMusicBadge from "../components/AppleMusicBadge"
 import Clue from "../components/Clue"
 import ErrorMessage from "../components/ErrorMessage"
 import ExitButton from "../components/ExitButton"
@@ -9,17 +9,20 @@ import Option from "../components/Option"
 import RoundCounter from "../components/RoundCounter"
 import ScoreBoard from "../components/ScoreBoard"
 import { ARTIST_URL } from "../game/appleMusic"
+import { isLastRound } from "../game/reducer"
 import { formatPoints } from "../game/score"
 import { useStopwatch } from "../hooks/useStopwatch"
 
-function getTitle({ selected, question, points }) {
+function getTitle({ selected, question, points }, isBlocked) {
+  if (isBlocked) return "Listen to the song"
   if (selected === null) return "Guess the song"
   return selected === question.answer
     ? `Correct! +${formatPoints(points)} 😄`
     : "That's not correct! 😕"
 }
 
-function getOptionState(option, { selected, question }) {
+function getOptionState(option, { selected, question }, isBlocked) {
+  if (isBlocked) return "blocked"
   if (selected === null) return ""
   if (option === question.answer) return "correct"
   return option === selected ? "incorrect" : "disabled"
@@ -29,8 +32,18 @@ function Quiz({ game }) {
   const { album, mode, question, round, selected, status } = game
   const isAnswered = selected !== null
   const stopwatch = useStopwatch(question)
+  // The question whose song has already sounded, or never will
+  const [heardQuestion, setHeardQuestion] = useState(null)
+  const isBlocked =
+    mode === "audio" && !isAnswered && heardQuestion !== question
   const bottomRef = useRef(null)
   const nextRef = useRef(null)
+
+  const { start } = stopwatch
+  const handleStart = useCallback(() => {
+    start()
+    setHeardQuestion(question)
+  }, [start, question])
 
   /* Each round starts from its clue */
   useEffect(() => {
@@ -62,18 +75,23 @@ function Quiz({ game }) {
         </div>
         <header>
           <AlbumChip album={album} />
-          <RoundCounter current={round} total={ROUNDS} />
+          <RoundCounter current={round} total={game.rounds} />
         </header>
         {status !== "error" && (
-          <Clue mode={mode} clue={question?.clue} onStart={stopwatch.start} />
+          <Clue
+            mode={mode}
+            clue={question?.clue}
+            onStart={handleStart}
+            onUnavailable={() => setHeardQuestion(question)}
+          />
         )}
-        <p className="credit">
+        <div className="credit">
           {mode === "audio" && <span>Provided courtesy of iTunes</span>}
-          <AppleMusicLink
+          <AppleMusicBadge
             // Not the song until it's answered
             href={(isAnswered ? question.url : album.url) ?? ARTIST_URL}
           />
-        </p>
+        </div>
       </div>
       {status === "error" && (
         <ErrorMessage onRetry={game.retry}>
@@ -82,13 +100,13 @@ function Quiz({ game }) {
       )}
       {status === "ready" && (
         <div className="options-container" key={round}>
-          <h3 aria-live="polite">{getTitle(game)}</h3>
+          <h3 aria-live="polite">{getTitle(game, isBlocked)}</h3>
           <div className="options">
             {question.options.map((option) => (
               <Option
                 key={option}
-                state={getOptionState(option, game)}
-                disabled={isAnswered}
+                state={getOptionState(option, game, isBlocked)}
+                disabled={isAnswered || isBlocked}
                 onClick={() => game.answer(option, stopwatch.getSeconds())}
               >
                 {option}
@@ -103,7 +121,9 @@ function Quiz({ game }) {
                 style={{ "--fill-duration": `${NEXT_SONG_SECONDS}s` }}
                 onClick={game.nextRound}
               >
-                Next song
+                {game.kind === "survival" && isLastRound(game)
+                  ? "See the result"
+                  : "Next song"}
               </button>
             </div>
             <div ref={bottomRef}></div>

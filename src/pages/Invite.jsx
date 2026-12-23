@@ -2,11 +2,12 @@ import { ROUNDS } from "../config"
 import AlbumChip from "../components/AlbumChip"
 import ExitButton from "../components/ExitButton"
 import { getModeLabel } from "../game/daily"
-import { formatPoints, summarize } from "../game/score"
+import { getRivalTotals } from "../game/duel"
+import { formatPoints } from "../game/score"
 
 /* What is shown when the link of a duel is opened */
 function Invite({ album, duel, onAccept, onExit }) {
-  const { correctCount, score } = summarize(duel.rival)
+  const { correctCount, score } = getRivalTotals(duel)
 
   return (
     <div className="over main-container">
@@ -17,16 +18,22 @@ function Invite({ album, duel, onAccept, onExit }) {
             <AlbumChip album={album} />
           </header>
           <h1>You have a duel!</h1>
-          <h2>The same {ROUNDS} songs your friend got. Can you beat them?</h2>
+          <h2>
+            {duel.survival
+              ? "The same songs your friend got, until you miss one. Can you last longer?"
+              : `The same ${ROUNDS} songs your friend got. Can you beat them?`}
+          </h2>
           <dl className="results">
             <div>
               <dt>Guess by</dt>
               <dd>{getModeLabel(duel.mode)}</dd>
             </div>
             <div>
-              <dt>Friend's songs</dt>
+              <dt>{duel.survival ? "Friend's streak" : "Friend's songs"}</dt>
               <dd>
-                {correctCount} / {ROUNDS}
+                {duel.survival
+                  ? correctCount
+                  : `${correctCount} / ${ROUNDS}`}
               </dd>
             </div>
             <div>

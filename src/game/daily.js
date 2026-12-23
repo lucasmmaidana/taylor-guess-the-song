@@ -1,5 +1,4 @@
-import { ALBUMS, ARTIST, DAILY_START, MODES, ROUNDS } from "../config.js"
-import { createAllAlbums } from "./allAlbums.js"
+import { ARTIST, DAILY_START, MODES, ROUNDS } from "../config.js"
 import { isStoreUrl } from "./appleMusic.js"
 import { formatPoints, summarize } from "./score.js"
 import { load, save } from "./storage.js"
@@ -15,14 +14,6 @@ export function getToday(now = new Date()) {
 /* The first challenge is #1 */
 export const getDailyNumber = (date) =>
   Math.round((Date.parse(date) - Date.parse(DAILY_START)) / 86_400_000) + 1
-
-/* What the quiz needs, as if it were an album. The covers may still be loading */
-export const createDailyAlbum = (albums) => ({
-  id: "daily",
-  albumIds: ALBUMS.map(({ id }) => id),
-  name: "Daily challenge",
-  thumbUrl: albums.length > 0 ? createAllAlbums(albums).thumbUrl : undefined,
-})
 
 /* What was answered in the challenge of that date and mode, if it was started.
    `daily` only keeps the last one of each mode: { lyrics: { date, answers } } */

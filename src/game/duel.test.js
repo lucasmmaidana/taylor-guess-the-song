@@ -3,6 +3,7 @@ import { ALBUMS } from "../config"
 import {
   createSeed,
   getChallengeText,
+  getDuelMargin,
   getDuelAlbum,
   getDuelResultText,
   getDuelCode,
@@ -60,7 +61,11 @@ test("the texts tell the points of both, without a previous streak", () => {
       `Taylor Swift · Audio\n${link}`
   )
   const result = (...points) =>
-    getDuelResultText({ ...duel, answers: toAnswers(...points), rival: answers })
+    getDuelResultText({
+      ...duel,
+      answers: toAnswers(...points),
+      duel: { mode: "audio", rival: answers },
+    })
   expect(result(200, 200, 0, 0, 0)).toBe(
     "Guess the song: I won our duel!\n" +
       "Taylor Swift · Audio\n" +
@@ -70,4 +75,53 @@ test("the texts tell the points of both, without a previous streak", () => {
   )
   expect(result(0, 0, 0, 0, 20)).toContain("You won our duel!")
   expect(result(200, 0, 20, 110, 0)).toContain("a tie!")
+})
+
+test("a duel of survival has the streak of the friend", () => {
+  const survivalAlbum = getDuelAlbum({ albumId: "survival" }, [])
+  expect(survivalAlbum.albumIds).toHaveLength(ALBUMS.length)
+  const mine = toAnswers(200, 200, 0)
+  const text = getChallengeText({ ...duel, album: survivalAlbum, answers: mine })
+  expect(text).toBe(
+    "I got a streak of 2 Taylor Swift songs and 600 pts. Can you last longer?\n" +
+      `Survival · Audio\n${origin}/duel/audio.survival.k3j9.2-600`
+  )
+  const parsed = parseDuel(new URL(text.split("\n").at(-1)))
+  expect(parsed).toEqual({
+    mode: "audio",
+    albumId: "survival",
+    seed: "k3j9",
+    survival: { correctCount: 2, score: 600 },
+  })
+  const result = (...points) =>
+    getDuelResultText({
+      origin,
+      album: survivalAlbum,
+      answers: toAnswers(...points),
+      duel: parsed,
+    })
+  // More songs win, whatever the points are
+  expect(result(20, 20, 20, 0)).toContain(
+    "I won our duel!\nSurvival · Audio\nMe: streak of 3 · 120 pts\nYou: streak of 2 · 600 pts"
+  )
+  expect(result(200, 0)).toContain("You won")
+  expect(result(20, 20, 0)).toContain("You won")
+  expect(result(200, 200, 0)).toContain("a tie!")
+})
+
+test.each(["", "0-0", "2-10", "2-9999", "2-600.1-200", "x-600", "2"])(
+  "ignores a broken link of survival: %s",
+  (end) => {
+    const pathname = `/duel/audio.survival.k3j9.${end}`
+    expect(parseDuel({ pathname, search: "" })).toBeNull()
+  }
+)
+
+test("tells how much the winner won by", () => {
+  const margin = (rival, ...points) => getDuelMargin(toAnswers(...points), rival)
+  expect(margin({ rival: toAnswers(200) }, 20)).toBe("By 180 points")
+  expect(margin({ rival: toAnswers(20) }, 20)).toBe("You got the same score")
+  const survival = { correctCount: 2, score: 600 }
+  expect(margin({ survival }, 200, 0)).toBe("By 1 song")
+  expect(margin({ survival }, 200, 100, 0)).toBe("By 200 points")
 })

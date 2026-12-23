@@ -6,6 +6,7 @@ const nothingSaved = {
   records: { bestStreak: 0, scores: {} },
   daily: {},
   days: { count: 0, best: 0, last: null },
+  misses: {},
 }
 const run = (state, ...actions) => actions.reduce(gameReducer, state)
 const start = (id = 1, mode = "lyrics") => ({
@@ -161,4 +162,71 @@ test("a day counts once its challenge is finished, right or wrong", () => {
   expect(run(both, ...tomorrow).days.count).toBe(2)
   // The other games don't count
   expect(run(createInitialState(nothingSaved), start(), ...perfect).days.count).toBe(0)
+})
+
+const survival = {
+  type: "started",
+  kind: "survival",
+  rounds: Infinity,
+  album: { id: "survival" },
+  mode: "audio",
+}
+
+test("survival goes on until the first miss, and its record is the streak", () => {
+  const playing = run(
+    createInitialState(nothingSaved),
+    start(),
+    ...game("yes", "yes"),
+    { type: "exited" },
+    survival,
+    ...game(...Array(7).fill("yes"))
+  )
+  expect(playing).toMatchObject({ screen: "quiz", round: 8, streak: 7 })
+  const over = run(playing, ...round("no"))
+  expect(over).toMatchObject({ screen: "over", isNewRecord: true })
+  expect(over.records.scores).toEqual({ "audio:survival": 7 })
+  // The other games keep their streak, also after several in a row
+  const again = run(over, survival, ...round("no"))
+  expect(again).toMatchObject({ screen: "over", isNewRecord: false })
+  expect(run(again, { type: "exited" }).streak).toBe(2)
+})
+
+test("the songs guessed in survival count when leaving, but not in a duel", () => {
+  const playing = [...game("yes", "yes"), load, { type: "exited" }]
+  const state = createInitialState(nothingSaved)
+  expect(run(state, survival, ...playing).records.scores).toEqual({
+    "audio:survival": 2,
+  })
+  const duel = { ...survival, duel: { survival: { correctCount: 1, score: 200 } } }
+  expect(run(state, duel, ...playing).records.scores).toEqual({})
+})
+
+test("survival ends when every song was guessed", () => {
+  const over = run(
+    createInitialState(nothingSaved),
+    survival,
+    ...game("yes", "yes"),
+    { type: "songsFinished" }
+  )
+  expect(over).toMatchObject({ screen: "over", correctCount: 2 })
+  expect(over.records.scores).toEqual({ "audio:survival": 2 })
+})
+
+test("a missed song is practiced until it's guessed twice", () => {
+  const missed = run(createInitialState(nothingSaved), start(), ...round("no"))
+  expect(missed.misses).toEqual({ lyrics: [{ title: "yes", hits: 0 }] })
+  const practice = {
+    type: "started",
+    kind: "practice",
+    rounds: 1,
+    album: { id: "practice" },
+    mode: "lyrics",
+  }
+  const once = run(missed, practice, ...round("yes"))
+  expect(once.screen).toBe("over")
+  expect(once.misses.lyrics).toEqual([{ title: "yes", hits: 1 }])
+  const twice = run(once, practice, ...round("yes"))
+  expect(twice.misses.lyrics).toEqual([])
+  // It gives no record
+  expect(twice.records.scores).toEqual({})
 })

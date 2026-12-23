@@ -2,12 +2,13 @@ import {
   ALBUMS,
   ALL_ALBUMS_NAME,
   ARTIST,
+  MAX_MULTIPLIER,
   MAX_POINTS,
   MIN_POINTS,
   MODES,
   ROUNDS,
 } from "../config.js"
-import { createAllAlbums } from "./allAlbums.js"
+import { createAllAlbums, createSurvivalAlbum } from "./allAlbums.js"
 import { getModeLabel, toMarks } from "./daily.js"
 import { randomInt } from "./random.js"
 import { formatPoints, summarize } from "./score.js"
@@ -19,14 +20,31 @@ export const createSeed = () => randomInt(36 ** 6).toString(36)
 
 /* There is no server: the link has everything that is needed to play the same
    songs and compare the points, as
-   "<mode>.<album>.<seed>.<song>-<points>.<song>-<points>..." */
-export function getDuelCode({ mode, albumId, seed, rival }) {
+   "<mode>.<album>.<seed>.<song>-<points>.<song>-<points>..."
+   In survival the songs come from the seed, until the first miss:
+   "<mode>.survival.<seed>.<songs guessed>-<score>" */
+export function getDuelCode({ mode, albumId, seed, rival, survival }) {
+  if (survival) {
+    const { correctCount, score } = survival
+    return `${mode}.survival.${seed}.${correctCount}-${score}`
+  }
   const songs = rival.map(({ id, points }) => `${id}-${points}`)
   return [mode, albumId, seed, ...songs].join(".")
 }
 
-const getDuelUrl = ({ origin, mode, album, seed, answers }) =>
-  origin + PATH + getDuelCode({ mode, albumId: album.id, seed, rival: answers })
+/* The songs guessed and the score of who sent the duel */
+export const getRivalTotals = ({ rival, survival }) =>
+  survival ?? summarize(rival)
+
+function parseSurvival(texts) {
+  const [, correctCount, score] =
+    texts.join(".").match(/^(\d{1,3})-(\d{1,6})$/)?.map(Number) ?? []
+  const isPossible =
+    correctCount > 0 &&
+    score >= correctCount * MIN_POINTS &&
+    score <= correctCount * MAX_POINTS * MAX_MULTIPLIER
+  return isPossible ? { correctCount, score } : null
+}
 
 function parseAnswer(text) {
   const [, id, points] = text.match(/^(\d{1,15})-(\d{1,3})$/)?.map(Number) ?? []
@@ -36,18 +54,24 @@ function parseAnswer(text) {
 }
 
 /* The duel of a link, or null if there isn't any that makes sense: anybody can
-   write there. `rival` has the answers of who sent it */
+   write there. `rival` has the answers of who sent it, or `survival` the totals
+   if it's one of those */
 export function parseDuel({ pathname, search }) {
   const text = pathname.startsWith(PATH)
     ? pathname.slice(PATH.length)
     : // The first links had it here
       (new URLSearchParams(search).get("duel") ?? "")
   const [mode, albumId, seed, ...songs] = text.split(".")
+  const isValidStart =
+    MODES.some(({ id }) => id === mode) && /^[a-z0-9]{1,10}$/.test(seed)
+  if (!isValidStart) return null
+  if (albumId === "survival") {
+    const survival = parseSurvival(songs)
+    return survival && { mode, albumId, seed, survival }
+  }
   const rival = songs.map(parseAnswer)
   const isValid =
-    MODES.some(({ id }) => id === mode) &&
     (albumId === "all" || ALBUMS.some(({ id }) => String(id) === albumId)) &&
-    /^[a-z0-9]{1,10}$/.test(seed) &&
     rival.length === ROUNDS &&
     rival.every(Boolean) &&
     new Set(rival.map(({ id }) => id)).size === ROUNDS
@@ -56,6 +80,7 @@ export function parseDuel({ pathname, search }) {
 
 /* The covers may still be loading */
 export function getDuelAlbum({ albumId }, albums) {
+  if (albumId === "survival") return createSurvivalAlbum(albums)
   if (albumId === "all") {
     return {
       ...(albums.length > 0 && createAllAlbums(albums)),
@@ -70,30 +95,60 @@ export function getDuelAlbum({ albumId }, albums) {
 
 export function getChallengeText({ origin, mode, album, seed, answers }) {
   const { correctCount, score } = summarize(answers)
+  const isSurvival = album.id === "survival"
+  const code = getDuelCode({
+    mode,
+    albumId: album.id,
+    seed,
+    ...(isSurvival ? { survival: { correctCount, score } } : { rival: answers }),
+  })
+  const points = `${formatPoints(score)} pts`
   return [
-    `I guessed ${correctCount}/${ROUNDS} ${ARTIST} songs and got ${formatPoints(score)} pts. Can you beat me?`,
+    isSurvival
+      ? `I got a streak of ${correctCount} ${ARTIST} ${correctCount === 1 ? "song" : "songs"} and ${points}. Can you last longer?`
+      : `I guessed ${correctCount}/${ROUNDS} ${ARTIST} songs and got ${points}. Can you beat me?`,
     `${album.name} · ${getModeLabel(mode)}`,
-    getDuelUrl({ origin, mode, album, seed, answers }),
+    origin + PATH + code,
   ].join("\n")
 }
 
-/* More than 0 if the player won, less if the rival did */
-export const compareDuel = (answers, rival) =>
-  summarize(answers).score - summarize(rival).score
+/* More than 0 if the player won, less if the rival did. In survival the points
+   only count if both guessed the same songs */
+export function compareDuel(answers, duel) {
+  const mine = summarize(answers)
+  const theirs = getRivalTotals(duel)
+  const difference = duel.survival ? mine.correctCount - theirs.correctCount : 0
+  return difference || mine.score - theirs.score
+}
 
-export function getDuelResultText({ origin, mode, album, answers, rival }) {
-  const difference = compareDuel(answers, rival)
+/* "By 1,250 points", or by songs if they decided it */
+export function getDuelMargin(answers, duel) {
+  const mine = summarize(answers)
+  const theirs = getRivalTotals(duel)
+  const songs = Math.abs(mine.correctCount - theirs.correctCount)
+  if (duel.survival && songs > 0) {
+    return `By ${songs} ${songs === 1 ? "song" : "songs"}`
+  }
+  const points = Math.abs(mine.score - theirs.score)
+  if (points === 0) return "You got the same score"
+  return `By ${formatPoints(points)} ${points === 1 ? "point" : "points"}`
+}
+
+export function getDuelResultText({ origin, album, answers, duel }) {
+  const difference = compareDuel(answers, duel)
   const title =
     difference === 0
       ? "Our duel is a tie!"
       : `${difference > 0 ? "I" : "You"} won our duel!`
-  const line = (name, list) =>
-    `${name}: ${toMarks(list)} ${formatPoints(summarize(list).score)} pts`
+  const line = (name, list, { correctCount, score }) => {
+    const songs = duel.survival ? `streak of ${correctCount} ·` : toMarks(list)
+    return `${name}: ${songs} ${formatPoints(score)} pts`
+  }
   return [
     `Guess the song: ${title}`,
-    `${album.name} · ${getModeLabel(mode)}`,
-    line("Me", answers),
-    line("You", rival),
+    `${album.name} · ${getModeLabel(duel.mode)}`,
+    line("Me", answers, summarize(answers)),
+    line("You", duel.rival, getRivalTotals(duel)),
     origin,
   ].join("\n")
 }

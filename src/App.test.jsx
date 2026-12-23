@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest"
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import App from "./App"
-import { ALBUMS, NEXT_SONG_SECONDS, ROUNDS } from "./config"
+import { ALBUMS, MAX_LOADING_SECONDS, NEXT_SONG_SECONDS, ROUNDS } from "./config"
 import { formatPoints } from "./game/score"
 
 const TITLES = ["One", "Two", "Three", "Four", "Five", "Six"]
@@ -109,7 +109,10 @@ test("plays a whole game without repeating songs", async () => {
   expect(asked).not.toContain("Three")
   screen.getByText("4 / 5")
   // To listen to the ones that were played
-  expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual(asked)
+  expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual([
+    ...asked,
+    "", // The badge
+  ])
 
   await userEvent.click(screen.getByRole("button", { name: "Start again" }))
   screen.getByText("Choose your favorite album")
@@ -224,7 +227,7 @@ test("plays the daily challenge once, across visits", async () => {
   expect(getLink()).toContain(`?i=${TITLES.indexOf(asked[1])}`)
 
   // Reloading goes on with the third song
-  await visit(/Continue 2\/5/)
+  await visit(/Round 3\/5/)
   for (let round = 3; round <= ROUNDS; round++) {
     expect(document.querySelector(".actual").textContent).toBe(`${round}`)
     asked.push(await play())
@@ -232,8 +235,8 @@ test("plays the daily challenge once, across visits", async () => {
   }
   expect(new Set(asked).size).toBe(ROUNDS)
 
-  await visit(/5\/5 · 3,000 pts/)
-  expect(screen.getAllByRole("link")).toHaveLength(ROUNDS)
+  await visit(/^Daily #\d+ ?3,000 pts$/)
+  expect(screen.getAllByRole("link")).toHaveLength(ROUNDS + 1)
   screen.getByText("✅✅✅✅✅")
   expect(screen.getByText("Days in a row").nextSibling.textContent).toBe("1")
   await user.click(screen.getByRole("button", { name: "Copy as text" }))
@@ -265,6 +268,7 @@ test("plays a game in audio mode", async () => {
     .spyOn(HTMLMediaElement.prototype, "play")
     .mockImplementation(async function () {
       this.dispatchEvent(new Event("play"))
+      this.dispatchEvent(new Event("playing"))
     })
   vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(function () {
     this.dispatchEvent(new Event("pause"))
@@ -315,9 +319,13 @@ test("the time counts from the first sound", async () => {
   await userEvent.click((await screen.findAllByRole("button", { name: /Album/ }))[0])
   await screen.findByRole("button", { name: "Play" })
   const audio = document.querySelector("audio")
-  // Still loading
+  // Still loading: it can't be answered yet
+  const areBlocked = () => getOptions().every((option) => option.disabled)
+  screen.getByText("Listen to the song")
+  expect(areBlocked()).toBe(true)
   now += 60_000
   fireEvent.playing(audio)
+  expect(areBlocked()).toBe(false)
   now += 4000
   // Listening again doesn't start over
   fireEvent.playing(audio)
@@ -361,6 +369,10 @@ test("a friend gets the same songs with the link of a duel", async () => {
     await user.click(screen.getByRole("button", { name: "Accept the duel" }))
     expect(await playAll(0)).toEqual(seen)
     screen.getByText("You won! 🏆")
+    screen.getByText("By 1,350 points")
+    expect(
+      [...document.querySelectorAll(".player")].map((player) => player.textContent)
+    ).toEqual(["You 🏆3,000points✅✅✅✅✅", "Friend1,650points✅✅✅✅✅"])
     await user.click(screen.getByRole("button", { name: "Send the result" }))
     expect(share.mock.calls[1][0].text).toContain("I won our duel!")
 
@@ -372,5 +384,111 @@ test("a friend gets the same songs with the link of a duel", async () => {
   } finally {
     vi.unstubAllGlobals()
     history.replaceState(null, "", "/")
+  }
+})
+
+const pick = async (isRight) => {
+  const answer = await currentAnswer()
+  await userEvent.click(
+    getOptions().find((option) => (option.textContent === answer) === isRight)
+  )
+  return answer
+}
+const click = (name) => userEvent.click(screen.getByRole("button", { name }))
+
+test("practices the missed songs", async () => {
+  renderInLyricsMode()
+  expect(screen.getByRole("button", { name: /Practice/ }).disabled).toBe(true)
+  await userEvent.click((await screen.findAllByRole("button", { name: /Album \d/ }))[0])
+  const missed = []
+  for (let round = 1; round <= ROUNDS; round++) {
+    const answer = await pick(round > 2)
+    if (round <= 2) missed.push(answer)
+    await click("Next song")
+  }
+
+  // Another visit
+  cleanup()
+  renderInLyricsMode()
+  await click(/Practice ?2 misses/)
+  const practice = async () => {
+    const asked = [await pick(true)]
+    await click("Next song")
+    asked.push(await pick(true))
+    await click("Next song")
+    expect(asked.sort()).toEqual(missed.sort())
+    screen.getByText("2 / 2")
+  }
+  await practice()
+  await click("Keep practicing")
+  await practice()
+  screen.getByText("No misses left! 🎉")
+  await click("Play something else")
+  screen.getByRole("button", { name: /Practice ?No misses/ })
+})
+
+test("survives until the first miss, and a friend gets the same songs", async () => {
+  const share = vi.fn(async () => {})
+  vi.stubGlobal("navigator", { ...navigator, share })
+  try {
+    renderInLyricsMode()
+    await click(/Survival ?Play/)
+    const asked = [await pick(true)]
+    await click("Next song")
+    asked.push(await pick(true))
+    await click("Next song")
+    asked.push(await pick(false))
+    await click("See the result")
+    expect(screen.getByText("New record! 🎉").nextSibling.textContent).toBe("2 in a row")
+    await click("Challenge a friend")
+    const { text } = share.mock.calls[0][0]
+    await click("Exit")
+    screen.getByRole("button", { name: /Survival ?Best: 2/ })
+
+    cleanup()
+    localStorage.clear()
+    history.replaceState(null, "", new URL(text.split("\n").at(-1)).pathname)
+    render(<App />)
+    expect(screen.getByText("Friend's streak").nextSibling.textContent).toBe("2")
+    await click("Accept the duel")
+    for (const title of asked) {
+      expect(await pick(true)).toBe(title)
+      await click("Next song")
+    }
+    // It ends by itself with the six songs there are
+    for (let left = TITLES.length - asked.length; left > 0; left--) {
+      await pick(true)
+      await click("Next song")
+    }
+    await screen.findByText("You won! 🏆")
+    screen.getByText("By 4 songs")
+  } finally {
+    vi.unstubAllGlobals()
+    history.replaceState(null, "", "/")
+  }
+})
+
+test("the options aren't blocked forever if the song can't be heard", async () => {
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(async () => {})
+  vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {})
+  render(<App />)
+  await userEvent.click((await screen.findAllByRole("button", { name: /Album \d/ }))[0])
+  await screen.findByText("Listen to the song")
+  fireEvent.error(document.querySelector("audio"))
+  await userEvent.click(getOptions()[0])
+  await click("Next song")
+
+  // The next one is blocked again, and never stops loading
+  await screen.findByText("Listen to the song")
+  vi.useFakeTimers()
+  try {
+    fireEvent.play(document.querySelector("audio"))
+    const wait = (ms) => act(() => vi.advanceTimersByTimeAsync(ms))
+    await wait(MAX_LOADING_SECONDS * 1000 - 1)
+    expect(getOptions()[0].disabled).toBe(true)
+    await wait(1)
+    expect(getOptions()[0].disabled).toBe(false)
+  } finally {
+    vi.useRealTimers()
   }
 })

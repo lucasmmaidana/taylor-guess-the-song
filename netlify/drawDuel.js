@@ -1,8 +1,8 @@
 import { ARTIST } from "../src/config.js"
 import { CROSS, TICK } from "../src/components/icons.js"
 import { getModeLabel } from "../src/game/daily.js"
-import { getDuelAlbum } from "../src/game/duel.js"
-import { formatPoints, summarize } from "../src/game/score.js"
+import { getDuelAlbum, getRivalTotals } from "../src/game/duel.js"
+import { formatPoints } from "../src/game/score.js"
 
 const TILE = 84
 const TILE_GAP = 16
@@ -30,14 +30,19 @@ function drawAnswer({ isCorrect }, i) {
 /* The picture for the link of a duel, as an SVG of 1200 x 630. `cat` is the
    address of the drawing */
 export function drawDuel(duel, cat) {
-  const { score } = summarize(duel.rival)
+  const { correctCount, score } = getRivalTotals(duel)
+  const points = `${formatPoints(score)} points`
   const { name } = getDuelAlbum(duel, [])
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
   <rect width="1200" height="630" fill="${COLORS.background}"/>
   <text x="${LEFT}" y="128" font-family="Poppins SemiBold" font-size="34" fill="${COLORS.accent}">Guess the song: ${ARTIST}</text>
   <text x="${LEFT}" y="228" font-family="Merriweather" font-weight="700" font-size="72" fill="${COLORS.title}">Can you beat my</text>
-  <text x="${LEFT}" y="334" font-family="Merriweather Black" font-weight="900" font-size="96" fill="${COLORS.accent}">${formatPoints(score)} points?</text>
-  ${duel.rival.map(drawAnswer).join("\n  ")}
+  <text x="${LEFT}" y="334" font-family="Merriweather Black" font-weight="900" font-size="96" fill="${COLORS.accent}">${duel.survival ? `streak of ${correctCount}` : points}?</text>
+  ${
+    duel.survival
+      ? `<text x="${LEFT}" y="456" font-family="Poppins SemiBold" font-size="48" fill="${COLORS.title}">${points}</text>`
+      : duel.rival.map(drawAnswer).join("\n  ")
+  }
   <text x="${LEFT}" y="552" font-family="Poppins SemiBold" font-size="34" fill="${COLORS.text}">${name} · ${getModeLabel(duel.mode)}</text>
   <image x="910" y="165" width="168" height="300" href="${cat}"/>
 </svg>`

@@ -34,7 +34,7 @@ export async function fetchAlbums(ids) {
 }
 
 /* The same title is written with other apostrophes and capitals across albums */
-const titleKey = (title) => title.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "")
+export const titleKey = (title) => title.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "")
 
 /* Alternate takes share their lyrics with the original, so only one is kept,
    also when they are in different albums */

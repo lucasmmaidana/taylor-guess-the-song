@@ -1,6 +1,7 @@
 import { useEffect } from "react"
-import { ROUNDS } from "../config"
+import { HITS_TO_LEARN } from "../config"
 import AlbumChip from "../components/AlbumChip"
+import DuelResult from "../components/DuelResult"
 import ExitButton from "../components/ExitButton"
 import ShareResult from "../components/ShareResult"
 import ShareTextButton from "../components/ShareTextButton"
@@ -10,9 +11,11 @@ import { getDayStreak } from "../game/days"
 import {
   compareDuel,
   getChallengeText,
+  getDuelMargin,
   getDuelResultText,
 } from "../game/duel"
-import { formatPoints, recordKey, summarize } from "../game/score"
+import { getMisses } from "../game/misses"
+import { formatPoints, recordKey } from "../game/score"
 
 function formatDays(days, date) {
   const count = getDayStreak(days, date)
@@ -20,16 +23,8 @@ function formatDays(days, date) {
 }
 
 function getResults(game) {
-  const { album, daily, date, days, duel, isNewRecord, mode, records, score } =
-    game
-  if (duel) {
-    return [
-      ["Your score", formatPoints(score)],
-      ["Your answers", toMarks(game.answers)],
-      ["Friend's score", formatPoints(summarize(duel.rival).score)],
-      ["Friend's answers", toMarks(duel.rival)],
-    ]
-  }
+  const { album, daily, date, days, isNewRecord, mode, records, score } = game
+  const record = records.scores[recordKey(mode, album)] ?? 0
   if (date) {
     return [
       ["Score", formatPoints(score)],
@@ -38,28 +33,70 @@ function getResults(game) {
       ["Next challenge", "Tomorrow"],
     ]
   }
+  if (game.kind === "practice") {
+    return [
+      ["Score", formatPoints(score)],
+      ["Left to practice", getMisses(game.misses, mode).length],
+    ]
+  }
+  if (game.kind === "survival") {
+    return [
+      ["Score", formatPoints(score)],
+      [isNewRecord ? "New record! 🎉" : "Your record", `${record} in a row`],
+    ]
+  }
   return [
     ["Score", formatPoints(score)],
     [
       isNewRecord ? "New record! 🎉" : "Album record",
-      formatPoints(records.scores[recordKey(mode, album)] ?? 0),
+      formatPoints(record),
     ],
     ["Best streak", records.bestStreak],
   ]
 }
 
-function getTitle({ answers, correctCount, date, duel }) {
+function getTitle(game) {
+  const { answers, correctCount, date, duel, kind, rounds } = game
   if (duel) {
-    const difference = compareDuel(answers, duel.rival)
+    const difference = compareDuel(answers, duel)
     if (difference === 0) return "It's a tie!"
     return difference > 0 ? "You won! 🏆" : "Your friend won!"
   }
-  if (correctCount > ROUNDS / 2) return "You did great!"
+  if (kind === "practice" && getMisses(game.misses, game.mode).length === 0) {
+    return "No misses left! 🎉"
+  }
+  if (kind === "survival") {
+    if (correctCount === answers.length) return "You know them all! 🏆"
+    return game.isNewRecord ? "You did great!" : "Maybe try again?"
+  }
+  if (correctCount > rounds / 2) return "You did great!"
   return date ? "Maybe tomorrow?" : "Maybe try again?"
 }
 
-function Actions({ game }) {
-  const { album, answers, daily, date, days, duel, exit, mode, seed } = game
+function getSubtitle({ answers, correctCount, duel, kind, rounds }) {
+  if (duel) return getDuelMargin(answers, duel)
+  if (kind === "survival") {
+    return (
+      <>
+        You guessed <mark>{correctCount}</mark>{" "}
+        {correctCount === 1 ? "song" : "songs"} in a row.
+      </>
+    )
+  }
+  return (
+    <>
+      You guessed{" "}
+      <mark>
+        {correctCount} / {rounds}
+      </mark>{" "}
+      songs.
+    </>
+  )
+}
+
+function Actions({ game, albums }) {
+  const { album, answers, daily, date, days, duel, exit, kind, mode, seed } =
+    game
   const { origin } = window.location
 
   if (date) {
@@ -73,12 +110,11 @@ function Actions({ game }) {
     )
   }
   if (duel) {
-    const { rival } = duel
     return (
       <div className="share-result">
         <ShareTextButton
           className="button-primary"
-          text={getDuelResultText({ origin, mode, album, answers, rival })}
+          text={getDuelResultText({ origin, album, answers, duel })}
         >
           Send the result
         </ShareTextButton>
@@ -88,28 +124,56 @@ function Actions({ game }) {
       </div>
     )
   }
+  if (kind === "practice") {
+    const hasMisses = getMisses(game.misses, mode).length > 0
+    return (
+      <div className="share-result">
+        {hasMisses && (
+          <button
+            className="button-primary"
+            onClick={() => game.startPractice(albums, mode)}
+          >
+            Keep practicing
+          </button>
+        )}
+        <button
+          className={hasMisses ? "button-text" : "button-primary"}
+          onClick={exit}
+        >
+          Play something else
+        </button>
+      </div>
+    )
+  }
+  const isSurvival = kind === "survival"
   return (
     <div className="share-result">
-      <button className="button-primary" onClick={exit}>
+      <button
+        className="button-primary"
+        onClick={isSurvival ? () => game.startSurvival(albums, mode) : exit}
+      >
         Start again
       </button>
-      <ShareTextButton
-        className="button-text"
-        text={getChallengeText({ origin, mode, album, seed, answers })}
-      >
-        Challenge a friend
-      </ShareTextButton>
+      {/* There is nothing to beat if the first song was missed */}
+      {(!isSurvival || game.correctCount > 0) && (
+        <ShareTextButton
+          className="button-text"
+          text={getChallengeText({ origin, mode, album, seed, answers })}
+        >
+          Challenge a friend
+        </ShareTextButton>
+      )}
     </div>
   )
 }
 
-function Over({ game }) {
+function Over({ game, albums }) {
   // The last question may have been scrolled down
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" })
   }, [])
 
-  const { album, answers, correctCount, daily, date, exit, mode } = game
+  const { album, answers, daily, date, duel, exit, kind, mode } = game
 
   return (
     <div className="over main-container">
@@ -120,25 +184,30 @@ function Over({ game }) {
             <AlbumChip album={album} />
           </header>
           <h1>{getTitle(game)}</h1>
-          <h2>
-            You guessed{" "}
-            <mark>
-              {correctCount} / {ROUNDS}
-            </mark>{" "}
-            songs.
-          </h2>
-          <dl className="results">
-            {getResults(game).map(([label, value]) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
+          <h2>{getSubtitle(game)}</h2>
+          {kind === "practice" && (
+            <p className="hint">
+              A song leaves the list once you get it right {HITS_TO_LEARN}{" "}
+              times.
+            </p>
+          )}
+          {duel ? (
+            <DuelResult answers={answers} duel={duel} />
+          ) : (
+            <dl className="results">
+              {getResults(game).map(([label, value]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </div>
-        <Actions game={game} />
+        <Actions game={game} albums={albums} />
       </div>
       <SongList
+        album={album}
         answers={date ? getDailyAnswers(daily, mode, date) : answers}
       />
     </div>

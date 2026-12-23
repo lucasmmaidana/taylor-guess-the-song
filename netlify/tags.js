@@ -1,7 +1,7 @@
 import { ARTIST, ROUNDS } from "../src/config.js"
 import { getModeLabel } from "../src/game/daily.js"
-import { getDuelAlbum, getDuelCode, parseDuel } from "../src/game/duel.js"
-import { formatPoints, summarize } from "../src/game/score.js"
+import { getDuelAlbum, getDuelCode, getRivalTotals, parseDuel } from "../src/game/duel.js"
+import { formatPoints } from "../src/game/score.js"
 
 const escape = (text) =>
   text.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;")
@@ -12,14 +12,19 @@ export function addDuelTags(html, url) {
   const { origin, pathname } = new URL(url)
   const duel = parseDuel({ pathname, search: "" })
   if (!duel) return html
-  const { score } = summarize(duel.rival)
+  const { correctCount, score } = getRivalTotals(duel)
   const { name } = getDuelAlbum(duel, [])
   const code = getDuelCode(duel)
-  const title = `Can you beat my ${formatPoints(score)} points?`
+  const title = duel.survival
+    ? `Can you beat my streak of ${correctCount}?`
+    : `Can you beat my ${formatPoints(score)} points?`
+  const songs = duel.survival
+    ? `the same ${ARTIST} songs as me, until you miss one`
+    : `the same ${ROUNDS} ${ARTIST} songs as me`
   const tags = {
     "og:url": `${origin}/duel/${code}`,
     "og:title": title,
-    "og:description": `Guess the same ${ROUNDS} ${ARTIST} songs as me. ${name}, by ${getModeLabel(duel.mode).toLowerCase()}.`,
+    "og:description": `Guess ${songs}. ${name}, by ${getModeLabel(duel.mode).toLowerCase()}.`,
     "og:image": `${origin}/duel-image/${code}.png`,
     "og:image:height": "630",
     "og:image:alt": title,
