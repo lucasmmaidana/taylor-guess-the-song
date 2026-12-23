@@ -351,7 +351,7 @@ img {
   display: grid;
   /* Two in a row on a phone, or one if the text is very big */
   grid-template-columns: repeat(auto-fit, minmax(min(100%, max(6em, 40%)), 1fr));
-  gap: 0.6em;
+  gap: 0.75em;
   margin-bottom: var(--section-gap);
   @media (min-width: 38em) {
     grid-template-columns: repeat(4, 1fr);
@@ -360,9 +360,9 @@ img {
   button {
     display: grid;
     grid-template-columns: auto 1fr;
-    column-gap: min(0.5em, 1.5vw);
+    column-gap: min(0.6em, 1.8vw);
     align-items: center;
-    padding: 0.4rem min(0.6rem, 2vw);
+    padding: 0.7rem min(0.75rem, 2.2vw);
     @media (min-width: 38em) {
       column-gap: 0.3em;
       padding-inline: 0.4rem;
@@ -396,9 +396,9 @@ img {
   /* Next to both lines */
   img {
     grid-row: span 2;
-    width: 2.1em;
+    width: 2.4em;
     max-width: none;
-    height: 2.1em;
+    height: 2.4em;
   }
   button:disabled img {
     opacity: 0.5;
@@ -709,6 +709,15 @@ img {
     flex-flow: column;
     gap: 1.2em;
     min-height: calc(100svh - 8em - env(safe-area-inset-top, 0px));
+    --rest: 28.5em;
+
+    &:only-child {
+      --rest: 25.5em;
+      min-height: calc(
+        100svh - 5em - env(safe-area-inset-top, 0px) -
+          env(safe-area-inset-bottom, 0px)
+      );
+    }
   }
   .album-stats {
     margin-top: 1.8em;
@@ -763,7 +772,7 @@ img {
     /* Over the buttons when it goes down */
     z-index: 1;
     /* What the rest leaves */
-    width: min(100%, max(8em, 100svh - 28.5em), 22em);
+    width: min(100%, max(8em, 100svh - var(--rest)), 22em);
     margin: 0 auto;
     aspect-ratio: 1;
     border-radius: 5px;
