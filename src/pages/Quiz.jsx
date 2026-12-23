@@ -90,7 +90,7 @@ function Quiz({ game, albums }) {
   }, [isAnswered])
 
   return (
-    <div className="quizz main-container">
+    <div className={`quizz main-container ${era ? "with-record" : ""}`}>
       {eraAlbum?.thumbUrl && (
         <img
           className="backdrop"
@@ -113,12 +113,13 @@ function Quiz({ game, albums }) {
           <Clue
             mode={mode}
             clue={question?.clue}
-            player={
-              isExtreme && {
+            player={{
+              cover: eraAlbum?.coverUrl,
+              ...(isExtreme && {
                 clipSeconds: getExtremeSeconds(unlocks),
                 maxSeconds: getExtremeSeconds(MAX_UNLOCKS),
-              }
-            }
+              }),
+            }}
             onStart={handleStart}
             onUnavailable={() => setHeardQuestion(question)}
           >

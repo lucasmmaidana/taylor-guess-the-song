@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react"
 import { CLIP_SECONDS, MAX_LOADING_SECONDS } from "../config"
+import Cover from "./Cover"
 
 const PLAY = "M6 4l10 6-10 6z"
 const STOP = "M5 5h10v10H5z"
@@ -21,12 +22,14 @@ function Icon({ status }) {
 
 /* Plays the first `clipSeconds` of a song, as many times as the player wants.
    If they are fewer than `maxSeconds`, the bar shows how many are left to unlock.
+   With a `cover`, the button is a record that turns while it plays.
    `onStart` is called whenever there is sound, and `onUnavailable` if it fails or
    takes too long */
 function AudioPlayer({
   src,
   clipSeconds = CLIP_SECONDS,
   maxSeconds = clipSeconds,
+  cover,
   onStart,
   onUnavailable,
 }) {
@@ -105,11 +108,12 @@ function AudioPlayer({
         }}
       />
       <button
-        className="play-button"
+        className={`play-button ${cover ? "record" : ""} ${status}`}
         aria-label={status === "stopped" ? "Play" : "Stop"}
         aria-busy={status === "loading"}
         onClick={toggle}
       >
+        {cover && <Cover className="record-cover" src={cover} />}
         <Icon status={status} />
       </button>
       {hasFailed ? (

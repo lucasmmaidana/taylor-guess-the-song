@@ -1352,6 +1352,47 @@ body:has(.album-dialog) {
   }
 }
 
+/* In the Eras Tour the button is a record, with the cover all over it */
+.with-record .audio-player,
+.with-record .loader {
+  /* It's bigger, but the box isn't */
+  margin-block: -0.5rem;
+
+  .play-button {
+    position: relative;
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+}
+.record {
+  overflow: hidden;
+
+  .record-cover {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    animation: spin 4s linear infinite paused;
+  }
+  /* It goes on from where it was */
+  &.playing .record-cover {
+    animation-play-state: running;
+  }
+  /* The label, so that the icon can be seen over any cover */
+  .record-cover ~ svg {
+    position: relative;
+    box-sizing: border-box;
+    width: 2rem;
+    height: 2rem;
+    padding: 0.35rem;
+    border-radius: 50%;
+    background: var(--purple-500);
+    box-shadow: 0 0 0 2px #ffffff;
+  }
+}
+
 .unlock-button {
   display: flex;
   flex-wrap: wrap;
@@ -1742,6 +1783,9 @@ body:has(.album-dialog) {
   .button-text,
   .exit-button svg {
     transform: none !important;
+  }
+  .record .record-cover {
+    animation: none;
   }
   .quizz .clue .spinner {
     animation: pulsing 1.2s ease-in-out infinite;
