@@ -24,16 +24,36 @@ export function getLinePairs(lines, title) {
     .filter((pair) => !` ${normalize(pair.join(" "))} `.includes(spoiler))
 }
 
-/* The service doesn't always send the same transcription of a song, so the pair
-   is chosen by how its first line starts and not by its position: whoever has
-   that line too gets the same one. The rest of the line is left out because they
-   are split at other points, and "Dancin'" and "Dancing" are the same */
+/* Words that a transcription may have and another one not */
+const FILLERS = /\b(?:and|but|so|cause|because|that|oh|ooh|ah|mm+|hey|yeah)\b/g
+const GROUP_SIZE = 2
+
+/* Every group of words in a row, without what changes between transcriptions:
+   "And dancin'" and "Dancing" are the same */
+function getWordGroups(text) {
+  const words = normalize(text)
+    .replace(FILLERS, " ")
+    .replace(/ing\b/g, "in")
+    .split(" ")
+    .filter(Boolean)
+  const count = Math.max(words.length - GROUP_SIZE + 1, 1)
+  return Array.from({ length: count }, (_, i) =>
+    words.slice(i, i + GROUP_SIZE).join(" ")
+  )
+}
+
+/* The service doesn't always send the same transcription of a song, and each
+   one splits the lines at other points. So a group of words is drawn from all
+   the lyrics, and the pair that has it is chosen: whoever has those words too
+   gets the same lines, or almost */
 export function pickPair(pairs, random) {
   const salt = random()
-  const getRank = ([line]) => {
-    const words = normalize(line).replace(/ing\b/g, "in").split(" ")
-    return createSeededRandom(`${salt}:${words.slice(0, 3).join(" ")}`)()
-  }
+  const getRank = (pair) =>
+    Math.min(
+      ...getWordGroups(pair.join(" ")).map((group) =>
+        createSeededRandom(`${salt}:${group}`)()
+      )
+    )
   return pairs
     .map((pair) => ({ pair, rank: getRank(pair) }))
     .reduce((first, next) => (next.rank < first.rank ? next : first)).pair

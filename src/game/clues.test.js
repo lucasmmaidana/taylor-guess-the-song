@@ -30,22 +30,22 @@ test("chooses the same lines in different transcriptions", () => {
   const one = [
     ["Vintage tee, brand new phone", "High heels on cobblestones"],
     ["Dancin' in your Levi's", "Drunk under a streetlight, I"],
-    ["I knew you", "Hand under my sweatshirt"],
+    ["Mmm, I knew you", "Hand under my sweatshirt"],
   ]
   const other = [
-    ["A line that only one of them has", "Vintage tee, brand new phone"],
-    ["Vintage tee, brand-new phone, high", "Heels on cobblestones"],
-    ["Dancing in your Levi’s, drunk", "Under a streetlight"],
+    ["Vintage tee, brand-new phone, high heels", "On cobblestones"],
+    ["And dancing in your Levi’s, drunk", "Under a streetlight"],
     ["I knew you, hand", "Under my sweatshirt"],
   ]
   const chosen = new Set()
   for (let seed = 0; seed < 50; seed++) {
-    const pick = (pairs) => pairs.indexOf(pickPair(pairs, createSeededRandom(`${seed}`)))
-    const position = pick(other)
-    // 0 is the one that can't match
-    if (position > 0) expect(pick(one)).toBe(position - 1)
+    const pick = (pairs) =>
+      pairs.indexOf(pickPair(pairs, createSeededRandom(`${seed}`)))
+    const position = pick(one)
+    // In any order
+    expect(2 - pick(other.toReversed())).toBe(position)
     chosen.add(position)
   }
   // Every line has its chance
-  expect(chosen.size).toBe(other.length)
+  expect(chosen.size).toBe(one.length)
 })
