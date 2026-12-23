@@ -1,4 +1,5 @@
 import { formatPoints } from "../game/score"
+import RollingNumber from "./RollingNumber"
 
 function ScoreBoard({ score, streak }) {
   return (
@@ -9,7 +10,9 @@ function ScoreBoard({ score, streak }) {
         </span>
       )}
       <span className="points">
-        <strong>{formatPoints(score)}</strong> pts
+        <strong>
+          <RollingNumber>{formatPoints(score)}</RollingNumber>
+        </strong> pts
       </span>
     </div>
   )
