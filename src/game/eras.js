@@ -45,10 +45,6 @@ export const getEraResults = (answers) =>
     )?.isCorrect,
   }))
 
-/* The surprise songs aren't of any era in particular */
-export const countGuessedEras = (answers) =>
-  getEraResults(answers).filter(({ isCorrect }) => isCorrect).length
-
 /* The era of the question, or the one that comes next while it loads */
 export function getCurrentEra(question, answers) {
   const albumId =

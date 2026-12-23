@@ -1,10 +1,12 @@
 import { compareDuel, getRivalTotals } from "../game/duel"
 import { formatPoints, summarize } from "../game/score"
+import { withoutSurprises } from "../game/surprises"
 import Marks from "./Marks"
 
 function Player({ name, answers, isSurvival, isWinner, totals }) {
   const { correctCount, score } = totals
   const points = `${formatPoints(score)} pts`
+  const surprises = answers?.filter(({ isSurprise }) => isSurprise) ?? []
 
   return (
     <div className={`player ${isWinner ? "winner" : ""}`}>
@@ -21,8 +23,13 @@ function Player({ name, answers, isSurvival, isWinner, totals }) {
       <p className="total">{isSurvival ? correctCount : formatPoints(score)}</p>
       <p>{isSurvival ? "in a row" : "points"}</p>
       <p className="detail">
-        {isSurvival ? points : <Marks answers={answers} />}
+        {isSurvival ? points : <Marks answers={withoutSurprises(answers)} />}
       </p>
+      {surprises.length > 0 && (
+        <p className="detail">
+          Surprise <Marks answers={surprises} />
+        </p>
+      )}
     </div>
   )
 }

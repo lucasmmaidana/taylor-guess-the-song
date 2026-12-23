@@ -182,7 +182,7 @@ function Home({
             Vault have {ROUNDS} songs of that kind, and so are all the options.
           </p>
           <p>
-            In All albums and Eras Tour there may be a surprise song or two, as in
+            In All albums and Eras Tour there may be one or two extra songs, the surprise ones, as in
             the acoustic set of the tour. Each one gives {SURPRISE_BONUS} extra
             points.
           </p>

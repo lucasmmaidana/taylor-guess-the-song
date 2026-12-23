@@ -1,6 +1,5 @@
 import { beforeEach, expect, test } from "vitest"
 import { BRACELETS, getBeads, getNewBracelets, loadBracelets, saveBracelets } from "./bracelets"
-import { ERAS } from "./eras"
 import { createInitialState } from "./reducer"
 
 const saved = {
@@ -19,7 +18,6 @@ const over = {
   mode: "audio",
   bracelets: ["first"],
 }
-const everyEra = ERAS.map(({ id }) => ({ albumId: id, isCorrect: true }))
 const won = { rival: [{ points: 0, isCorrect: false }] }
 
 beforeEach(() => localStorage.clear())
@@ -44,7 +42,7 @@ test("what was done before there were bracelets counts", () => {
 
 test.each([
   ["perfect", { kind: "album", correctCount: 5 }],
-  ["eras", { kind: "eras", answers: everyEra }],
+  ["eras", { kind: "eras", rounds: 13, surprises: [4], correctCount: 12 }],
   ["survival", { kind: "survival", rounds: Infinity, correctCount: 10 }],
   ["extreme", { kind: "extreme", correctCount: 5 }],
   ["covers", { kind: "covers", correctCount: 5 }],

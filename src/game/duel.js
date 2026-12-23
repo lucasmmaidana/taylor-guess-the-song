@@ -76,16 +76,18 @@ export function parseDuel({ pathname, search }) {
   }
   const rival = songs.map(parseAnswer)
   const isExtreme = albumId === "extreme" && mode === "audio"
+  // The link doesn't say which songs are a surprise, but the seed does. The first
+  // links didn't have any
+  const surprises =
+    songs.length > ROUNDS ? getSeededSurprises(albumId, seed) : []
   const isValid =
     (albumId === "all" ||
       isExtreme ||
       ALBUMS.some(({ id }) => String(id) === albumId)) &&
-    rival.length === ROUNDS &&
+    rival.length === ROUNDS + surprises.length &&
     rival.every(Boolean) &&
-    new Set(rival.map(({ id }) => id)).size === ROUNDS
+    new Set(rival.map(({ id }) => id)).size === rival.length
   if (!isValid) return null
-  // The link doesn't say it, but the seed does
-  const surprises = getSeededSurprises(albumId, seed)
   for (const i of surprises) rival[i].isSurprise = true
   return { mode, albumId, seed, rival }
 }

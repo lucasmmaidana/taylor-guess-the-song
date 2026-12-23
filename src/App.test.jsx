@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, test, vi } from "vitest"
+import { afterEach, beforeEach, expect, test, vi, onTestFinished } from "vitest"
 import {
   act,
   cleanup,
@@ -211,6 +211,9 @@ test("goes to the next song on its own, once per answer", async () => {
 })
 
 test("plays with the songs of every album", async () => {
+  // The 5 songs and two surprises
+  TITLES.push("Seven")
+  onTestFinished(() => void TITLES.pop())
   renderInLyricsMode()
   await userEvent.click(
     await screen.findByRole("button", { name: "All albums" })
@@ -223,7 +226,7 @@ test("plays with the songs of every album", async () => {
     ALBUMS.map(({ id }) => id).join(",")
   )
   let surprises = 0
-  for (let round = 1; round <= ROUNDS; round++) {
+  for (let round = 1; round <= ROUNDS + surprises; round++) {
     const title = round === 1 ? answer : await currentAnswer()
     if (screen.queryByText("Surprise song!")) surprises += 1
     await userEvent.click(
@@ -234,8 +237,10 @@ test("plays with the songs of every album", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Start again" }))
   // It has its own record
   expect(screen.getAllByRole("img", { name: /Best score/ })).toHaveLength(1)
-  // Each game has none, one or two
-  const score = (3000 + surprises * SURPRISE_BONUS).toLocaleString("en-US")
+  // Each game has none, one or two, apart from the 5 songs. All in a row, each one
+  // is worth 1,000 from the fifth on
+  const points = 3000 + surprises * (1000 + SURPRISE_BONUS)
+  const score = points.toLocaleString("en-US")
   screen.getByRole("button", { name: `Best score: ${score} All albums` })
 })
 

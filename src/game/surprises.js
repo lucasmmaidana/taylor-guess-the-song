@@ -5,7 +5,8 @@ import { createSeededRandom, shuffle } from "./random.js"
    with the piano */
 const INSTRUMENTS = ["guitar", "piano"]
 
-/* Which places of a list have a surprise: none, one or two, and never the first */
+/* Before which songs there is a surprise: none, one or two of them, and never the
+   first */
 export function chooseSurprises(length, random = Math.random) {
   const count = Math.floor(random() * (INSTRUMENTS.length + 1))
   return shuffle(
@@ -16,22 +17,27 @@ export function chooseSurprises(length, random = Math.random) {
     .sort((a, b) => a - b)
 }
 
-/* In "All albums" they are some of the songs. They come from the seed, so that
-   both players of a duel have the same */
+/* Which of all the songs they are, as they are added to the others */
+const toRounds = (places) => places.map((place, i) => place + i)
+
+/* In "All albums" they come from the seed, so that both players of a duel have
+   the same */
 export const getSeededSurprises = (albumId, seed) =>
   albumId === "all"
-    ? chooseSurprises(ROUNDS, createSeededRandom(`${seed}:surprises`))
+    ? toRounds(
+        chooseSurprises(ROUNDS, createSeededRandom(`${seed}:surprises`))
+      )
     : []
 
-/* In the Eras Tour they are songs of any era, added before some of the others.
-   Returns the filters of all the songs, and which of them are a surprise */
+/* In the Eras Tour they are songs of any era. Returns the filters of all the
+   songs, and which of them are a surprise */
 export function addSurprises(stages, random) {
   const places = chooseSurprises(stages.length, random)
   return {
     stages: stages.flatMap((stage, i) =>
       places.includes(i) ? [() => true, stage] : [stage]
     ),
-    surprises: places.map((place, i) => place + i),
+    surprises: toRounds(places),
   }
 }
 
@@ -40,3 +46,10 @@ export const isSurprise = ({ round, surprises }) =>
 
 export const getInstrument = ({ round, surprises }) =>
   INSTRUMENTS[surprises.indexOf(round - 1)]
+
+/* The surprise songs are extra: they aren't counted with the others */
+export const withoutSurprises = (answers) =>
+  answers.filter(({ isSurprise }) => !isSurprise)
+
+/* How many songs there are without them */
+export const getSongCount = ({ rounds, surprises }) => rounds - surprises.length

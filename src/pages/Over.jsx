@@ -19,12 +19,12 @@ import {
   getDuelMargin,
   getDuelResultText,
 } from "../game/duel"
-import { countGuessedEras, ERAS } from "../game/eras"
 import { getMisses } from "../game/misses"
 import { THEMES } from "../game/themes"
 import { getBracelets } from "../game/bracelets"
 import { getProgressKey } from "../game/progress"
 import { formatPoints, recordKey } from "../game/score"
+import { getSongCount } from "../game/surprises"
 import { getGameStory } from "../share/story"
 
 function formatDays(days, date) {
@@ -87,7 +87,8 @@ const isCompleted = ({ correctCount, kind, rounds }) =>
   kind === "whole" && correctCount === rounds
 
 function getTitle(game) {
-  const { answers, correctCount, date, duel, kind, rounds } = game
+  const { answers, correctCount, date, duel, kind } = game
+  const count = getSongCount(game)
   if (duel) {
     const difference = compareDuel(answers, duel)
     if (difference === 0) return "It's a tie!"
@@ -101,15 +102,16 @@ function getTitle(game) {
     return game.isNewRecord ? "You did great!" : "Maybe try again?"
   }
   if (isCompleted(game)) return "Album completed! 🏆"
-  if (kind === "eras" && countGuessedEras(answers) === ERAS.length) return "You know every era! 🏆"
-  if (correctCount > rounds / 2) return "You did great!"
+  if (kind === "eras" && correctCount === count) return "You know every era! 🏆"
+  if (correctCount > count / 2) return "You did great!"
   return date ? "Maybe tomorrow?" : "Maybe try again?"
 }
 
 /* What was guessed */
-const THINGS = { covers: "albums", verses: "lyrics" }
+const THINGS = { eras: "eras", covers: "albums", verses: "lyrics" }
 
-function getSubtitle({ answers, correctCount, duel, kind, rounds }) {
+function getSubtitle(game) {
+  const { answers, correctCount, duel, kind } = game
   if (duel) return getDuelMargin(answers, duel)
   if (kind === "survival") {
     return (
@@ -119,15 +121,13 @@ function getSubtitle({ answers, correctCount, duel, kind, rounds }) {
       </>
     )
   }
-  const isEras = kind === "eras"
   return (
     <>
       You guessed{" "}
       <mark>
-        {isEras ? countGuessedEras(answers) : correctCount} /{" "}
-        {isEras ? ERAS.length : rounds}
+        {correctCount} / {getSongCount(game)}
       </mark>{" "}
-      {isEras ? "eras" : (THINGS[kind] ?? "songs")}.
+      {THINGS[kind] ?? "songs"}.
     </>
   )
 }

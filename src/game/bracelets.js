@@ -1,8 +1,8 @@
 import { MODES, ROUNDS } from "../config"
 import { createSurvivalAlbum } from "./allAlbums"
 import { compareDuel } from "./duel"
-import { countGuessedEras, ERAS } from "./eras"
 import { recordKey } from "./score"
+import { getSongCount } from "./surprises"
 import { load, save } from "./storage"
 
 const SURVIVAL_SONGS = 10
@@ -11,7 +11,7 @@ const DAYS = 7
 
 const isPerfect = (kind, id) => (state) =>
   state.kind === kind &&
-  state.correctCount === state.rounds &&
+  state.correctCount === getSongCount(state) &&
   (!id || state.album.id === id)
 
 /* What was guessed in survival, now or in the record */
@@ -61,8 +61,7 @@ export const BRACELETS = [
     text: "Eras Tour",
     goal: "Guess the song of every era in Eras Tour",
     colors: ["#ed64a6", "#f6ad55"],
-    isEarned: ({ answers, kind }) =>
-      kind === "eras" && countGuessedEras(answers) === ERAS.length,
+    isEarned: isPerfect("eras"),
   },
   {
     id: "survival",
