@@ -72,7 +72,7 @@ function Home({
         {status === "error" ? (
           <ErrorMessage onRetry={retry}>We couldn't load the albums</ErrorMessage>
         ) : (
-          <AlbumCarousel>
+          <AlbumCarousel isReady={status !== "loading"}>
             {status === "loading"
               ? names.map((name) => (
                   <AlbumPlaceholder key={name} name={name} />

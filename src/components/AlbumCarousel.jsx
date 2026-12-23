@@ -1,4 +1,5 @@
 import { Children, useLayoutEffect, useRef } from "react"
+import { useSwipeHint } from "../hooks/useSwipeHint"
 
 // To come back to the same album after a game
 let lastPosition = 0
@@ -15,8 +16,9 @@ function Arrow({ d, onClick }) {
 
 /* The covers in a row, the ones at the sides turned towards the middle. The
    styles do it all while it's scrolled */
-function AlbumCarousel({ children }) {
+function AlbumCarousel({ isReady, children }) {
   const listRef = useRef(null)
+  useSwipeHint(listRef, isReady)
 
   useLayoutEffect(() => {
     listRef.current.scrollLeft = lastPosition
