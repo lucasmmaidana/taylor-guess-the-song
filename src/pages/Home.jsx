@@ -83,7 +83,7 @@ function Home({
                     album={album}
                     record={records.scores[recordKey(mode, album)]}
                     // The first ones may be in view
-                    loading={i < 4 ? "eager" : "lazy"}
+                    loading={i < 4 || i === choices.length - 1 ? "eager" : "lazy"}
                     onSelect={onSelect}
                   />
                 ))}

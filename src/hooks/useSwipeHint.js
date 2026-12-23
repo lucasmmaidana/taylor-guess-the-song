@@ -23,6 +23,7 @@ export function useSwipeHint(listRef, isReady) {
       matches("(pointer: coarse) and (prefers-reduced-motion: no-preference)")
     if (!isNeeded) return
 
+    const origin = list.scrollLeft
     let timer
     let frame
 
@@ -41,7 +42,7 @@ export function useSwipeHint(listRef, isReady) {
       const step = (time) => {
         startTime ??= time
         const progress = Math.min((time - startTime) / DURATION, 1)
-        list.scrollLeft = getPosition(progress)
+        list.scrollLeft = origin + getPosition(progress)
         if (progress < 1) frame = requestAnimationFrame(step)
         else stop()
       }
@@ -60,7 +61,7 @@ export function useSwipeHint(listRef, isReady) {
     // Whoever touches it is in charge
     list.addEventListener("pointerdown", stop)
     const learn = () => {
-      if (list.scrollLeft <= DISTANCE) return
+      if (Math.abs(list.scrollLeft - origin) <= DISTANCE + 1) return
       save("swiped", true)
       stop()
     }

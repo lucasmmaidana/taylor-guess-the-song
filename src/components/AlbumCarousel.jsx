@@ -1,8 +1,13 @@
-import { Children, useLayoutEffect, useRef } from "react"
+import { Children, useCallback, useLayoutEffect, useRef } from "react"
 import { useSwipeHint } from "../hooks/useSwipeHint"
 
+/* How many times the albums fit in the list. It starts in the middle, so nobody
+   gets to the end */
+const LOOPS = 21
+const START_LOOP = (LOOPS - 1) / 2
+
 // To come back to the same album after a game
-let lastPosition = 0
+let lastAlbum = 0
 
 function Arrow({ d, onClick }) {
   return (
@@ -14,20 +19,46 @@ function Arrow({ d, onClick }) {
   )
 }
 
-/* The covers in a row, the ones at the sides turned towards the middle. The
-   styles do it all while it's scrolled */
+/* The covers in a row that starts again after the last one. There is only one of
+   each: they go to the other side while they are out of view. The ones at the
+   sides are turned towards the middle, which the styles do on their own */
 function AlbumCarousel({ isReady, children }) {
   const listRef = useRef(null)
-  useSwipeHint(listRef, isReady)
+  const count = Children.count(children)
+  const places = count * LOOPS
 
-  useLayoutEffect(() => {
-    listRef.current.scrollLeft = lastPosition
-  }, [])
-
-  function move(step) {
+  // From the middle of a cover to the next one, in pixels
+  const getStep = useCallback(() => {
     const list = listRef.current
     const { width } = list.firstElementChild.getBoundingClientRect()
-    list.scrollBy({ left: step * width, behavior: "smooth" })
+    return (width - list.clientWidth) / (places - 1)
+  }, [places])
+
+  /* Puts each cover in the place that is closest to the middle one */
+  const arrange = useCallback(
+    (middle) => {
+      // There is no layout in the tests
+      if (!Number.isFinite(middle)) return
+      listRef.current.querySelectorAll(".slide").forEach((slide, i) => {
+        const place = i + count * Math.round((middle - i) / count)
+        slide.style.setProperty("--place", place)
+      })
+      lastAlbum = Math.round(middle) % count
+    },
+    [count]
+  )
+
+  useLayoutEffect(() => {
+    const middle = START_LOOP * count + lastAlbum
+    // First the covers: the list only stops where there is one
+    arrange(middle)
+    listRef.current.scrollLeft = middle * getStep()
+  }, [count, getStep, arrange])
+
+  useSwipeHint(listRef, isReady)
+
+  function move(direction) {
+    listRef.current.scrollBy({ left: direction * getStep(), behavior: "smooth" })
   }
 
   // With the keyboard. With a mouse it would move away before the click
@@ -42,15 +73,16 @@ function AlbumCarousel({ isReady, children }) {
         className="albums-list"
         ref={listRef}
         onFocus={center}
-        onScroll={({ currentTarget }) => {
-          lastPosition = currentTarget.scrollLeft
-        }}
+        onScroll={() => arrange(listRef.current.scrollLeft / getStep())}
       >
-        {Children.map(children, (child) => (
-          <div className="slide">
-            <div className="turn">{child}</div>
-          </div>
-        ))}
+        <div className="track" style={{ "--places": places }}>
+          {Children.toArray(children).map((child, i) => (
+            // The place stays when the album takes the one of its placeholder
+            <div className="slide" key={i} style={{ "--place": i }}>
+              <div className="turn">{child}</div>
+            </div>
+          ))}
+        </div>
       </div>
       {/* Only for a mouse: the rest can swipe, or go from one to the next */}
       <div className="arrows" aria-hidden="true">

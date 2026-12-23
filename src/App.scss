@@ -398,11 +398,8 @@ img {
   }
 }
 .albums-list {
-  display: flex;
-  gap: 0.5em;
-  /* The first one and the last one can be in the middle too. The shadows need
-     the space above and below */
-  padding: 1.2em calc(50cqw - var(--size) / 2) 1.5em;
+  /* The shadows need the space above and below */
+  padding-block: 1.2em 1.5em;
   margin-top: -1.2em;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
@@ -419,8 +416,18 @@ img {
     );
   }
 
+  /* All of them in the same cell, each one moved to its place. The first and the
+     last places can be in the middle too */
+  .track {
+    --step: calc(var(--size) + 0.5em);
+    display: grid;
+    justify-items: start;
+    width: calc(100cqw + (var(--places) - 1) * var(--step));
+  }
   .slide {
-    flex: 0 0 var(--size);
+    grid-area: 1 / 1;
+    width: var(--size);
+    margin-left: calc(50cqw - var(--size) / 2 + var(--place) * var(--step));
     scroll-snap-align: center;
     text-align: center;
   }
