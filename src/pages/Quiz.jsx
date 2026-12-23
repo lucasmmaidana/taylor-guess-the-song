@@ -5,9 +5,11 @@ import {
   NEXT_SONG_SECONDS,
   UNLOCK_SECONDS,
 } from "../config"
+import AlbumOption from "../components/AlbumOption"
 import AlbumChip from "../components/AlbumChip"
 import AppleMusicBadge from "../components/AppleMusicBadge"
 import Clue from "../components/Clue"
+import EraRow from "../components/EraRow"
 import ErrorMessage from "../components/ErrorMessage"
 import ExitButton from "../components/ExitButton"
 import Option from "../components/Option"
@@ -16,13 +18,20 @@ import ScoreBoard from "../components/ScoreBoard"
 import UnlockButton from "../components/UnlockButton"
 import TextSwap from "../components/TextSwap"
 import { ARTIST_URL } from "../game/appleMusic"
+import { getCurrentEra } from "../game/eras"
 import { isLastRound } from "../game/reducer"
 import { formatPoints } from "../game/score"
 import { useStopwatch } from "../hooks/useStopwatch"
 
-function getTitle({ selected, question, points }, isBlocked) {
+/* What has to be chosen */
+const TASKS = {
+  covers: "Guess the album",
+  verses: "Finish the lyric",
+}
+
+function getTitle({ kind, selected, question, points }, isBlocked) {
   if (isBlocked) return "Listen to the song"
-  if (selected === null) return "Guess the song"
+  if (selected === null) return TASKS[kind] ?? "Guess the song"
   return selected === question.answer
     ? `Correct! +${formatPoints(points)} 😄`
     : "That's not correct! 😕"
@@ -38,9 +47,12 @@ function getOptionState(option, { selected, question }, isBlocked) {
 const getExtremeSeconds = (unlocks) =>
   EXTREME_SECONDS + UNLOCK_SECONDS * unlocks
 
-function Quiz({ game }) {
-  const { album, mode, question, round, selected, status, unlocks } = game
-  const isExtreme = game.kind === "extreme"
+function Quiz({ game, albums }) {
+  const { album, answers, kind, mode, question, round, selected, status, unlocks } = game
+  const isExtreme = kind === "extreme"
+  const era = kind === "eras" ? getCurrentEra(question, answers) : null
+  // Its cover may still be loading
+  const eraAlbum = era && (albums.find(({ id }) => id === era.id) ?? era)
   const isAnswered = selected !== null
   const stopwatch = useStopwatch(question)
   // The question whose song has already sounded, or never will
@@ -78,26 +90,36 @@ function Quiz({ game }) {
   }, [isAnswered])
 
   return (
-    <div className="quizz main-container">
+    <div className={`quizz main-container ${era ? "with-record" : ""}`}>
+      {eraAlbum?.thumbUrl && (
+        <img
+          className="backdrop"
+          key={era.id}
+          src={eraAlbum.thumbUrl}
+          alt=""
+        />
+      )}
       <div>
         <div className="top-bar">
           <ExitButton onClick={game.exit} />
           <ScoreBoard score={game.score} streak={game.streak} />
         </div>
         <header>
-          <AlbumChip album={album} />
+          <AlbumChip album={eraAlbum ?? album} key={era?.id} />
           <RoundCounter current={round} total={game.rounds} />
         </header>
+        {era && <EraRow albums={albums} answers={answers} current={era} />}
         {status !== "error" && (
           <Clue
             mode={mode}
             clue={question?.clue}
-            player={
-              isExtreme && {
+            player={{
+              cover: eraAlbum?.coverUrl,
+              ...(isExtreme && {
                 clipSeconds: getExtremeSeconds(unlocks),
                 maxSeconds: getExtremeSeconds(MAX_UNLOCKS),
-              }
-            }
+              }),
+            }}
             onStart={handleStart}
             onUnavailable={() => setHeardQuestion(question)}
           >
@@ -128,7 +150,7 @@ function Quiz({ game }) {
           <h3 aria-live="polite">
             <TextSwap>{getTitle(game, isBlocked)}</TextSwap>
           </h3>
-          <div className="options">
+          <div className={`options ${kind}`}>
             {question.options.map((option) => (
               <Option
                 key={option}
@@ -136,7 +158,11 @@ function Quiz({ game }) {
                 disabled={isAnswered || isBlocked}
                 onClick={() => game.answer(option, stopwatch.getSeconds())}
               >
-                {option}
+                {kind === "covers" ? (
+                  <AlbumOption name={option} albums={albums} />
+                ) : (
+                  option
+                )}
               </Option>
             ))}
             <div

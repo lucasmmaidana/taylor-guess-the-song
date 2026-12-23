@@ -408,6 +408,116 @@ img {
   }
 }
 
+.more-games {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13em), 1fr));
+  gap: 0.75em;
+  margin: var(--section-gap) 0 calc(var(--section-gap) + 1em);
+
+  h3,
+  .eras-game {
+    grid-column: 1 / -1;
+  }
+  > h3 {
+    margin-bottom: 0 !important;
+  }
+  button {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 0.7em;
+    padding: 0.8rem;
+    border: 0;
+    border-radius: 15px;
+    font: inherit;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: left;
+    color: var(--purple-700);
+    background: #ffffff;
+    box-shadow: 0px 5px 16px var(--purple-100);
+    transition: box-shadow 0.2s var(--ease-out),
+      transform 0.15s var(--ease-out);
+
+    @include hover {
+      box-shadow: 0px 5px 10px var(--purple-200);
+    }
+    &:active {
+      transform: scale(0.97);
+    }
+  }
+  /* Next to both lines */
+  button > img {
+    grid-row: span 2;
+    width: 2.7em;
+    max-width: none;
+    height: 2.7em;
+  }
+  .status {
+    font-size: 0.8em;
+    color: var(--purple-500);
+    font-variant-numeric: tabular-nums;
+  }
+  .era-row {
+    grid-column: 1 / -1;
+    margin-top: 0.8rem;
+  }
+}
+
+/* A small cover for each era */
+.era-row {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  .era-cover {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 3px;
+  }
+  li {
+    position: relative;
+    padding-bottom: 6px;
+    transition: opacity 0.25s var(--ease-out);
+
+    /* How it went, below each one */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 3px;
+      border-radius: 3px;
+    }
+  }
+  .next {
+    opacity: 0.35;
+  }
+  .current::after {
+    background: var(--purple-500);
+  }
+  .right::after {
+    background: var(--green);
+  }
+  .wrong::after {
+    background: var(--red);
+  }
+  &.big {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0.6em 0.5em;
+    margin: 1.2em 0;
+
+    .wrong .era-cover {
+      opacity: 0.4;
+    }
+  }
+}
+
 .albums-carousel {
   position: relative;
   /* From side to side of the screen, over the padding of the page */
@@ -738,6 +848,10 @@ img {
       );
     }
   }
+  /* It has one more button */
+  .first-screen:has(.button-text) {
+    --rest: 31.5em;
+  }
   .album-stats {
     margin-top: 1.8em;
   }
@@ -958,6 +1072,19 @@ body:has(.album-dialog) {
   .main-way .status {
     color: #ffffff;
   }
+  .button-text {
+    display: block;
+    padding: 0.3rem 1rem;
+    font-size: 0.95em;
+    text-align: center;
+    color: var(--purple-500);
+    background: transparent;
+    box-shadow: none;
+
+    @include hover {
+      box-shadow: none;
+    }
+  }
 }
 
 /* The last ones share the delay, so nobody waits for the whole list */
@@ -1003,6 +1130,25 @@ body:has(.album-dialog) {
   flex-flow: column;
   justify-content: space-between;
   @include fill-screen;
+}
+/* The colors of the era, behind everything */
+.backdrop {
+  position: fixed;
+  inset: -4em;
+  z-index: -1;
+  width: calc(100% + 8em);
+  max-width: none;
+  height: calc(100% + 8em);
+  object-fit: cover;
+  /* Vivid, but never so dark that the text over it is hard to read */
+  filter: blur(40px) saturate(2.5) contrast(0.5) brightness(1.4);
+  opacity: 0.4;
+  pointer-events: none;
+  transition: opacity 0.4s var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+  }
 }
 .quizz header {
   display: flex;
@@ -1206,6 +1352,47 @@ body:has(.album-dialog) {
   }
 }
 
+/* In the Eras Tour the button is a record, with the cover all over it */
+.with-record .audio-player,
+.with-record .loader {
+  /* It's bigger, but the box isn't */
+  margin-block: -0.5rem;
+
+  .play-button {
+    position: relative;
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+}
+.record {
+  overflow: hidden;
+
+  .record-cover {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    animation: spin 4s linear infinite paused;
+  }
+  /* It goes on from where it was */
+  &.playing .record-cover {
+    animation-play-state: running;
+  }
+  /* The label, so that the icon can be seen over any cover */
+  .record-cover ~ svg {
+    position: relative;
+    box-sizing: border-box;
+    width: 2rem;
+    height: 2rem;
+    padding: 0.35rem;
+    border-radius: 50%;
+    background: var(--purple-500);
+    box-shadow: 0 0 0 2px #ffffff;
+  }
+}
+
 .unlock-button {
   display: flex;
   flex-wrap: wrap;
@@ -1304,6 +1491,61 @@ body:has(.album-dialog) {
       }
     }
   }
+}
+.quizz .era-row {
+  margin: -0.4em 0 0.9em;
+}
+/* Darker over the colors of the era */
+.backdrop ~ * .score-board,
+.backdrop ~ * .exit-button {
+  color: var(--purple-800);
+}
+
+/* Three covers in a row */
+.options.covers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.7em;
+
+  .option {
+    display: flex;
+    flex-flow: column;
+    margin: 0;
+    padding: 0.4rem 0.4rem 0.6rem;
+    /* "reputation" in one line on the smallest phones */
+    font-size: min(0.85em, 3.6vw);
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: center;
+    text-wrap: balance;
+
+    svg {
+      top: -0.4em;
+      right: -0.4em;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px #ffffff;
+    }
+    &.disabled .option-cover {
+      opacity: 0.35;
+    }
+  }
+  .option-cover {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-bottom: 0.5em;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 10px;
+  }
+  > :not(.option) {
+    grid-column: 1 / -1;
+  }
+}
+/* Whole lines, longer than a title */
+.options.verses .option {
+  font-size: 1.05em;
 }
 /* Always takes its space, so the options don't move when it appears */
 .next-song-container {
@@ -1531,6 +1773,7 @@ body:has(.album-dialog) {
   .next-song-container,
   .mode-picker button,
   .challenges button,
+  .more-games button,
   .ways-to-play button,
   .albums-carousel .arrow,
   .option,
@@ -1540,6 +1783,9 @@ body:has(.album-dialog) {
   .button-text,
   .exit-button svg {
     transform: none !important;
+  }
+  .record .record-cover {
+    animation: none;
   }
   .quizz .clue .spinner {
     animation: pulsing 1.2s ease-in-out infinite;

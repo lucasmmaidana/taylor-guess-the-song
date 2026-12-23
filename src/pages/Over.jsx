@@ -2,6 +2,7 @@ import { useEffect } from "react"
 import { HITS_TO_LEARN } from "../config"
 import AlbumChip from "../components/AlbumChip"
 import DuelResult from "../components/DuelResult"
+import EraRow from "../components/EraRow"
 import ExitButton from "../components/ExitButton"
 import Marks from "../components/Marks"
 import ShareImageButton from "../components/ShareImageButton"
@@ -17,6 +18,7 @@ import {
   getDuelResultText,
 } from "../game/duel"
 import { getMisses } from "../game/misses"
+import { getProgressKey } from "../game/progress"
 import { formatPoints, recordKey } from "../game/score"
 import { getGameStory } from "../share/story"
 
@@ -57,7 +59,7 @@ function getResults(game) {
       ],
     ]
   }
-  const recordLabel = game.kind === "extreme" ? "Your record" : "Album record"
+  const recordLabel = game.kind === "album" ? "Album record" : "Your record"
   return [
     ["Score", formatPoints(score)],
     [
@@ -86,9 +88,13 @@ function getTitle(game) {
     return game.isNewRecord ? "You did great!" : "Maybe try again?"
   }
   if (isCompleted(game)) return "Album completed! 🏆"
+  if (kind === "eras" && correctCount === rounds) return "You know every era! 🏆"
   if (correctCount > rounds / 2) return "You did great!"
   return date ? "Maybe tomorrow?" : "Maybe try again?"
 }
+
+/* What was guessed */
+const THINGS = { eras: "eras", covers: "albums", verses: "lyrics" }
 
 function getSubtitle({ answers, correctCount, duel, kind, rounds }) {
   if (duel) return getDuelMargin(answers, duel)
@@ -106,7 +112,7 @@ function getSubtitle({ answers, correctCount, duel, kind, rounds }) {
       <mark>
         {correctCount} / {rounds}
       </mark>{" "}
-      songs.
+      {THINGS[kind] ?? "songs"}.
     </>
   )
 }
@@ -184,9 +190,15 @@ function Actions({ game, albums }) {
   const isSurvival = kind === "survival"
   // All the albums at once would never end
   const hasWhole = kind === "album" && album.id !== "all"
+  const isHalfway = Boolean(game.progress[getProgressKey(mode, album)])
+  // The link of a duel only has songs to guess by their title
+  const canChallenge = !["eras", "covers", "verses"].includes(kind)
   const startAgain = {
     survival: () => game.startSurvival(albums, mode),
     extreme: () => game.startExtreme(albums),
+    eras: () => game.startEras(albums, mode),
+    covers: () => game.startCovers(albums),
+    verses: () => game.startVerses(albums),
   }
   return (
     <div className="share-result">
@@ -195,7 +207,7 @@ function Actions({ game, albums }) {
           className="button-primary"
           onClick={() => game.startWhole(album, mode)}
         >
-          Play the whole album
+          {isHalfway ? "Continue the whole album" : "Play the whole album"}
         </button>
       )}
       <button
@@ -207,13 +219,18 @@ function Actions({ game, albums }) {
       {/* There is nothing to beat if the first song was missed */}
       {(!isSurvival || game.correctCount > 0) && (
         <>
-          <ShareTextButton
+          {canChallenge && (
+            <ShareTextButton
+              className="button-text"
+              text={getChallengeText({ origin, mode, album, seed, answers })}
+            >
+              Challenge a friend
+            </ShareTextButton>
+          )}
+          <ShareImageButton
             className="button-text"
-            text={getChallengeText({ origin, mode, album, seed, answers })}
+            story={getGameStory(game, albums)}
           >
-            Challenge a friend
-          </ShareTextButton>
-          <ShareImageButton className="button-text" story={getGameStory(game)}>
             Share as a story
           </ShareImageButton>
         </>
@@ -245,6 +262,9 @@ function Over({ game, albums }) {
               A song leaves the list once you get it right {HITS_TO_LEARN}{" "}
               times.
             </p>
+          )}
+          {kind === "eras" && (
+            <EraRow className="big" albums={albums} answers={answers} />
           )}
           {isCompleted(game) && (
             <p className="hint">Its cover is on your shelf now.</p>

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest"
-import { getLinePairs, pickPair } from "./clues"
+import { getLinePairs, pickPair, pickVerse } from "./clues"
 import { createSeededRandom } from "./random"
 
 test.each([
@@ -48,4 +48,30 @@ test("chooses the same lines in different transcriptions", () => {
   }
   // Every line has its chance
   expect(chosen.size).toBe(one.length)
+})
+
+test("the other lines never follow the one that is asked", () => {
+  const lines = [
+    "this is the chorus line",
+    "and here it goes on",
+    "another verse of the song",
+    "this is the chorus line",
+    "but now it ends another way",
+    "a line that nobody would sing",
+    "oh oh",
+    "one more line to choose",
+  ]
+  const chosen = new Set()
+  for (let seed = 0; seed < 100; seed++) {
+    const { line, answer, wrong } = pickVerse(lines, createSeededRandom(`${seed}`))
+    const following = lines.filter((_, i) => lines[i - 1] === line)
+    expect(following).toContain(answer)
+    expect(new Set([line, answer, ...wrong]).size).toBe(4)
+    expect(wrong.some((other) => following.includes(other))).toBe(false)
+    // Too short to be recognized
+    expect([line, answer, ...wrong]).not.toContain("oh oh")
+    chosen.add(line)
+  }
+  expect(chosen.size).toBeGreaterThan(2)
+  expect(pickVerse(lines.slice(0, 2), Math.random)).toBeNull()
 })

@@ -28,7 +28,7 @@ function App() {
       )
     }
     case "quiz":
-      return <Quiz game={game} />
+      return <Quiz game={game} albums={albums.albums} />
     case "over":
       return <Over game={game} albums={albums.albums} />
     default:
@@ -42,13 +42,17 @@ function App() {
           misses={game.misses}
           collection={game.collection}
           stats={game.stats}
+          progress={game.progress}
           onDaily={() => game.startDaily(albums.albums, mode)}
           onSurvival={() => game.startSurvival(albums.albums, mode)}
           onExtreme={() => game.startExtreme(albums.albums)}
           onPractice={() => game.startPractice(albums.albums, mode)}
+          onEras={() => game.startEras(albums.albums, mode)}
+          onCovers={() => game.startCovers(albums.albums)}
+          onVerses={() => game.startVerses(albums.albums)}
           onModeChange={setMode}
           onQuick={(album) => game.start(album, mode)}
-          onWhole={(album) => game.startWhole(album, mode)}
+          onWhole={(album, isNew) => game.startWhole(album, mode, isNew)}
         />
       )
   }

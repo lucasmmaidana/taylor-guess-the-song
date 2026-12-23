@@ -36,5 +36,13 @@ export const createSurvivalAlbum = (albums) =>
 export const createExtremeAlbum = (albums) =>
   createMix("extreme", "Extreme", albums)
 
+export const createErasAlbum = (albums) => createMix("eras", "Eras Tour", albums)
+
+export const createCoversAlbum = (albums) =>
+  createMix("covers", "Guess the album", albums)
+
+export const createVersesAlbum = (albums) =>
+  createMix("verses", "Finish the lyric", albums)
+
 export const createPracticeAlbum = (albums) =>
   createMix("practice", "Practice", albums)

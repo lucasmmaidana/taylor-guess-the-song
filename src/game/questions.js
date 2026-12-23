@@ -3,16 +3,6 @@ import { createSeededRandom, shuffle } from "./random"
 
 const MAX_FAILURES = 3
 
-function createQuestion(song, others, clue, random) {
-  return {
-    id: song.id,
-    url: song.url,
-    answer: song.title,
-    options: shuffle([song, ...others], random).map(({ title }) => title),
-    clue,
-  }
-}
-
 /* Serves the questions of one game, never asking for the same song twice.
    While a round is being played the next one is already loading.
    `loadSongs` decides which songs take part, e.g. those of an album, and
@@ -25,7 +15,12 @@ function createQuestion(song, others, clue, random) {
    them too, but the other options can still be any song.
    With `hasStandIns` those options are songs that take part too, but once one was
    asked another that doesn't takes its place. Otherwise the last answers could be
-   found by ruling out the ones that were already right.
+   found by ruling out the ones that were already right. `answeredIds` has the
+   songs of a game like that which was left halfway.
+   `stages` are filters: there is one question about a song of each, in order, and
+   the other options are from the same.
+   `choose` returns the answer and the options, if they aren't titles, and the
+   `title` of the song then.
    `rounds` is how many questions there will be, to load the next one only if it's
    needed. If there are no songs left the question is null */
 export function createQuestionQueue(
@@ -38,13 +33,17 @@ export function createQuestionQueue(
     songIds,
     isIncluded = () => true,
     hasStandIns = false,
+    answeredIds = [],
+    stages,
+    choose,
     rounds = ROUNDS,
   } = {}
 ) {
   let songs = null
+  // The songs that are left: a list for each stage, or only one
   let pending = []
   let standIns = []
-  const used = new Set()
+  const used = new Set(answeredIds)
   let upcoming = null
   let served = asked.length
   // The songs that take part, without those that have no clue
@@ -70,7 +69,10 @@ export function createQuestionQueue(
 
   function pickOthers(song, random) {
     const count = OPTIONS_PER_ROUND - 1
-    const others = songs.filter(({ id }) => id !== song.id)
+    const stage = stages?.find((isInStage) => isInStage(song))
+    const others = songs.filter(
+      (other) => other.id !== song.id && (!stage || stage(other))
+    )
     if (!hasStandIns) return shuffle(others, random).slice(0, count)
 
     const unused = others.filter((other) => isIncluded(other) && !used.has(other.id))
@@ -82,6 +84,19 @@ export function createQuestionQueue(
     return picked
   }
 
+  function chooseTitles(song, clue, random) {
+    const songs = shuffle([song, ...pickOthers(song, random)], random)
+    return { answer: song.title, options: songs.map(({ title }) => title) }
+  }
+
+  const createQuestion = (song, clue, random) => ({
+    id: song.id,
+    albumId: song.albumId,
+    url: song.url,
+    clue,
+    ...(choose ?? chooseTitles)(song, clue, random),
+  })
+
   async function build() {
     if (!songs) {
       songs = await loadSongs()
@@ -89,8 +104,11 @@ export function createQuestionQueue(
         songs = null
         throw new Error("There aren't enough songs to choose from")
       }
-      pending = sortSongs()
-      count = pending.length
+      const sorted = sortSongs()
+      pending = stages
+        ? stages.map((isInStage) => sorted.filter(isInStage))
+        : [sorted.filter(({ id }) => !used.has(id))]
+      count = answeredIds.length + pending[0].length
       standIns = shuffle(
         songs.filter((song) => !isIncluded(song)),
         randomFor("standIns")
@@ -98,19 +116,25 @@ export function createQuestionQueue(
     }
     let failures = 0
     while (pending.length > 0) {
-      const song = pending.pop()
+      const left = pending[0]
+      if (left.length === 0) {
+        pending.shift()
+        continue
+      }
+      const song = left.pop()
       const random = randomFor(song.title)
       try {
         const clue = await getClue(song, random)
         if (clue) {
-          return createQuestion(song, pickOthers(song, random), clue, random)
+          if (stages) pending.shift()
+          return createQuestion(song, clue, random)
         }
         // It had one when it was chosen
         if (songIds) throw new Error(`There is no clue for ${song.title}`)
         count -= 1
       } catch (error) {
-        if (isFixed) pending.push(song)
-        else pending.unshift(song)
+        if (isFixed) left.push(song)
+        else left.unshift(song)
         failures += 1
         if (failures === MAX_FAILURES) throw error
       }

@@ -19,9 +19,12 @@ import Challenges from "../components/Challenges"
 import DayStreak from "../components/DayStreak"
 import ErrorMessage from "../components/ErrorMessage"
 import ModePicker from "../components/ModePicker"
+import MoreGames from "../components/MoreGames"
 import Shelf from "../components/Shelf"
 import { createAllAlbums } from "../game/allAlbums"
 import { ARTIST_URL } from "../game/appleMusic"
+import { ERAS } from "../game/eras"
+import { getProgressKey } from "../game/progress"
 import { recordKey } from "../game/score"
 
 function Home({
@@ -35,10 +38,14 @@ function Home({
   misses,
   collection,
   stats,
+  progress,
   onDaily,
   onSurvival,
   onExtreme,
   onPractice,
+  onEras,
+  onCovers,
+  onVerses,
   onModeChange,
   onQuick,
   onWhole,
@@ -106,6 +113,14 @@ function Home({
                 ))}
           </AlbumCarousel>
         )}
+        <MoreGames
+          albums={albums}
+          mode={mode}
+          records={records}
+          onEras={onEras}
+          onCovers={onCovers}
+          onVerses={onVerses}
+        />
         <Shelf albums={albums} collection={collection} />
       </main>
       {chosen && (
@@ -117,7 +132,8 @@ function Home({
           wholeRecord={records.scores[recordKey(mode, chosen.album, "whole")]}
           isCompleted={collection.includes(chosen.album.id)}
           onQuick={() => onQuick(chosen.album)}
-          onWhole={() => onWhole(chosen.album)}
+          progress={progress[getProgressKey(mode, chosen.album)]}
+          onWhole={(isNew) => onWhole(chosen.album, isNew)}
           onExit={() => setChosen(null)}
         />
       )}
@@ -149,7 +165,13 @@ function Home({
           </p>
           <p>
             Each album has a quick game of {ROUNDS} songs, or you can play it whole.
-            Guess every song and its cover goes to your shelf.
+            Guess every song and its cover goes to your shelf. If you leave halfway,
+            you can continue later.
+          </p>
+          <p>
+            Eras Tour goes through her {ERAS.length} eras in order, with a song of
+            each one. In Guess the album you choose the cover instead of the title,
+            and in Finish the lyric, the line that comes next.
           </p>
         </details>
         <p>Covers and previews provided courtesy of iTunes.</p>
