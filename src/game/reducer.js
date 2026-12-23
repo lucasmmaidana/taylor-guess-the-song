@@ -19,7 +19,8 @@ const newGame = {
   mode: null, // one of MODES
   kind: "album", // album | survival (until the first miss) | extreme |
   // practice | whole (every song of an album) | eras (a song of each one) |
-  // covers (guess the album) | verses (guess the next line)
+  // covers (guess the album) | verses (guess the next line) |
+  // theme (songs with something in common)
   rounds: ROUNDS, // Infinity in survival, and until they are known in whole
   album: null,
   date: null, // of the daily challenge, if this is one

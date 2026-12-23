@@ -28,6 +28,7 @@ import {
   saveMisses,
 } from "../game/misses"
 import { getProgressKey, loadProgress, saveProgress } from "../game/progress"
+import { createThemeAlbum } from "../game/themes"
 import { createQuestionQueue } from "../game/questions"
 import { loadRecords, saveRecords } from "../game/records"
 import { createInitialState, gameReducer, isLastRound } from "../game/reducer"
@@ -76,10 +77,15 @@ export function useGame() {
     }
   }
 
-  function play(game, { clue = game.mode, ...options } = {}) {
+  /* `takesPart` leaves songs out of the game, as an answer and as an option */
+  function play(
+    game,
+    { clue = game.mode, takesPart = () => true, ...options } = {}
+  ) {
     const { album, rounds } = game
     queueRef.current = createQuestionQueue(
-      () => fetchSongs(album.albumIds ?? [album.id]),
+      async () =>
+        (await fetchSongs(album.albumIds ?? [album.id])).filter(takesPart),
       getClue[clue],
       { seed: game.seed, rounds, ...options }
     )
@@ -151,6 +157,13 @@ export function useGame() {
     play(
       { album: createVersesAlbum(albums), mode: "lyrics", kind: "verses" },
       { clue: "verse", choose: chooseVerses }
+    )
+  }
+
+  function startTheme(theme, albums, mode) {
+    play(
+      { album: createThemeAlbum(theme, albums), mode, kind: "theme" },
+      { takesPart: theme.isIncluded, hasStandIns: true }
     )
   }
 
@@ -234,6 +247,7 @@ export function useGame() {
     startEras,
     startCovers,
     startVerses,
+    startTheme,
     unlock,
     retry,
     nextRound,

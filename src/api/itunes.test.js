@@ -36,3 +36,22 @@ test("a song that is in several albums is kept once", async () => {
     "22",
   ])
 })
+
+test("knows which songs are from the vault", async () => {
+  const results = [
+    "Babe (Taylor's Version) [From The Vault]",
+    "Electric Touch (Taylor’s Version) (From The Vault) [feat. Fall Out Boy]",
+    "Red (Taylor's Version)",
+  ].map((trackName, i) => ({
+    kind: "song",
+    collectionId: 1,
+    trackId: i,
+    trackName,
+    trackNumber: i + 4,
+  }))
+  vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ results })))
+  const songs = await fetchSongs([1])
+  vi.unstubAllGlobals()
+  expect(songs.map(({ isFromVault }) => isFromVault)).toEqual([true, true, false])
+  expect(songs[1]).toMatchObject({ title: "Electric Touch", trackNumber: 5 })
+})

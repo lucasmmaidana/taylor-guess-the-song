@@ -48,8 +48,7 @@ export async function fetchSongs(albumIds) {
   )
   const songs = new Map()
   for (const song of results) {
-    const { kind, collectionId, trackId, trackName, previewUrl, trackViewUrl } =
-      song
+    const { kind, collectionId, trackId, trackName, trackNumber } = song
     if (kind !== "song") continue
     const title = cleanTitle(trackName)
     const key = titleKey(title)
@@ -58,8 +57,10 @@ export async function fetchSongs(albumIds) {
       id: trackId,
       albumId: collectionId,
       title,
-      previewUrl,
-      url: trackViewUrl,
+      trackNumber,
+      isFromVault: /from the vault/i.test(trackName),
+      previewUrl: song.previewUrl,
+      url: song.trackViewUrl,
     })
   }
   return [...songs.values()]

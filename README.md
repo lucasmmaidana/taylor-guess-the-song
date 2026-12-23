@@ -27,7 +27,11 @@ Extreme has five songs of any album, always by audio. It starts with 1 second of
 
 Eras Tour goes through the original albums in order, with one song of each. The ones recorded again belong to the era of the first one, and the options are always from the same era, over the colors of its cover.
 
-Guess the album is played by audio, with covers as options: never the two editions of the same album. Finish the lyric shows a line and asks for the next one, among others of the same song. Neither of them adds songs to Practice, and these three games can't be sent as a duel.
+Guess the album is played by audio, with covers as options: never the two editions of the same album. Finish the lyric shows a line and asks for the next one, among others of the same song. Neither of them adds songs to Practice.
+
+Track 5 has the fifth song of each album, and From the Vault the ones released only when an album was recorded again (`src/game/themes.js`). The options are songs of the same kind, and never one that was already asked.
+
+These games can't be sent as a duel.
 
 Practice has the songs that were missed in any game, one list for each mode. A song leaves it after two right answers (`HITS_TO_LEARN`). It gives no record.
 
@@ -40,7 +44,7 @@ The link has its own preview, with the points to beat. Two Netlify functions mak
 Previews and covers can be used to promote the music, not as entertainment on their own: they have to be next to a link to it, previews need the credit "Provided courtesy of iTunes" and can't be saved. The link is the official badge, which can't be changed: see its [rules](https://marketing.services.apple/apple-music-identity-guidelines). See "Legal" in the [documentation](https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/iTuneSearchAPI/index.html).
 
 ### Score
-Each correct song gives from 200 points, if it's answered at once, to 20, after 10 seconds. The time counts from when the lyrics are shown or the song starts to sound, and until then the options are blocked. In extreme the first figure goes down by 40 with each unlock, and the time takes up to half of it. The points are multiplied by the current streak, up to ×5. The streak goes on from one game to the next (challenges, practice, Eras Tour and duels have their own), and ends with a wrong answer or by leaving a question unanswered. The best streak, and the best score of each album and mode, are saved in the browser.
+Each correct song gives from 200 points, if it's answered at once, to 20, after 10 seconds. The time counts from when the lyrics are shown or the song starts to sound, and until then the options are blocked. In extreme the first figure goes down by 40 with each unlock, and the time takes up to half of it. The points are multiplied by the current streak, up to ×5. The streak goes on from one game to the next (challenges, practice, those of "More games" and duels have their own), and ends with a wrong answer or by leaving a question unanswered. The best streak, and the best score of each album and mode, are saved in the browser.
 
 ## Scripts
 
