@@ -1,9 +1,11 @@
 import { useState } from "react"
 import "./App.scss"
 import { MODES } from "./config"
+import { getDuelAlbum } from "./game/duel"
 import { useAlbums } from "./hooks/useAlbums"
 import { useGame } from "./hooks/useGame"
 import Home from "./pages/Home"
+import Invite from "./pages/Invite"
 import Over from "./pages/Over"
 import Quiz from "./pages/Quiz"
 
@@ -13,6 +15,17 @@ function App() {
   const [mode, setMode] = useState(MODES[0].id)
 
   switch (game.screen) {
+    case "invite": {
+      const album = getDuelAlbum(game.duel, albums.albums)
+      return (
+        <Invite
+          album={album}
+          duel={game.duel}
+          onAccept={() => game.startDuel(album)}
+          onExit={game.exit}
+        />
+      )
+    }
     case "quiz":
       return <Quiz game={game} />
     case "over":

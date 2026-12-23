@@ -33,5 +33,15 @@ test("a failure doesn't change the questions of a seed", async () => {
     if (calls % 2) throw new Error("Failed")
     return getClue(...args)
   }
-  expect(await take(5, { seed: "a", clue: flaky })).toEqual(questions)
+  expect(await take(5, { seed: "a", isFixed: true, clue: flaky })).toEqual(questions)
+})
+
+test("asks only about the chosen songs, with the same options and clues", async () => {
+  const questions = await take(5, { seed: "a" })
+  const songIds = questions.map(({ id }) => id)
+  const options = { seed: "a", isFixed: true, songIds }
+  expect(await take(5, { ...options, songs: SONGS.toReversed() })).toEqual(questions)
+  await expect(take(5, { ...options, songIds: [...songIds, 99] })).rejects.toThrow()
+  // None is skipped
+  await expect(take(1, { ...options, clue: async () => null })).rejects.toThrow()
 })

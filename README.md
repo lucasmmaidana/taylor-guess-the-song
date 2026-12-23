@@ -17,6 +17,9 @@ After each answer the next song starts on its own (`NEXT_SONG_SECONDS` in `src/c
 
 The daily challenge has the same five songs for everybody, one set for each mode. It can be played once a day, going on later if it's left halfway, and its result can be shared as a picture for a story or as a text. The days in a row with a finished challenge, in any mode, are counted too.
 
+### Duels
+At the end of a game, "Challenge a friend" makes a link with the same five songs and the points of each one. There is no server: the friend sees both results, and can send them back as a text. Both scores start without a streak.
+
 ### Score
 Each correct song gives from 200 points, if it's answered at once, to 20, after 10 seconds. The time counts from when the lyrics are shown or the song starts to sound. The points are multiplied by the current streak, up to ×5. The streak goes on from one game to the next, and ends with a wrong answer or by leaving a question unanswered. The best streak, and the best score of each album and mode, are saved in the browser.
 

@@ -319,3 +319,50 @@ test("the time counts from the first sound", async () => {
   )
   screen.getByText("Correct! +110 😄")
 })
+
+test("a friend gets the same songs with the link of a duel", async () => {
+  const share = vi.fn(async () => {})
+  vi.stubGlobal("navigator", { ...navigator, share })
+  const user = userEvent.setup()
+  const playAll = async (delay) => {
+    const seen = []
+    for (let round = 1; round <= ROUNDS; round++) {
+      const answer = await currentAnswer()
+      seen.push([answer, ...getOptions().map((option) => option.textContent)])
+      now += delay
+      await user.click(
+        getOptions().find((option) => option.textContent === answer)
+      )
+      await user.click(screen.getByRole("button", { name: "Next song" }))
+    }
+    return seen
+  }
+  try {
+    await startGame()
+    const seen = await playAll(5000)
+    await user.click(screen.getByRole("button", { name: "Challenge a friend" }))
+    const { text } = share.mock.calls[0][0]
+    expect(text).toContain("5/5 Taylor Swift songs and got 1,650 pts")
+
+    cleanup()
+    localStorage.clear()
+    history.replaceState(null, "", new URL(text.split("\n").at(-1)).search)
+    render(<App />)
+    screen.getByText("You have a duel!")
+    screen.getByText("1,650")
+    await user.click(screen.getByRole("button", { name: "Accept the duel" }))
+    expect(await playAll(0)).toEqual(seen)
+    screen.getByText("You won! 🏆")
+    await user.click(screen.getByRole("button", { name: "Send the result" }))
+    expect(share.mock.calls[1][0].text).toContain("I won our duel!")
+
+    // It isn't an album record, and the link isn't opened again
+    await user.click(screen.getByRole("button", { name: "Play something else" }))
+    await screen.findAllByRole("button", { name: /Album/ })
+    expect(screen.queryByRole("img", { name: /Best score/ })).toBeNull()
+    expect(location.search).toBe("")
+  } finally {
+    vi.unstubAllGlobals()
+    history.replaceState(null, "", "/")
+  }
+})

@@ -39,6 +39,11 @@ const titleKey = (title) => title.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "")
    also when they are in different albums */
 export async function fetchSongs(albumIds) {
   const results = await lookup({ id: albumIds.join(","), entity: "song" })
+  // Always the same one, so that everybody gets the same songs
+  results.sort(
+    (a, b) =>
+      albumIds.indexOf(a.collectionId) - albumIds.indexOf(b.collectionId)
+  )
   const songs = new Map()
   for (const { kind, trackId, trackName, previewUrl } of results) {
     if (kind !== "song") continue

@@ -6,6 +6,7 @@ const MAX_FAILURES = 3
 function createQuestion(song, songs, clue, random) {
   const others = shuffle(songs.filter(({ id }) => id !== song.id), random)
   return {
+    id: song.id,
     answer: song.title,
     options: shuffle(
       [song, ...others.slice(0, OPTIONS_PER_ROUND - 1)],
@@ -19,12 +20,15 @@ function createQuestion(song, songs, clue, random) {
    While a round is being played the next one is already loading.
    `loadSongs` decides which songs take part, e.g. those of an album, and
    `getClue` what is shown of each one.
-   With a `seed` the questions are always the same ones, in the same order, and
-   `asked` has the titles of those that were already answered. */
+   With a `seed` each song always has the same options and clue, and they come in
+   the same order. A song that can't be loaded is left for later, unless it's a
+   challenge where everybody has to get the same (`isFixed`).
+   `asked` has the titles of those that were already answered, and `songIds`
+   the only ones to ask about, if they were chosen before. */
 export function createQuestionQueue(
   loadSongs,
   getClue,
-  { seed, asked = [] } = {}
+  { seed, isFixed = false, asked = [], songIds } = {}
 ) {
   let songs = null
   let pending = []
@@ -38,6 +42,11 @@ export function createQuestionQueue(
   function sortSongs() {
     // iTunes may send them in another order
     if (seed) songs.sort((a, b) => (a.title < b.title ? -1 : 1))
+    if (songIds) {
+      const chosen = songIds.map((id) => songs.find((song) => song.id === id))
+      if (!chosen.every(Boolean)) throw new Error("A song isn't there anymore")
+      return chosen.reverse()
+    }
     const shuffled = shuffle(songs, randomFor("order"))
     // They are taken from the end
     const last = shuffled.findIndex(({ title }) => title === asked.at(-1))
@@ -60,9 +69,10 @@ export function createQuestionQueue(
       try {
         const clue = await getClue(song, random)
         if (clue) return createQuestion(song, songs, clue, random)
+        // It had one when it was chosen
+        if (songIds) throw new Error(`There is no clue for ${song.title}`)
       } catch (error) {
-        // Try another one, unless everybody has to get the same
-        if (seed) pending.push(song)
+        if (isFixed) pending.push(song)
         else pending.unshift(song)
         failures += 1
         if (failures === MAX_FAILURES) throw error
