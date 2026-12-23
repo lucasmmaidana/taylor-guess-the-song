@@ -22,28 +22,33 @@ function Shelf({ albums, collection }) {
           {collection.length} / {ALBUMS.length}
         </span>
       </div>
-      <ul className="shelf">
-        {places.map((id, i) =>
-          id ? (
-            <li key={i}>
-              {/* The covers may still be loading */}
-              <Cover
-                key={albums.length}
-                className="shelf-cover"
-                src={albums.find((album) => album.id === id)?.coverUrl}
-                loading="lazy"
-              />
-              <span className="visually-hidden">
-                {ALBUMS.find((album) => album.id === id).name}
-              </span>
-            </li>
-          ) : (
-            <li key={i} aria-hidden="true">
-              {i < ALBUMS.length && <div className="empty-place"></div>}
-            </li>
-          )
+      <div className="shelves">
+        <ul className="shelf">
+          {places.map((id, i) =>
+            id ? (
+              <li key={i}>
+                {/* The covers may still be loading */}
+                <Cover
+                  key={albums.length}
+                  className="shelf-cover"
+                  src={albums.find((album) => album.id === id)?.coverUrl}
+                  loading="lazy"
+                />
+                <span className="visually-hidden">
+                  {ALBUMS.find((album) => album.id === id).name}
+                </span>
+              </li>
+            ) : (
+              <li key={i} aria-hidden="true">
+                {i < ALBUMS.length && <div className="empty-place"></div>}
+              </li>
+            )
+          )}
+        </ul>
+        {collection.length === 0 && (
+          <p className="shelf-hint">Completed albums go here</p>
         )}
-      </ul>
+      </div>
     </section>
   )
 }

@@ -625,6 +625,27 @@ img {
 .collection {
   margin-top: calc(var(--section-gap) - 1em);
 }
+.shelves {
+  display: grid;
+
+  > * {
+    grid-area: 1 / 1;
+  }
+}
+/* In the middle of the empty places, over them */
+.shelf-hint {
+  align-self: center;
+  justify-self: center;
+  /* Without the board */
+  margin: 0 0 0.25em;
+  padding: 0.3em 0.7em;
+  font-size: 0.85em;
+  font-weight: 600;
+  text-align: center;
+  color: var(--purple-500);
+  /* The lines don't go through the words */
+  background: var(--purple-50);
+}
 .shelf {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
