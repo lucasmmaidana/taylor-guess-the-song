@@ -50,6 +50,7 @@ function App() {
           onEras={() => game.startEras(albums.albums, mode)}
           onCovers={() => game.startCovers(albums.albums)}
           onVerses={() => game.startVerses(albums.albums)}
+          onTheme={(theme) => game.startTheme(theme, albums.albums, mode)}
           onModeChange={setMode}
           onQuick={(album) => game.start(album, mode)}
           onWhole={(album, isNew) => game.startWhole(album, mode, isNew)}

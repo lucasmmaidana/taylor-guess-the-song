@@ -18,6 +18,7 @@ import {
   getDuelResultText,
 } from "../game/duel"
 import { getMisses } from "../game/misses"
+import { THEMES } from "../game/themes"
 import { getProgressKey } from "../game/progress"
 import { formatPoints, recordKey } from "../game/score"
 import { getGameStory } from "../share/story"
@@ -192,13 +193,19 @@ function Actions({ game, albums }) {
   const hasWhole = kind === "album" && album.id !== "all"
   const isHalfway = Boolean(game.progress[getProgressKey(mode, album)])
   // The link of a duel only has songs to guess by their title
-  const canChallenge = !["eras", "covers", "verses"].includes(kind)
+  const canChallenge = !["eras", "covers", "verses", "theme"].includes(kind)
   const startAgain = {
     survival: () => game.startSurvival(albums, mode),
     extreme: () => game.startExtreme(albums),
     eras: () => game.startEras(albums, mode),
     covers: () => game.startCovers(albums),
     verses: () => game.startVerses(albums),
+    theme: () =>
+      game.startTheme(
+        THEMES.find(({ id }) => id === album.id),
+        albums,
+        mode
+      ),
   }
   return (
     <div className="share-result">

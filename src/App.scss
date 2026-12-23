@@ -700,7 +700,7 @@ img {
         position: absolute;
         top: 7px;
         left: 0;
-        filter: blur(15px);
+        filter: blur(15px) saturate(1.4);
         transition: opacity 0.2s var(--ease-out);
         opacity: 0.7;
         user-select: none;
@@ -923,7 +923,7 @@ img {
     /* The same as in the carousel, for a bigger cover */
     .glow {
       top: 12px;
-      filter: blur(26px);
+      filter: blur(26px) saturate(1.4);
       opacity: 0.7;
     }
   }

@@ -46,6 +46,7 @@ function Home({
   onEras,
   onCovers,
   onVerses,
+  onTheme,
   onModeChange,
   onQuick,
   onWhole,
@@ -120,6 +121,7 @@ function Home({
           onEras={onEras}
           onCovers={onCovers}
           onVerses={onVerses}
+          onTheme={onTheme}
         />
         <Shelf albums={albums} collection={collection} />
       </main>
@@ -171,7 +173,8 @@ function Home({
           <p>
             Eras Tour goes through her {ERAS.length} eras in order, with a song of
             each one. In Guess the album you choose the cover instead of the title,
-            and in Finish the lyric, the line that comes next.
+            and in Finish the lyric, the line that comes next. Track 5 and From the
+            Vault have {ROUNDS} songs of that kind, and so are all the options.
           </p>
         </details>
         <p>Covers and previews provided courtesy of iTunes.</p>

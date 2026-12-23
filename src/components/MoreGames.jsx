@@ -5,6 +5,7 @@ import {
 } from "../game/allAlbums"
 import { ERAS } from "../game/eras"
 import { formatPoints, recordKey } from "../game/score"
+import { createThemeAlbum, THEMES } from "../game/themes"
 import Cover from "./Cover"
 import Icon from "./Icon"
 
@@ -13,7 +14,15 @@ const COVERS = createCoversAlbum([])
 const VERSES = createVersesAlbum([])
 
 /* The games that don't fit with the challenges, or the albums would be out of view */
-function MoreGames({ albums, mode, records, onEras, onCovers, onVerses }) {
+function MoreGames({
+  albums,
+  mode,
+  records,
+  onEras,
+  onCovers,
+  onVerses,
+  onTheme,
+}) {
   const getStatus = (mode, album, text) => {
     const record = records.scores[recordKey(mode, album)]
     return record ? `Best: ${formatPoints(record)} pts` : text
@@ -54,6 +63,15 @@ function MoreGames({ albums, mode, records, onEras, onCovers, onVerses }) {
           {getStatus("lyrics", VERSES, "Pick the line that follows")}
         </span>
       </button>
+      {THEMES.map((theme) => (
+        <button key={theme.id} onClick={() => onTheme(theme)}>
+          <Icon name={theme.id} />
+          <span>{theme.name}</span>
+          <span className="status">
+            {getStatus(mode, createThemeAlbum(theme, []), theme.description)}
+          </span>
+        </button>
+      ))}
     </section>
   )
 }
