@@ -139,6 +139,7 @@ function Over({ game }) {
         <Actions game={game} />
       </div>
       <SongList
+        album={album}
         answers={date ? getDailyAnswers(daily, mode, date) : answers}
       />
     </div>

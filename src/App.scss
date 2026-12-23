@@ -196,25 +196,29 @@ img {
   }
 }
 
-.apple-music-link {
-  font-weight: 600;
-  color: var(--purple-500);
-  text-underline-offset: 0.2em;
+.apple-music-badge {
+  flex-shrink: 0;
+  display: inline-block;
+  /* Easier to touch, and the space that Apple asks for */
+  padding: 8px 0;
   touch-action: manipulation;
 
+  img {
+    display: block;
+    width: auto;
+    /* The smallest that Apple allows */
+    height: max(30px, 1.9em);
+  }
   &:focus-visible {
     outline: 3px solid var(--purple-300);
-    outline-offset: 3px;
-  }
-  @include hover {
-    color: var(--purple-700);
   }
 }
 .credit {
   display: flex;
-  flex-wrap: wrap;
-  column-gap: 1em;
-  margin: 1em 0;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1em;
+  margin: 0.5em 0;
   font-size: 0.8em;
   color: var(--purple-800);
 }
@@ -222,7 +226,7 @@ img {
   margin-top: 1em;
 
   ul {
-    margin: 0;
+    margin: 0 0 1em;
     padding: 0;
     list-style: none;
   }
@@ -231,6 +235,20 @@ img {
     gap: 0.6em;
     padding: 0.5em 0;
     overflow-wrap: anywhere;
+  }
+  li a {
+    font-weight: 600;
+    color: var(--purple-500);
+    text-underline-offset: 0.2em;
+    touch-action: manipulation;
+
+    &:focus-visible {
+      outline: 3px solid var(--purple-300);
+      outline-offset: 3px;
+    }
+    @include hover {
+      color: var(--purple-700);
+    }
   }
 }
 

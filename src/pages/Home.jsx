@@ -7,7 +7,7 @@ import {
 } from "../config"
 import AlbumCard from "../components/AlbumCard"
 import AlbumPlaceholder from "../components/AlbumPlaceholder"
-import AppleMusicLink from "../components/AppleMusicLink"
+import AppleMusicBadge from "../components/AppleMusicBadge"
 import DailyButton from "../components/DailyButton"
 import DayStreak from "../components/DayStreak"
 import ErrorMessage from "../components/ErrorMessage"
@@ -82,12 +82,8 @@ function Home({
           or all of them at once, and come back every day for a new challenge
           with the same songs for everybody.
         </p>
-        <p>
-          Covers and previews provided courtesy of iTunes.{" "}
-          <AppleMusicLink href={ARTIST_URL}>
-            Listen to {ARTIST} on Apple Music
-          </AppleMusicLink>
-        </p>
+        <p>Covers and previews provided courtesy of iTunes.</p>
+        <AppleMusicBadge href={ARTIST_URL} />
       </footer>
     </div>
   )

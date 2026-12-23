@@ -23,7 +23,7 @@ At the end of a game, "Challenge a friend" makes a link with the same five songs
 The link has its own preview, with the points to beat. Two Netlify functions make it, only when a duel is opened or shared: `netlify/edge-functions/duel.js` changes the tags of the page and `netlify/functions/duel-image.js` draws the picture. The modules of `src` that they use need the extension in their imports.
 
 ### Apple's terms
-Previews and covers can be used to promote the music, not as entertainment on their own: they have to be next to a link to it, previews need the credit "Provided courtesy of iTunes" and can't be saved. See "Legal" in the [documentation](https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/iTuneSearchAPI/index.html).
+Previews and covers can be used to promote the music, not as entertainment on their own: they have to be next to a link to it, previews need the credit "Provided courtesy of iTunes" and can't be saved. The link is the official badge, which can't be changed: see its [rules](https://marketing.services.apple/apple-music-identity-guidelines). See "Legal" in the [documentation](https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/iTuneSearchAPI/index.html).
 
 ### Score
 Each correct song gives from 200 points, if it's answered at once, to 20, after 10 seconds. The time counts from when the lyrics are shown or the song starts to sound. The points are multiplied by the current streak, up to ×5. The streak goes on from one game to the next, and ends with a wrong answer or by leaving a question unanswered. The best streak, and the best score of each album and mode, are saved in the browser.

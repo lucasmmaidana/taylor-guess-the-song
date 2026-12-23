@@ -109,7 +109,10 @@ test("plays a whole game without repeating songs", async () => {
   expect(asked).not.toContain("Three")
   screen.getByText("4 / 5")
   // To listen to the ones that were played
-  expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual(asked)
+  expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual([
+    ...asked,
+    "", // The badge
+  ])
 
   await userEvent.click(screen.getByRole("button", { name: "Start again" }))
   screen.getByText("Choose your favorite album")
@@ -233,7 +236,7 @@ test("plays the daily challenge once, across visits", async () => {
   expect(new Set(asked).size).toBe(ROUNDS)
 
   await visit(/5\/5 · 3,000 pts/)
-  expect(screen.getAllByRole("link")).toHaveLength(ROUNDS)
+  expect(screen.getAllByRole("link")).toHaveLength(ROUNDS + 1)
   screen.getByText("✅✅✅✅✅")
   expect(screen.getByText("Days in a row").nextSibling.textContent).toBe("1")
   await user.click(screen.getByRole("button", { name: "Copy as text" }))
