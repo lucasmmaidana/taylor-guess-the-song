@@ -121,9 +121,7 @@ function Quiz({ game }) {
                 style={{ "--fill-duration": `${NEXT_SONG_SECONDS}s` }}
                 onClick={game.nextRound}
               >
-                {game.kind === "survival" && isLastRound(game)
-                  ? "See the result"
-                  : "Next song"}
+                {isLastRound(game) ? "See the result" : "Next song"}
               </button>
             </div>
             <div ref={bottomRef}></div>
