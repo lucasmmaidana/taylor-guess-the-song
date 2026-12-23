@@ -11,7 +11,7 @@ Quiz game made with React and Vite: read two lines of a song, or listen to a few
 
 > **You can change the artist, the albums and the number of rounds in `src/config.js`**
 
-After each answer the next song starts on its own (`NEXT_SONG_SECONDS` in `src/config.js`), or right away with "Next song".
+After each answer the next song (or the result, after the last one) starts on its own (`NEXT_SONG_SECONDS` in `src/config.js`), or right away with "Next song".
 
 "All albums" mixes the songs of the whole discography, asking once for those that were recorded again.
 

@@ -6,6 +6,8 @@ import { ALBUMS, MAX_LOADING_SECONDS, NEXT_SONG_SECONDS, ROUNDS } from "./config
 import { formatPoints } from "./game/score"
 
 const TITLES = ["One", "Two", "Three", "Four", "Five", "Six"]
+/* The button after an answer: the last one says something else */
+const NEXT = /^(Next song|See the result)$/
 const json = (body) => new Response(JSON.stringify(body))
 
 let failing
@@ -103,7 +105,8 @@ test("plays a whole game without repeating songs", async () => {
       options.find((option) => (option.textContent === answer) === isRight)
     )
     screen.getByText(isRight ? /^Correct!/ : /not correct/)
-    await userEvent.click(screen.getByRole("button", { name: "Next song" }))
+    screen.getByText(round < ROUNDS ? "Next song" : "See the result")
+    await userEvent.click(screen.getByRole("button", { name: NEXT }))
   }
   expect(new Set(asked).size).toBe(ROUNDS)
   expect(asked).not.toContain("Three")
@@ -126,7 +129,7 @@ test("shows the points and remembers the record", async () => {
       getOptions().find((option) => option.textContent === answer)
     )
     screen.getByText(`Correct! +${formatPoints(round * 200)} 😄`)
-    await userEvent.click(screen.getByRole("button", { name: "Next song" }))
+    await userEvent.click(screen.getByRole("button", { name: NEXT }))
   }
   screen.getByText("New record! 🎉")
   expect(screen.getAllByText("3,000")).toHaveLength(2)
@@ -161,7 +164,7 @@ test("goes to the next song on its own, once per answer", async () => {
     // Skipping the wait doesn't skip the following song too
     fireEvent.click(getOptions()[0])
     await wait(total / 2)
-    fireEvent.click(screen.getByRole("button", { name: "Next song" }))
+    fireEvent.click(screen.getByRole("button", { name: NEXT }))
     await wait(total * 2)
     expect(round()).toBe("3")
 
@@ -192,7 +195,7 @@ test("plays with the songs of every album", async () => {
     await userEvent.click(
       getOptions().find((option) => option.textContent === title)
     )
-    await userEvent.click(screen.getByRole("button", { name: "Next song" }))
+    await userEvent.click(screen.getByRole("button", { name: NEXT }))
   }
   await userEvent.click(screen.getByRole("button", { name: "Start again" }))
   // It has its own record
@@ -219,7 +222,7 @@ test("plays the daily challenge once, across visits", async () => {
 
   await visit(/^Daily #\d+ ?Play$/)
   const asked = [await play()]
-  await user.click(screen.getByRole("button", { name: "Next song" }))
+  await user.click(screen.getByRole("button", { name: NEXT }))
   asked.push(await play())
 
   // The link doesn't give the song away until it's answered
@@ -231,7 +234,7 @@ test("plays the daily challenge once, across visits", async () => {
   for (let round = 3; round <= ROUNDS; round++) {
     expect(document.querySelector(".actual").textContent).toBe(`${round}`)
     asked.push(await play())
-    await user.click(screen.getByRole("button", { name: "Next song" }))
+    await user.click(screen.getByRole("button", { name: NEXT }))
   }
   expect(new Set(asked).size).toBe(ROUNDS)
 
@@ -289,7 +292,7 @@ test("plays a game in audio mode", async () => {
     await userEvent.click(
       getOptions().find((option) => option.textContent === answer)
     )
-    await userEvent.click(screen.getByRole("button", { name: "Next song" }))
+    await userEvent.click(screen.getByRole("button", { name: NEXT }))
   }
   screen.getByText("5 / 5")
   expect(fetch.mock.calls.flat().join()).not.toContain("lyrics.ovh")
@@ -304,7 +307,7 @@ test("the time counts from when the clue can be read", async () => {
   )
   screen.getByText("Correct! +110 😄")
   now += 60_000
-  await userEvent.click(screen.getByRole("button", { name: "Next song" }))
+  await userEvent.click(screen.getByRole("button", { name: NEXT }))
   const next = await currentAnswer()
   await userEvent.click(
     getOptions().find((option) => option.textContent === next)
@@ -349,7 +352,7 @@ test("a friend gets the same songs with the link of a duel", async () => {
       await user.click(
         getOptions().find((option) => option.textContent === answer)
       )
-      await user.click(screen.getByRole("button", { name: "Next song" }))
+      await user.click(screen.getByRole("button", { name: NEXT }))
     }
     return seen
   }
@@ -404,7 +407,7 @@ test("practices the missed songs", async () => {
   for (let round = 1; round <= ROUNDS; round++) {
     const answer = await pick(round > 2)
     if (round <= 2) missed.push(answer)
-    await click("Next song")
+    await click(NEXT)
   }
 
   // Another visit
@@ -413,9 +416,9 @@ test("practices the missed songs", async () => {
   await click(/Practice ?2 misses/)
   const practice = async () => {
     const asked = [await pick(true)]
-    await click("Next song")
+    await click(NEXT)
     asked.push(await pick(true))
-    await click("Next song")
+    await click(NEXT)
     expect(asked.sort()).toEqual(missed.sort())
     screen.getByText("2 / 2")
   }
@@ -434,9 +437,9 @@ test("survives until the first miss, and a friend gets the same songs", async ()
     renderInLyricsMode()
     await click(/Survival ?Play/)
     const asked = [await pick(true)]
-    await click("Next song")
+    await click(NEXT)
     asked.push(await pick(true))
-    await click("Next song")
+    await click(NEXT)
     asked.push(await pick(false))
     await click("See the result")
     expect(screen.getByText("New record! 🎉").nextSibling.textContent).toBe("2 in a row")
@@ -453,12 +456,12 @@ test("survives until the first miss, and a friend gets the same songs", async ()
     await click("Accept the duel")
     for (const title of asked) {
       expect(await pick(true)).toBe(title)
-      await click("Next song")
+      await click(NEXT)
     }
     // It ends by itself with the six songs there are
     for (let left = TITLES.length - asked.length; left > 0; left--) {
       await pick(true)
-      await click("Next song")
+      await click(NEXT)
     }
     await screen.findByText("You won! 🏆")
     screen.getByText("By 4 songs")
@@ -476,7 +479,7 @@ test("the options aren't blocked forever if the song can't be heard", async () =
   await screen.findByText("Listen to the song")
   fireEvent.error(document.querySelector("audio"))
   await userEvent.click(getOptions()[0])
-  await click("Next song")
+  await click(NEXT)
 
   // The next one is blocked again, and never stops loading
   await screen.findByText("Listen to the song")
