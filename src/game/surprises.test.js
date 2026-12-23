@@ -1,6 +1,6 @@
 import { expect, test } from "vitest"
 import { ROUNDS } from "../config"
-import { getDuelCode, parseDuel } from "./duel"
+import { getChallengeText, getDuelCode, parseDuel } from "./duel"
 import { ERA_STAGES, ERAS } from "./eras"
 import { createQuestionQueue } from "./questions"
 import { createSeededRandom } from "./random"
@@ -17,12 +17,15 @@ test("there are none, one or two, and never the first song", () => {
   for (const places of all) expect(new Set(places).size).toBe(places.length)
 })
 
-test("only All albums has them from its seed, between two of its songs", () => {
+test("they come from the seed, between two of the songs", () => {
   expect(getSeededSurprises(1468058165, SEED)).toEqual([])
   for (const seed of SEEDS) {
     const surprises = getSeededSurprises("all", seed)
     expect(surprises).not.toContain(0)
     expect(surprises).not.toContain(ROUNDS + surprises.length - 1)
+    const inEras = getSeededSurprises("eras", seed)
+    expect(inEras).not.toContain(0)
+    expect(inEras).not.toContain(ERAS.length + inEras.length - 1)
   }
 })
 
@@ -61,7 +64,8 @@ test("in the Eras Tour they are extra songs, and nothing is asked twice", async 
     [0, 1, 2].map((n) => ({ id: i * 3 + n, albumId: id, title: `${i}-${n}` }))
   )
   for (const seed of SEEDS.slice(0, 40)) {
-    const { stages, surprises } = addSurprises(ERA_STAGES, createSeededRandom(seed))
+    const surprises = getSeededSurprises("eras", seed)
+    const stages = addSurprises(ERA_STAGES, surprises)
     expect(stages).toHaveLength(ERAS.length + surprises.length)
     const queue = createQuestionQueue(async () => songs, () => "clue", {
       stages,
@@ -78,5 +82,50 @@ test("in the Eras Tour they are extra songs, and nothing is asked twice", async 
       ...(surprises.includes(i) && { isSurprise: true }),
     }))
     expect(summarize(answers).correctCount).toBe(ERAS.length)
+  }
+})
+
+test("a duel of the Eras Tour asks the same, with the same options", async () => {
+  const songs = ERAS.flatMap(({ id }, i) =>
+    Array.from({ length: 6 }, (_, n) => ({
+      id: i * 6 + n + 1,
+      albumId: id,
+      title: `${i}-${n}`,
+    }))
+  )
+  for (const seed of SEEDS.slice(0, 40)) {
+    const surprises = getSeededSurprises("eras", seed)
+    const play = async (options) => {
+      const stages = addSurprises(ERA_STAGES, surprises)
+      const queue = createQuestionQueue(async () => [...songs], () => "clue", {
+        seed,
+        stages,
+        rounds: stages.length,
+        ...options,
+      })
+      const list = []
+      while (list.length < stages.length) list.push(await queue.next())
+      return list
+    }
+    const asked = await play()
+    const text = getChallengeText({
+      origin: "",
+      mode: "audio",
+      album: { id: "eras", name: "Eras Tour" },
+      seed,
+      answers: asked.map(({ id }, i) => ({
+        id,
+        points: 200,
+        isCorrect: true,
+        isSurprise: surprises.includes(i),
+      })),
+    })
+    expect(text).toContain("I guessed 12/12 Taylor Swift eras")
+    const { rival } = parseDuel({ pathname: text.split("\n").at(-1), search: "" })
+    expect(rival.map(({ isSurprise }) => Boolean(isSurprise))).toEqual(
+      asked.map((_, i) => surprises.includes(i))
+    )
+    const songIds = rival.map(({ id }) => id)
+    expect(await play({ isFixed: true, songIds })).toEqual(asked)
   }
 })

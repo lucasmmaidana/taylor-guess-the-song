@@ -105,7 +105,10 @@ export function createQuestionQueue(
       }
       const sorted = sortSongs()
       pending = stages
-        ? stages.map((isInStage) => sorted.filter(isInStage))
+        ? stages.map((isInStage, i) =>
+            // Those that were chosen before are in order already, from the end
+            songIds ? [sorted.at(-1 - i)] : sorted.filter(isInStage)
+          )
         : [sorted.filter(({ id }) => !used.has(id))]
       count = answeredIds.length + pending[0].length
       standIns = shuffle(

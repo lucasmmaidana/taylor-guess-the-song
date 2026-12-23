@@ -21,7 +21,7 @@ An album can be played in a quick game of 5 songs or whole, with all of them. Af
 
 Below the ways to play an album are its stats, for the chosen mode. They count its quick games, whole ones and duels, and are saved in the browser.
 
-Some games have up to two surprise songs (`src/game/surprises.js`), like the acoustic set of the Eras Tour, and never the first one. Each gives 500 extra points (`SURPRISE_BONUS`). They are extra, between two of the 5 songs of "All albums" or the 12 of Eras Tour, and aren't counted with them. In "All albums" they come from the seed, so that both players of a duel get the same.
+Some games have up to two surprise songs (`src/game/surprises.js`), like the acoustic set of the Eras Tour, and never the first one. Each gives 500 extra points (`SURPRISE_BONUS`). They are extra, between two of the 5 songs of "All albums" or the 12 of Eras Tour, and aren't counted with them. They come from the seed, so that both players of a duel get the same.
 
 Survival mixes the songs of every album until the first wrong answer. Its record is how many were guessed in a row.
 
@@ -33,14 +33,14 @@ Guess the album is played by audio, with covers as options: never the two editio
 
 Track 5 has the fifth song of each album, and From the Vault the ones released only when an album was recorded again (`src/game/themes.js`). The options are songs of the same kind, and never one that was already asked.
 
-These games can't be sent as a duel.
+Of these games, only Eras Tour can be sent as a duel.
 
 The friendship bracelets are the achievements of the game: 13 feats in `src/game/bracelets.js`, given when a game ends. Those that can be told from what was already saved, like the albums on the shelf, are given when the page is opened.
 
 Practice has the songs that were missed in any game, one list for each mode. A song leaves it after two right answers (`HITS_TO_LEARN`). It gives no record.
 
 ### Duels
-At the end of a game, "Challenge a friend" makes a link with the same five songs and the points of each one. There is no server: the friend sees both results, and can send them back as a text. Both scores start without a streak. A duel of survival only has the seed that decides the songs: whoever guesses more in a row wins, and the points break a tie.
+At the end of a game, "Challenge a friend" makes a link with the same songs and the points of each one. There is no server: the friend sees both results, and can send them back as a text. Both scores start without a streak. A duel of survival only has the seed that decides the songs: whoever guesses more in a row wins, and the points break a tie.
 
 The link has its own preview, with the points to beat. Two Netlify functions make it, only when a duel is opened or shared: `netlify/edge-functions/duel.js` changes the tags of the page and `netlify/functions/duel-image.js` draws the picture. The modules of `src` that they use need the extension in their imports.
 

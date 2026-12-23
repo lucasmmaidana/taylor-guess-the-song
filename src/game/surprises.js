@@ -1,4 +1,5 @@
 import { ROUNDS } from "../config.js"
+import { ERAS } from "./eras.js"
 import { createSeededRandom, shuffle } from "./random.js"
 
 /* As in the acoustic set of the Eras Tour: a song with the guitar and another
@@ -20,25 +21,27 @@ export function chooseSurprises(length, random = Math.random) {
 /* Which of all the songs they are, as they are added to the others */
 const toRounds = (places) => places.map((place, i) => place + i)
 
-/* In "All albums" they come from the seed, so that both players of a duel have
-   the same */
+/* How many songs a game has without them */
+export const getBaseCount = (albumId) =>
+  albumId === "eras" ? ERAS.length : ROUNDS
+
+/* They come from the seed, so that both players of a duel have the same */
 export const getSeededSurprises = (albumId, seed) =>
-  albumId === "all"
+  ["all", "eras"].includes(albumId)
     ? toRounds(
-        chooseSurprises(ROUNDS, createSeededRandom(`${seed}:surprises`))
+        chooseSurprises(
+          getBaseCount(albumId),
+          createSeededRandom(`${seed}:surprises`)
+        )
       )
     : []
 
-/* In the Eras Tour they are songs of any era. Returns the filters of all the
-   songs, and which of them are a surprise */
-export function addSurprises(stages, random) {
-  const places = chooseSurprises(stages.length, random)
-  return {
-    stages: stages.flatMap((stage, i) =>
-      places.includes(i) ? [() => true, stage] : [stage]
-    ),
-    surprises: toRounds(places),
-  }
+/* The filters of all the songs, where the surprise ones are of any era */
+export function addSurprises(stages, surprises) {
+  const left = [...stages]
+  return Array.from({ length: stages.length + surprises.length }, (_, i) =>
+    surprises.includes(i) ? () => true : left.shift()
+  )
 }
 
 export const isSurprise = ({ round, surprises }) =>

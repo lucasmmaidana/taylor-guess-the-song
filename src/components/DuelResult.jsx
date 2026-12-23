@@ -1,11 +1,17 @@
 import { compareDuel, getRivalTotals } from "../game/duel"
 import { formatPoints, summarize } from "../game/score"
-import { withoutSurprises } from "../game/surprises"
+import { getBaseCount, withoutSurprises } from "../game/surprises"
 import Marks from "./Marks"
 
-function Player({ name, answers, isSurvival, isWinner, totals }) {
+/* Too many for a row of marks in the Eras Tour */
+function getDetail({ albumId, answers, isSurvival, totals }) {
+  if (isSurvival) return `${formatPoints(totals.score)} pts`
+  if (albumId !== "eras") return <Marks answers={withoutSurprises(answers)} />
+  return `${totals.correctCount} / ${getBaseCount(albumId)} eras`
+}
+
+function Player({ name, albumId, answers, isSurvival, isWinner, totals }) {
   const { correctCount, score } = totals
-  const points = `${formatPoints(score)} pts`
   const surprises = answers?.filter(({ isSurprise }) => isSurprise) ?? []
 
   return (
@@ -23,7 +29,7 @@ function Player({ name, answers, isSurvival, isWinner, totals }) {
       <p className="total">{isSurvival ? correctCount : formatPoints(score)}</p>
       <p>{isSurvival ? "in a row" : "points"}</p>
       <p className="detail">
-        {isSurvival ? points : <Marks answers={withoutSurprises(answers)} />}
+        {getDetail({ albumId, answers, isSurvival, totals })}
       </p>
       {surprises.length > 0 && (
         <p className="detail">
@@ -43,6 +49,7 @@ function DuelResult({ answers, duel }) {
     <div className="duel-result">
       <Player
         name="You"
+        albumId={duel.albumId}
         answers={answers}
         isSurvival={isSurvival}
         isWinner={difference > 0}
@@ -50,6 +57,7 @@ function DuelResult({ answers, duel }) {
       />
       <Player
         name="Friend"
+        albumId={duel.albumId}
         answers={duel.rival}
         isSurvival={isSurvival}
         isWinner={difference < 0}

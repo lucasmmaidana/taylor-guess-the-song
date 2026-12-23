@@ -1,6 +1,6 @@
-import { ARTIST, ROUNDS } from "../src/config.js"
+import { ARTIST } from "../src/config.js"
 import { getModeLabel } from "../src/game/daily.js"
-import { getDuelAlbum, getDuelCode, getRivalTotals, parseDuel } from "../src/game/duel.js"
+import { getDuelAlbum, getDuelCode, getDuelSize, getRivalTotals, parseDuel } from "../src/game/duel.js"
 import { formatPoints } from "../src/game/score.js"
 
 const escape = (text) =>
@@ -20,7 +20,7 @@ export function addDuelTags(html, url) {
     : `Can you beat my ${formatPoints(score)} points?`
   const songs = duel.survival
     ? `the same ${ARTIST} songs as me, until you miss one`
-    : `the same ${ROUNDS} ${ARTIST} songs as me`
+    : `the same ${getDuelSize(duel.albumId)} as me`
   const tags = {
     "og:url": `${origin}/duel/${code}`,
     "og:title": title,
