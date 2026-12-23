@@ -145,7 +145,9 @@ img {
     }
   }
   main {
-    margin-top: 1.6em;
+    /* Between sections: more of it on a taller screen */
+    --section-gap: clamp(2em, 5svh, 2.8em);
+    margin-top: var(--section-gap);
 
     h3 {
       margin: 0 0 0.8em;
@@ -159,7 +161,7 @@ img {
   justify-content: space-between;
   align-items: center;
   gap: 0.6em 1em;
-  margin-bottom: 1.1em;
+  margin-bottom: var(--section-gap);
 
   .home main & h3 {
     margin: 0;
@@ -287,7 +289,7 @@ img {
   /* Two in a row on a phone, or one if the text is very big */
   grid-template-columns: repeat(auto-fit, minmax(min(100%, max(6em, 40%)), 1fr));
   gap: 0.6em;
-  margin-bottom: 1.2em;
+  margin-bottom: var(--section-gap);
   @media (min-width: 38em) {
     grid-template-columns: repeat(4, 1fr);
   }
@@ -350,7 +352,7 @@ img {
   /* From side to side of the screen, over the padding of the page */
   margin-inline: calc(-1 * min(2.5em, 11vw));
   container-type: inline-size;
-  --size: min(12em, 60vw);
+  --size: min(11.2em, 60vw);
   @media (min-width: 54em) {
     margin-inline: -10em;
   }
