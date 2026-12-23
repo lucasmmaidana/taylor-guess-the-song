@@ -19,6 +19,12 @@ function Arrow({ d, onClick }) {
   )
 }
 
+/* How far an album is from the middle one, by the shortest side */
+function getOrder(i, middle, count) {
+  const distance = Math.abs(i - middle)
+  return Math.min(distance, count - distance)
+}
+
 /* The covers in a row that starts again after the last one. There is only one of
    each: they go to the other side while they are out of view. The ones at the
    sides are turned towards the middle, which the styles do on their own */
@@ -52,6 +58,10 @@ function AlbumCarousel({ isReady, children }) {
     const middle = START_LOOP * count + lastAlbum
     // First the covers: the list only stops where there is one
     arrange(middle)
+    // They show up from the middle to both sides
+    listRef.current.querySelectorAll(".slide").forEach((slide, i) => {
+      slide.style.setProperty("--order", getOrder(i, lastAlbum, count))
+    })
     listRef.current.scrollLeft = middle * getStep()
   }, [count, getStep, arrange])
 
@@ -81,7 +91,7 @@ function AlbumCarousel({ isReady, children }) {
             <div
               className="slide"
               key={i}
-              style={{ "--place": i }}
+              style={{ "--place": i, "--order": getOrder(i, 0, count) }}
               // It may have been at one side
               onClick={() => {
                 lastAlbum = i

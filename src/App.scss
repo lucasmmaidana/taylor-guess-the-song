@@ -1,5 +1,3 @@
-@use "sass:math";
-
 /* Phones keep :hover on after a tap, so it's only for real pointers */
 @mixin hover {
   @media (hover: hover) and (pointer: fine) {
@@ -747,18 +745,19 @@ img {
   h2,
   .album-stats,
   .ways-to-play button {
-    animation: 0.35s var(--ease-out) 0.1s backwards rise;
+    /* All there when the cover arrives */
+    animation: 0.28s var(--ease-out) 0.04s backwards rise;
     transition: opacity var(--leave), transform 0.15s var(--ease-out);
   }
   .ways-to-play button {
-    animation-delay: 0.16s;
+    animation-delay: 0.08s;
 
     &:last-child {
-      animation-delay: 0.21s;
+      animation-delay: 0.11s;
     }
   }
   .album-stats {
-    animation-delay: 0.26s;
+    animation-delay: 0.14s;
   }
   /* They follow the finger */
   &[data-dragging] .curtain,
@@ -962,16 +961,11 @@ body:has(.album-dialog) {
 }
 
 /* The last ones share the delay, so nobody waits for the whole list */
-@for $i from 1 through 17 {
-  .slide:nth-child(#{$i}) .album-card,
-  .option:nth-child(#{$i}) {
-    animation-delay: math.min($i - 1, 6) * 0.04s;
-  }
+.slide .album-card {
+  animation-delay: calc(min(var(--order), 6) * 40ms);
 }
-@for $i from 1 through 17 {
-  .slide:nth-child(#{$i}) .album-placeholder {
-    animation-delay: $i * (0.07s);
-  }
+.slide .album-placeholder {
+  animation-delay: calc(var(--order) * 70ms);
 }
 
 @keyframes appear {
@@ -1559,7 +1553,9 @@ body:has(.album-dialog) {
   .album-card .image-container,
   .next-song-container,
   .mode-picker button,
-  .daily-button,
+  .challenges button,
+  .ways-to-play button,
+  .albums-carousel .arrow,
   .option,
   .option svg,
   .play-button,
@@ -1570,6 +1566,9 @@ body:has(.album-dialog) {
   }
   .quizz .clue .spinner {
     animation: pulsing 1.2s ease-in-out infinite;
+  }
+  .how-to-play summary svg {
+    transition: none;
   }
   .loader .line::after,
   .loader .play-button::after {
