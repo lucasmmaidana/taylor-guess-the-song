@@ -59,3 +59,26 @@ test("goes on for as long as there are songs", async () => {
   expect(new Set(questions.slice(0, 30).map(({ id }) => id)).size).toBe(30)
   expect(questions[30]).toBeNull()
 })
+
+test("the songs that were asked give their place to others that don't take part", async () => {
+  const isOwn = (title) => Number(title.split(" ")[1]) < 5
+  const questions = await take(6, {
+    isIncluded: ({ title }) => isOwn(title),
+    hasStandIns: true,
+    rounds: Infinity,
+  })
+  expect(questions[5]).toBeNull()
+  const asked = []
+  const standIns = []
+  for (const { answer, options } of questions.slice(0, 5)) {
+    expect(new Set(options).size).toBe(3)
+    expect(isOwn(answer)).toBe(true)
+    // None can be ruled out
+    expect(options.filter((title) => asked.includes(title))).toEqual([])
+    standIns.push(...options.filter((title) => !isOwn(title)))
+    asked.push(answer)
+    if (asked.length === 1) expect(standIns).toEqual([])
+  }
+  expect(questions[4].options.filter(isOwn)).toHaveLength(1)
+  expect(new Set(standIns).size).toBe(standIns.length)
+})

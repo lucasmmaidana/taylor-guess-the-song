@@ -32,8 +32,10 @@ function fakeFetch(input) {
     )
   }
   if (url.searchParams.get("entity") === "song") {
+    const [albumId] = url.searchParams.get("id").split(",").map(Number)
     const results = TITLES.map((trackName, trackId) => ({
       kind: "song",
+      collectionId: albumId,
       trackId,
       trackName,
       previewUrl: `https://example.com/${trackId}.m4a`,
