@@ -119,24 +119,36 @@ function Home({
         />
       )}
       <footer>
-        <h3>How to play</h3>
-        <p>
-          Read two lines of a {ARTIST} song, or listen to {CLIP_SECONDS} seconds
-          of it, and choose its title out of {OPTIONS_PER_ROUND}. The faster you
-          answer, the more points you get. Play one of her {ALBUMS.length} albums
-          or all of them at once, and come back every day for a new challenge
-          with the same songs for everybody.
-        </p>
-        <p>
-          Survival goes on until you miss a song. Extreme starts with{" "}
-          {EXTREME_SECONDS} second of each one: you can unlock {UNLOCK_SECONDS}{" "}
-          more at a time, for fewer points. Practice has the ones you missed in
-          any game, until you get each one right {HITS_TO_LEARN} times.
-        </p>
-        <p>
-          Each album has a quick game of {ROUNDS} songs, or you can play it whole.
-          Guess every song and its cover goes to your shelf.
-        </p>
+        <details className="how-to-play">
+          <summary>
+            <h3>How to play</h3>
+            <svg
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              aria-hidden="true"
+            >
+              <path d="M5 8l5 5 5-5" />
+            </svg>
+          </summary>
+          <p>
+            Read two lines of a {ARTIST} song, or listen to {CLIP_SECONDS} seconds
+            of it, and choose its title out of {OPTIONS_PER_ROUND}. The faster you
+            answer, the more points you get. Play one of her {ALBUMS.length} albums
+            or all of them at once, and come back every day for a new challenge
+            with the same songs for everybody.
+          </p>
+          <p>
+            Survival goes on until you miss a song. Extreme starts with{" "}
+            {EXTREME_SECONDS} second of each one: you can unlock {UNLOCK_SECONDS}{" "}
+            more at a time, for fewer points. Practice has the ones you missed in
+            any game, until you get each one right {HITS_TO_LEARN} times.
+          </p>
+          <p>
+            Each album has a quick game of {ROUNDS} songs, or you can play it whole.
+            Guess every song and its cover goes to your shelf.
+          </p>
+        </details>
         <p>Covers and previews provided courtesy of iTunes.</p>
         <AppleMusicBadge href={ARTIST_URL} />
       </footer>

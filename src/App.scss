@@ -265,6 +265,68 @@ img {
   line-height: 1.6;
   color: var(--purple-700);
 }
+.how-to-play {
+  margin-bottom: 1.5em;
+  border-radius: 15px;
+  background: #ffffff;
+  box-shadow: 0px 5px 16px var(--purple-100);
+
+  summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1em;
+    padding: 0.8rem 1rem;
+    border-radius: inherit;
+    list-style: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+    &:focus-visible {
+      outline: 3px solid var(--purple-300);
+      outline-offset: 3px;
+    }
+    h3 {
+      margin: 0;
+    }
+    svg {
+      flex-shrink: 0;
+      width: 1.3em;
+      color: var(--purple-500);
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform 0.25s var(--ease-out);
+    }
+  }
+  &[open] summary svg {
+    transform: rotate(180deg);
+  }
+  p {
+    margin: 0;
+    padding: 0 1rem 1rem;
+  }
+
+  /* It opens at once where the browser can't animate the height */
+  @media (prefers-reduced-motion: no-preference) {
+    interpolate-size: allow-keywords;
+
+    &::details-content {
+      height: 0;
+      overflow: clip;
+      transition: height 0.25s var(--ease-out),
+        content-visibility 0.25s allow-discrete;
+    }
+    &[open]::details-content {
+      height: auto;
+    }
+  }
+}
 
 .challenges-title {
   display: flex;
