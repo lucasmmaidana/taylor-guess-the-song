@@ -1,26 +1,55 @@
 import { useState } from "react"
 
-/* A number whose digits roll in when they change. The ones that stay the same
-   don't move, so it can be read all the time */
-function RollingNumber({ children }) {
-  const [first] = useState(children)
-  // It starts still: there was no change to show yet
-  const className = children === first ? "digit" : "digit rolling"
+const isDigit = (character) => /\d/.test(character)
 
+/* The first ones that both numbers share stay still */
+function countSame(number, previous) {
+  if (number.length !== previous.length) return 0
+  const first = [...number].findIndex((digit, i) => digit !== previous[i])
+  return first === -1 ? number.length : first
+}
+
+/* A number whose digits pop in when they change */
+function RollingNumber({ children: number }) {
+  const [{ current, previous }, setNumbers] = useState({
+    current: number,
+    // It starts still: there was no change to show yet
+    previous: number,
+  })
+  if (number !== current) setNumbers({ current: number, previous: current })
+
+  const same = countSame(current, previous)
   return (
     <>
-      <span className="visually-hidden">{children}</span>
-      <span aria-hidden="true">
-        {[...children].map((digit, i) => (
-          <span
-            // By its place from the right: another digit there is a new element
-            key={`${children.length - i}:${digit}`}
-            className={className}
-            style={{ "--i": i }}
-          >
-            {digit}
-          </span>
-        ))}
+      <span className="visually-hidden">{number}</span>
+      <span
+        // Another one each time, so that the animation starts again
+        key={current}
+        className="t-digit-group is-animating"
+        aria-hidden="true"
+      >
+        {[...current].map((digit, i) => {
+          if (i < same || !isDigit(digit)) {
+            return (
+              <span key={i} className="t-digit" data-same="">
+                {digit}
+              </span>
+            )
+          }
+          const fromEnd = current.length - 1 - i
+          // The one that was in the same place, from the right
+          const old = previous.at(-1 - fromEnd) ?? ""
+          return (
+            <span
+              key={i}
+              className="t-digit-slot"
+              data-stagger={fromEnd < 2 ? 2 - fromEnd : undefined}
+            >
+              {isDigit(old) && <span className="t-digit-old">{old}</span>}
+              <span className="t-digit">{digit}</span>
+            </span>
+          )
+        })}
       </span>
     </>
   )

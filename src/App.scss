@@ -1026,29 +1026,6 @@ body:has(.album-dialog) {
   white-space: nowrap;
 }
 
-.digit {
-  display: inline-block;
-
-  &.rolling {
-    transition: transform 0.25s var(--ease-out), opacity 0.25s var(--ease-out);
-    /* From the left, almost at once */
-    transition-delay: calc(var(--i) * 30ms);
-
-    /* Only for the digits that are new */
-    @starting-style {
-      opacity: 0;
-      transform: translateY(70%);
-    }
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .digit.rolling {
-    @starting-style {
-      transform: none;
-    }
-  }
-}
-
 .score-board {
   display: flex;
   flex-wrap: wrap;

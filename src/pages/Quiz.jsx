@@ -14,6 +14,7 @@ import Option from "../components/Option"
 import RoundCounter from "../components/RoundCounter"
 import ScoreBoard from "../components/ScoreBoard"
 import UnlockButton from "../components/UnlockButton"
+import TextSwap from "../components/TextSwap"
 import { ARTIST_URL } from "../game/appleMusic"
 import { isLastRound } from "../game/reducer"
 import { formatPoints } from "../game/score"
@@ -124,7 +125,9 @@ function Quiz({ game }) {
       )}
       {status === "ready" && (
         <div className="options-container" key={round}>
-          <h3 aria-live="polite">{getTitle(game, isBlocked)}</h3>
+          <h3 aria-live="polite">
+            <TextSwap>{getTitle(game, isBlocked)}</TextSwap>
+          </h3>
           <div className="options">
             {question.options.map((option) => (
               <Option

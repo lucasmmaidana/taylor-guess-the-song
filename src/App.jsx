@@ -1,5 +1,6 @@
 import { useState } from "react"
 import "./App.scss"
+import "./transitions.css"
 import { MODES } from "./config"
 import { getDuelAlbum } from "./game/duel"
 import { useAlbums } from "./hooks/useAlbums"
