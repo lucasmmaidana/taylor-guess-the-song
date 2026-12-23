@@ -8,6 +8,7 @@ import {
 import AlbumCard from "../components/AlbumCard"
 import AlbumPlaceholder from "../components/AlbumPlaceholder"
 import DailyButton from "../components/DailyButton"
+import DayStreak from "../components/DayStreak"
 import ErrorMessage from "../components/ErrorMessage"
 import ModePicker from "../components/ModePicker"
 import { createAllAlbums } from "../game/allAlbums"
@@ -20,6 +21,7 @@ function Home({
   mode,
   records,
   daily,
+  days,
   onDaily,
   onModeChange,
   onSelect,
@@ -40,7 +42,10 @@ function Home({
       <main>
         <h3>Guess by</h3>
         <ModePicker value={mode} onChange={onModeChange} />
-        <h3>Daily challenge</h3>
+        <div className="daily-title">
+          <h3>Daily challenge</h3>
+          <DayStreak days={days} />
+        </div>
         <DailyButton daily={daily} mode={mode} onClick={onDaily} />
         <h3>Choose your favorite album</h3>
         {status === "error" ? (

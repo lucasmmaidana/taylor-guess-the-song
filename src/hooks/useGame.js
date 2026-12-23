@@ -9,18 +9,27 @@ import {
   loadDaily,
   saveDaily,
 } from "../game/daily"
+import { loadDays, saveDays } from "../game/days"
+import { createSeed, parseDuel } from "../game/duel"
 import { createQuestionQueue } from "../game/questions"
 import { loadRecords, saveRecords } from "../game/records"
 import { createInitialState, gameReducer } from "../game/reducer"
 
 export function useGame() {
   const [state, dispatch] = useReducer(gameReducer, null, () =>
-    createInitialState({ records: loadRecords(), daily: loadDaily() })
+    createInitialState({
+      records: loadRecords(),
+      daily: loadDaily(),
+      days: loadDays(),
+      // The page is also rendered when it's built
+      duel: typeof window === "undefined" ? null : parseDuel(location.search),
+    })
   )
   const queueRef = useRef(null)
 
   useEffect(() => saveRecords(state.records), [state.records])
   useEffect(() => saveDaily(state.daily), [state.daily])
+  useEffect(() => saveDays(state.days), [state.days])
 
   async function loadQuestion() {
     const queue = queueRef.current
@@ -38,11 +47,25 @@ export function useGame() {
   }
 
   function start(album, mode) {
+    // To be able to send the same questions to somebody else
+    const seed = createSeed()
     queueRef.current = createQuestionQueue(
       () => fetchSongs(album.albumIds ?? [album.id]),
-      getClue[mode]
+      getClue[mode],
+      { seed }
     )
-    dispatch({ type: "started", album, mode })
+    dispatch({ type: "started", album, mode, seed })
+    loadQuestion()
+  }
+
+  function startDuel(album) {
+    const { mode, seed, rival } = state.duel
+    queueRef.current = createQuestionQueue(
+      () => fetchSongs(album.albumIds ?? [album.id]),
+      getClue[mode],
+      { seed, isFixed: true, songIds: rival.map(({ id }) => id) }
+    )
+    dispatch({ type: "duelStarted", album })
     loadQuestion()
   }
 
@@ -55,7 +78,11 @@ export function useGame() {
     queueRef.current = createQuestionQueue(
       () => fetchSongs(album.albumIds),
       getClue[mode],
-      { seed: `${date}:${mode}`, asked: answers.map(({ title }) => title) }
+      {
+        seed: `${date}:${mode}`,
+        isFixed: true,
+        asked: answers.map(({ title }) => title),
+      }
     )
     loadQuestion()
   }
@@ -76,8 +103,19 @@ export function useGame() {
 
   function exit() {
     queueRef.current = null
+    // Reloading the page doesn't go back to the duel
+    if (state.duel) history.replaceState(null, "", location.pathname)
     dispatch({ type: "exited" })
   }
 
-  return { ...state, start, startDaily, retry, nextRound, answer, exit }
+  return {
+    ...state,
+    start,
+    startDaily,
+    startDuel,
+    retry,
+    nextRound,
+    answer,
+    exit,
+  }
 }

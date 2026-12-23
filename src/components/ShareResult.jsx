@@ -7,7 +7,7 @@ const SHARE = "Share result"
 const COPY = "Copy as text"
 
 /* Shares a daily challenge, as a picture for a story or as a text */
-function ShareResult({ date, mode, answers }) {
+function ShareResult({ date, mode, answers, dayStreak }) {
   const [shareLabel, setShareLabel] = useState(SHARE)
   const [copyLabel, setCopyLabel] = useState(COPY)
   const imageRef = useRef(null)
@@ -15,10 +15,14 @@ function ShareResult({ date, mode, answers }) {
 
   // Made in advance: browsers only open the menu right after a tap
   useEffect(() => {
-    imageRef.current = createStoryImage({ date, mode, answers, url }).catch(
-      (error) => console.error(error)
-    )
-  }, [date, mode, answers, url])
+    imageRef.current = createStoryImage({
+      date,
+      mode,
+      answers,
+      dayStreak,
+      url,
+    }).catch((error) => console.error(error))
+  }, [date, mode, answers, dayStreak, url])
 
   async function share() {
     const image = await imageRef.current

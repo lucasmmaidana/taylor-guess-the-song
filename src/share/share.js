@@ -25,6 +25,20 @@ export async function shareFile(file) {
   return "saved"
 }
 
+/* The same with a text, which is copied where there is no menu. Resolves to
+   "shared", "copied", "cancelled" or "failed" */
+export async function shareText(text) {
+  if (navigator.share) {
+    try {
+      await navigator.share({ text })
+      return "shared"
+    } catch (error) {
+      if (error.name === "AbortError") return "cancelled"
+    }
+  }
+  return (await copyText(text)) ? "copied" : "failed"
+}
+
 export async function copyText(text) {
   try {
     await navigator.clipboard.writeText(text)

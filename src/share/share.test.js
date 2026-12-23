@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
-import { copyText, shareFile } from "./share"
+import { copyText, shareFile, shareText } from "./share"
 
 const file = new File(["x"], "result.png", { type: "image/png" })
 let click
@@ -60,4 +60,20 @@ test("copying tells whether it worked", async () => {
   expect(await copyText("x")).toBe(true)
   stubNavigator({})
   expect(await copyText("x")).toBe(false)
+})
+
+test("shares a text, or copies it where there is no menu", async () => {
+  const share = vi.fn(async () => {})
+  const writeText = vi.fn(async () => {})
+  stubNavigator({ share, clipboard: { writeText } })
+  expect(await shareText("x")).toBe("shared")
+  expect(share).toHaveBeenCalledWith({ text: "x" })
+  expect(writeText).not.toHaveBeenCalled()
+
+  share.mockRejectedValue(new DOMException("Closed", "AbortError"))
+  expect(await shareText("x")).toBe("cancelled")
+  stubNavigator({ clipboard: { writeText } })
+  expect(await shareText("x")).toBe("copied")
+  stubNavigator({})
+  expect(await shareText("x")).toBe("failed")
 })

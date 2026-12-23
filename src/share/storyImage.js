@@ -1,4 +1,5 @@
 import { ARTIST, ROUNDS } from "../config"
+import cat from "./cat.png"
 import { CROSS, TICK } from "../components/icons"
 import { getDailyNumber, getModeLabel } from "../game/daily"
 import { formatPoints, summarize } from "../game/score"
@@ -29,6 +30,13 @@ function write(ctx, text, y, { font, fill, maxWidth = CARD.width }) {
   ctx.font = font
   ctx.fillStyle = fill
   ctx.fillText(text, CENTER, y, maxWidth)
+}
+
+async function loadCat() {
+  const image = new Image()
+  image.src = cat
+  await image.decode()
+  return image
 }
 
 function drawCard(ctx) {
@@ -76,27 +84,33 @@ function drawAnswers(ctx, answers, y) {
   })
 }
 
-function drawLink(ctx, link, y) {
+function drawPill(ctx, text, y, { fill, textFill }) {
   ctx.font = SANS(40)
-  const width = Math.min(ctx.measureText(link).width + 96, WIDTH - 80)
+  const width = Math.min(ctx.measureText(text).width + 96, WIDTH - 80)
   fillRounded(ctx, {
     x: CENTER - width / 2,
     y,
     width,
     height: 100,
     radius: 50,
-    fill: color("purple-500"),
+    fill,
   })
-  write(ctx, link, y + 64, {
+  write(ctx, text, y + 64, {
     font: SANS(40),
-    fill: "#ffffff",
+    fill: textFill,
     maxWidth: width - 64,
   })
 }
 
 /* The result of a daily challenge as a picture for a story. It doesn't give the
    songs away */
-export async function createStoryImage({ date, mode, answers, url }) {
+export async function createStoryImage({
+  date,
+  mode,
+  answers,
+  dayStreak,
+  url,
+}) {
   // A canvas doesn't wait for the fonts on its own
   await Promise.all(
     [SERIF(700, 80), SERIF(900, 80), SANS(40)].map((font) =>
@@ -109,36 +123,53 @@ export async function createStoryImage({ date, mode, answers, url }) {
   const ctx = canvas.getContext("2d")
   const { correctCount, score } = summarize(answers)
 
-  ctx.textAlign = "center"
   ctx.fillStyle = color("purple-50")
   ctx.fillRect(0, 0, WIDTH, HEIGHT)
 
-  write(ctx, "Guess the song", 340, {
-    font: SERIF(700, 84),
-    fill: color("purple-700"),
-  })
-  write(ctx, ARTIST, 440, { font: SERIF(900, 84), fill: color("purple-500") })
+  // At the left, next to the cat
+  ctx.font = SERIF(700, 84)
+  ctx.fillStyle = color("purple-700")
+  ctx.fillText("Guess the song", CARD.x, 340)
+  ctx.font = SERIF(900, 84)
+  ctx.fillStyle = color("purple-500")
+  ctx.fillText(ARTIST, CARD.x, 440)
 
   drawCard(ctx)
-  write(ctx, `Daily #${getDailyNumber(date)} · ${getModeLabel(mode)}`, 620, {
+  // Sitting on the card. The picture is fine without it
+  const image = await loadCat().catch(() => null)
+  if (image) ctx.drawImage(image, 780, CARD.y + 24 - image.height)
+
+  ctx.textAlign = "center"
+  write(ctx, `Daily #${getDailyNumber(date)} · ${getModeLabel(mode)}`, 606, {
     font: SANS(46),
     fill: color("purple-500"),
   })
-  write(ctx, `${correctCount} / ${ROUNDS}`, 890, {
+  write(ctx, `${correctCount} / ${ROUNDS}`, 866, {
     font: SERIF(900, 220),
     fill: color("purple-700"),
   })
-  drawAnswers(ctx, answers, 990)
-  write(ctx, `${formatPoints(score)} pts`, 1230, {
+  drawAnswers(ctx, answers, 954)
+  write(ctx, `${formatPoints(score)} pts`, 1186, {
     font: SANS(56),
     fill: color("purple-800"),
   })
 
-  write(ctx, "Can you beat me?", 1420, {
+  // On the edge of the card
+  if (dayStreak > 1) {
+    drawPill(ctx, `🔥 ${dayStreak} days in a row`, CARD.y + CARD.height - 50, {
+      fill: color("purple-100"),
+      textFill: color("purple-700"),
+    })
+  }
+
+  write(ctx, "Can you beat me?", 1432, {
     font: SANS(52),
     fill: color("purple-800"),
   })
-  drawLink(ctx, new URL(url).host, 1465)
+  drawPill(ctx, new URL(url).host, 1475, {
+    fill: color("purple-500"),
+    textFill: "#ffffff",
+  })
 
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"))
   if (!blob) throw new Error("The image couldn't be created")
