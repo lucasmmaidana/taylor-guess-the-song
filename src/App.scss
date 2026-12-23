@@ -707,7 +707,7 @@ img {
     @include fill-screen;
     padding-bottom: calc(2em + env(safe-area-inset-bottom, 0px));
   }
-  .exit-button,
+  .top,
   h2,
   .ways-to-play button {
     animation: 0.35s var(--ease-out) 0.1s backwards rise;
@@ -720,11 +720,16 @@ img {
       animation-delay: 0.21s;
     }
   }
+  /* They follow the finger */
+  &[data-dragging] .curtain,
+  &[data-dragging] [data-fades] {
+    transition: none;
+  }
   &.closing {
     pointer-events: none;
 
     .curtain,
-    .exit-button,
+    .top,
     h2,
     .ways-to-play button {
       opacity: 0;
@@ -744,6 +749,8 @@ img {
   }
   .big-cover {
     position: relative;
+    /* Over the buttons when it goes down */
+    z-index: 1;
     /* What the rest leaves */
     width: min(100%, max(9em, 100svh - 24.5em), 22em);
     margin: 0 auto;
@@ -774,7 +781,7 @@ img {
       max-width: 44em;
       padding-top: 1em;
     }
-    .exit-button {
+    .top {
       grid-column: span 2;
     }
     .big-cover {
