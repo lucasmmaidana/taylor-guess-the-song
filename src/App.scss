@@ -510,6 +510,9 @@ img {
       position: relative;
       transition: transform 0.2s var(--ease-out);
 
+      &.chosen {
+        opacity: 0;
+      }
       .album-cover,
       .album-cover-shadow {
         display: block;
@@ -558,13 +561,6 @@ img {
 
 .collection {
   margin-top: calc(var(--section-gap) - 1em);
-
-  p {
-    margin: 0.9em 0 0;
-    font-size: 0.9em;
-    line-height: 1.5;
-    color: var(--purple-700);
-  }
 }
 .shelf {
   display: grid;
@@ -610,6 +606,185 @@ img {
   .empty-place {
     border: 2px dashed var(--purple-200);
     border-bottom: 0;
+  }
+}
+
+/* From side to side of the screen, over the home page */
+.album-dialog {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  outline: 0;
+  overscroll-behavior: contain;
+  --leave: 0.2s var(--ease-out);
+
+  &::backdrop {
+    background: transparent;
+  }
+  /* Apart, so that it fades while the cover doesn't */
+  .curtain {
+    position: fixed;
+    inset: 0;
+    background: var(--purple-50);
+    transition: opacity 0.3s var(--ease-out);
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+  .main-container {
+    position: relative;
+    display: flex;
+    flex-flow: column;
+    gap: 1.2em;
+    @include fill-screen;
+    padding-bottom: calc(2em + env(safe-area-inset-bottom, 0px));
+  }
+  .exit-button,
+  h2,
+  .ways-to-play button {
+    animation: 0.35s var(--ease-out) 0.1s backwards rise;
+    transition: opacity var(--leave), transform 0.15s var(--ease-out);
+  }
+  .ways-to-play button {
+    animation-delay: 0.16s;
+
+    &:last-child {
+      animation-delay: 0.21s;
+    }
+  }
+  &.closing {
+    pointer-events: none;
+
+    .curtain,
+    .exit-button,
+    h2,
+    .ways-to-play button {
+      opacity: 0;
+    }
+  }
+
+  .chosen-album {
+    margin: auto 0;
+    text-align: center;
+
+    h2 {
+      margin: 0.8em 0 0;
+      color: var(--purple-700);
+      text-wrap: balance;
+      overflow-wrap: anywhere;
+    }
+  }
+  .big-cover {
+    position: relative;
+    /* What the rest leaves */
+    width: min(100%, max(9em, 100svh - 24.5em), 22em);
+    margin: 0 auto;
+    aspect-ratio: 1;
+    border-radius: 5px;
+    background: var(--purple-100);
+    box-shadow: 0 10px 35px var(--purple-200);
+
+    > * {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: inherit;
+    }
+  }
+}
+/* A phone on its side */
+@media (max-height: 30em) and (min-width: 34em) {
+  .album-dialog {
+    .main-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto 1fr;
+      align-items: center;
+      column-gap: 2em;
+      max-width: 44em;
+      padding-top: 1em;
+    }
+    .exit-button {
+      grid-column: span 2;
+    }
+    .big-cover {
+      width: min(100%, 45svh);
+    }
+  }
+}
+body:has(.album-dialog) {
+  overflow: hidden;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  @keyframes rise {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+.ways-to-play {
+  display: grid;
+  gap: 0.7em;
+
+  button {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 0.6em;
+    padding: 0.7rem 0.8rem;
+    border: 0;
+    border-radius: 15px;
+    font: inherit;
+    font-size: 1.1em;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: left;
+    color: var(--purple-700);
+    background: #ffffff;
+    box-shadow: 0px 5px 16px var(--purple-100);
+
+    @include hover {
+      box-shadow: 0px 5px 10px var(--purple-200);
+    }
+    &:active {
+      transform: scale(0.97);
+    }
+  }
+  /* Next to both lines */
+  img {
+    grid-row: span 2;
+    width: 2.7em;
+    max-width: none;
+    height: 2.7em;
+  }
+  .main-way {
+    color: #ffffff;
+    background: var(--purple-500);
+    box-shadow: 0px 5px 16px var(--purple-200);
+  }
+  .status {
+    font-size: 0.8em;
+    color: var(--purple-500);
+    text-wrap: balance;
+    font-variant-numeric: tabular-nums;
+  }
+  .main-way .status {
+    color: #ffffff;
   }
 }
 

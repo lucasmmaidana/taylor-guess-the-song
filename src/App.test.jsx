@@ -1,5 +1,12 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import App from "./App"
 import { ALBUMS, MAX_LOADING_SECONDS, NEXT_SONG_SECONDS, ROUNDS } from "./config"
@@ -72,6 +79,13 @@ beforeEach(() => {
   vi.stubGlobal("fetch", vi.fn(fakeFetch))
   vi.spyOn(console, "error").mockImplementation(() => {})
   Element.prototype.scrollIntoView = () => {}
+  // The tests have no dialogs
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true
+  }
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false
+  }
   window.scrollTo = () => {}
 })
 afterEach(() => {
@@ -84,12 +98,17 @@ function renderInLyricsMode() {
   fireEvent.click(screen.getByRole("button", { name: "Lyrics" }))
 }
 
+async function chooseAlbum(album, way = /^Quick game/) {
+  await userEvent.click(album)
+  await userEvent.click(screen.getByRole("button", { name: way }))
+}
+
 async function startGame() {
   renderInLyricsMode()
   const albums = await screen.findAllByRole("button", { name: /Album/ })
   // "All albums" isn't one of them
   expect(albums).toHaveLength(ALBUMS.length)
-  await userEvent.click(albums[0])
+  await chooseAlbum(albums[0])
 }
 
 test("plays a whole game without repeating songs", async () => {
@@ -284,7 +303,7 @@ test("plays a game in audio mode", async () => {
   expect(
     screen.getByRole("button", { name: "Audio" }).getAttribute("aria-pressed")
   ).toBe("true")
-  await userEvent.click((await screen.findAllByRole("button", { name: /Album/ }))[0])
+  await chooseAlbum((await screen.findAllByRole("button", { name: /Album/ }))[0])
 
   for (let round = 1; round <= ROUNDS; round++) {
     // It starts on its own
@@ -322,7 +341,7 @@ test("the time counts from the first sound", async () => {
   vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(async () => {})
   vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {})
   render(<App />)
-  await userEvent.click((await screen.findAllByRole("button", { name: /Album/ }))[0])
+  await chooseAlbum((await screen.findAllByRole("button", { name: /Album/ }))[0])
   await screen.findByRole("button", { name: "Play" })
   const audio = document.querySelector("audio")
   // Still loading: it can't be answered yet
@@ -405,7 +424,7 @@ const click = (name) => userEvent.click(screen.getByRole("button", { name }))
 test("practices the missed songs", async () => {
   renderInLyricsMode()
   expect(screen.getByRole("button", { name: /Practice/ }).disabled).toBe(true)
-  await userEvent.click((await screen.findAllByRole("button", { name: /Album \d/ }))[0])
+  await chooseAlbum((await screen.findAllByRole("button", { name: /Album \d/ }))[0])
   const missed = []
   for (let round = 1; round <= ROUNDS; round++) {
     const answer = await pick(round > 2)
@@ -478,7 +497,7 @@ test("the options aren't blocked forever if the song can't be heard", async () =
   vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(async () => {})
   vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {})
   render(<App />)
-  await userEvent.click((await screen.findAllByRole("button", { name: /Album \d/ }))[0])
+  await chooseAlbum((await screen.findAllByRole("button", { name: /Album \d/ }))[0])
   await screen.findByText("Listen to the song")
   fireEvent.error(document.querySelector("audio"))
   await userEvent.click(getOptions()[0])
@@ -546,7 +565,7 @@ test("a whole album without a miss goes to the shelf, and stays there", async ()
   renderInLyricsMode()
   const [first] = await screen.findAllByRole("button", { name: /Album \d/ })
   expect(getShelf()).toHaveLength(0)
-  await userEvent.click(first)
+  await chooseAlbum(first)
   for (let round = 1; round <= ROUNDS; round++) {
     await pick(true)
     await click(NEXT)
@@ -565,4 +584,20 @@ test("a whole album without a miss goes to the shelf, and stays there", async ()
   render(<App />)
   expect(getShelf()).toHaveLength(1)
   await screen.findByRole("img", { name: "Completed" })
+})
+
+test("asks how to play an album, and it can be left", async () => {
+  renderInLyricsMode()
+  const [first] = await screen.findAllByRole("button", { name: /Album \d/ })
+  await userEvent.click(first)
+  screen.getByRole("dialog", { name: `Album ${ALBUMS[0].id}` })
+  await click("Exit")
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+  expect(getOptions()).toHaveLength(0)
+
+  await chooseAlbum(first, /^Whole album/)
+  await currentAnswer()
+  await waitFor(() =>
+    expect(document.querySelector(".total").textContent).toBe(`${TITLES.length}`)
+  )
 })

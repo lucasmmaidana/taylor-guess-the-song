@@ -29,6 +29,7 @@ export async function fetchAlbums(ids) {
     url: album.collectionViewUrl,
     thumbUrl: artwork(album.artworkUrl100, 100),
     coverUrl: artwork(album.artworkUrl100, 300),
+    bigCoverUrl: artwork(album.artworkUrl100, 800),
   }))
   return ids.map((id) => albums.find((album) => album.id === id)).filter(Boolean)
 }
