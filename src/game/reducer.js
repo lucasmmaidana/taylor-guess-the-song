@@ -12,6 +12,7 @@ import {
   recordKey,
   summarize,
 } from "./score"
+import { isSurprise } from "./surprises"
 import { addAnswer, addGame, isCounted } from "./stats"
 
 const newGame = {
@@ -27,6 +28,7 @@ const newGame = {
   date: null, // of the daily challenge, if this is one
   duel: null, // if this is one (see parseDuel)
   seed: null,
+  surprises: [], // which of the rounds are a surprise song, from 0
   answers: [],
   question: null,
   selected: null,
@@ -182,6 +184,7 @@ function reduceGame(state, action) {
         album,
         duel,
         seed: action.seed,
+        surprises: action.surprises ?? [],
         answers,
         ...totals,
         round: answers.length + 1,
@@ -247,6 +250,7 @@ function reduceGame(state, action) {
             url: state.question.url,
             isCorrect,
             points: speedPoints,
+            ...(isSurprise(state) && { isSurprise: true }),
           },
         ],
       }
@@ -255,7 +259,7 @@ function reduceGame(state, action) {
         return { ...saved, selected: action.option, streak: 0 }
       }
       const streak = state.streak + 1
-      const points = getPoints(speedPoints, streak)
+      const points = getPoints(speedPoints, streak, isSurprise(state))
       const { records } = state
       return {
         ...saved,

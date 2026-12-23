@@ -21,6 +21,8 @@ An album can be played in a quick game of 5 songs or whole, with all of them. Af
 
 Below the ways to play an album are its stats, for the chosen mode. They count its quick games, whole ones and duels, and are saved in the browser.
 
+Some games have up to two surprise songs (`src/game/surprises.js`), like the acoustic set of the Eras Tour, and never the first one. Each gives 500 extra points (`SURPRISE_BONUS`). In "All albums" they are some of the 5 songs, chosen from the seed so that both players of a duel get the same. In Eras Tour they are extra songs of any era, between two others.
+
 Survival mixes the songs of every album until the first wrong answer. Its record is how many were guessed in a row.
 
 Extreme has five songs of any album, always by audio. It starts with 1 second of each one, and 2 more can be unlocked up to 4 times. See the points below.

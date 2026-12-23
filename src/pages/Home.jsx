@@ -8,6 +8,7 @@ import {
   HITS_TO_LEARN,
   OPTIONS_PER_ROUND,
   ROUNDS,
+  SURPRISE_BONUS,
   UNLOCK_SECONDS,
 } from "../config"
 import AlbumCard from "../components/AlbumCard"
@@ -179,6 +180,11 @@ function Home({
             each one. In Guess the album you choose the cover instead of the title,
             and in Finish the lyric, the line that comes next. Track 5 and From the
             Vault have {ROUNDS} songs of that kind, and so are all the options.
+          </p>
+          <p>
+            In All albums and Eras Tour there may be a surprise song or two, as in
+            the acoustic set of the tour. Each one gives {SURPRISE_BONUS} extra
+            points.
           </p>
           <p>
             There are {BRACELETS.length} friendship bracelets, each one for a feat.

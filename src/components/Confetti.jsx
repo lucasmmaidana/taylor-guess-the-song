@@ -2,8 +2,6 @@ import { useEffect, useRef } from "react"
 import { ERA_COLORS } from "../game/eras"
 
 const PIECES = 144
-/* Once the beads of the bracelet are in their place */
-const DELAY = 800
 const DURATION = 3200
 const FADE = 700
 /* In pixels and seconds */
@@ -61,8 +59,8 @@ function draw(ctx, { x, y, size, isRound, color, turn, flip }) {
 }
 
 /* Thrown once, with the colors of the eras, over the page. Nothing for those who
-   prefer less motion */
-function Confetti() {
+   prefer less motion. After `delay` milliseconds */
+function Confetti({ delay = 0 }) {
   const canvasRef = useRef(null)
 
   useEffect(() => {
@@ -102,12 +100,12 @@ function Confetti() {
       frame = requestAnimationFrame(step)
     }
 
-    const timer = setTimeout(start, DELAY)
+    const timer = setTimeout(start, delay)
     return () => {
       clearTimeout(timer)
       cancelAnimationFrame(frame)
     }
-  }, [])
+  }, [delay])
 
   return <canvas ref={canvasRef} className="confetti" aria-hidden="true" />
 }

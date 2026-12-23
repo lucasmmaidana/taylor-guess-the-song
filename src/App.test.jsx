@@ -9,7 +9,13 @@ import {
 } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import App from "./App"
-import { ALBUMS, MAX_LOADING_SECONDS, NEXT_SONG_SECONDS, ROUNDS } from "./config"
+import {
+  ALBUMS,
+  MAX_LOADING_SECONDS,
+  NEXT_SONG_SECONDS,
+  ROUNDS,
+  SURPRISE_BONUS,
+} from "./config"
 import { formatPoints } from "./game/score"
 
 // What is read out, apart from the text that is moving
@@ -216,8 +222,10 @@ test("plays with the songs of every album", async () => {
   expect(request.searchParams.get("id")).toBe(
     ALBUMS.map(({ id }) => id).join(",")
   )
+  let surprises = 0
   for (let round = 1; round <= ROUNDS; round++) {
     const title = round === 1 ? answer : await currentAnswer()
+    if (screen.queryByText("Surprise song!")) surprises += 1
     await userEvent.click(
       getOptions().find((option) => option.textContent === title)
     )
@@ -226,7 +234,9 @@ test("plays with the songs of every album", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Start again" }))
   // It has its own record
   expect(screen.getAllByRole("img", { name: /Best score/ })).toHaveLength(1)
-  screen.getByRole("button", { name: /Best score: 3,000 All albums/ })
+  // Each game has none, one or two
+  const score = (3000 + surprises * SURPRISE_BONUS).toLocaleString("en-US")
+  screen.getByRole("button", { name: `Best score: ${score} All albums` })
 })
 
 test("plays the daily challenge once, across visits", async () => {

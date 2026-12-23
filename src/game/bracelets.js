@@ -1,6 +1,7 @@
 import { MODES, ROUNDS } from "../config"
 import { createSurvivalAlbum } from "./allAlbums"
 import { compareDuel } from "./duel"
+import { countGuessedEras, ERAS } from "./eras"
 import { recordKey } from "./score"
 import { load, save } from "./storage"
 
@@ -58,9 +59,10 @@ export const BRACELETS = [
   {
     id: "eras",
     text: "Eras Tour",
-    goal: "Guess every song of the Eras Tour",
+    goal: "Guess the song of every era in Eras Tour",
     colors: ["#ed64a6", "#f6ad55"],
-    isEarned: isPerfect("eras"),
+    isEarned: ({ answers, kind }) =>
+      kind === "eras" && countGuessedEras(answers) === ERAS.length,
   },
   {
     id: "survival",

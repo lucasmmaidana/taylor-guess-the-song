@@ -40,12 +40,20 @@ export const ERA_STAGES = ERAS.map(
 export const getEraResults = (answers) =>
   ERAS.map((era) => ({
     ...era,
-    isCorrect: answers.find(({ albumId }) => isFromEra(era, albumId))?.isCorrect,
+    isCorrect: answers.find(
+      ({ albumId, isSurprise }) => !isSurprise && isFromEra(era, albumId)
+    )?.isCorrect,
   }))
+
+/* The surprise songs aren't of any era in particular */
+export const countGuessedEras = (answers) =>
+  getEraResults(answers).filter(({ isCorrect }) => isCorrect).length
 
 /* The era of the question, or the one that comes next while it loads */
 export function getCurrentEra(question, answers) {
-  const albumId = question?.albumId ?? answers.at(-1)?.albumId
+  const albumId =
+    question?.albumId ??
+    answers.findLast(({ isSurprise }) => !isSurprise)?.albumId
   const i = ERAS.findIndex((era) => isFromEra(era, albumId))
   return ERAS[question ? i : Math.min(i + 1, ERAS.length - 1)]
 }

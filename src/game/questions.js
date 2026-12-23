@@ -18,7 +18,7 @@ const MAX_FAILURES = 3
    found by ruling out the ones that were already right. `answeredIds` has the
    songs of a game like that which was left halfway.
    `stages` are filters: there is one question about a song of each, in order, and
-   the other options are from the same.
+   the other options pass it too. A song may be in several, but it's asked once.
    `choose` returns the answer and the options, if they aren't titles, and the
    `title` of the song then.
    `rounds` is how many questions there will be, to load the next one only if it's
@@ -67,9 +67,8 @@ export function createQuestionQueue(
     return last === -1 ? shuffled : shuffled.slice(0, last)
   }
 
-  function pickOthers(song, random) {
+  function pickOthers(song, random, stage) {
     const count = OPTIONS_PER_ROUND - 1
-    const stage = stages?.find((isInStage) => isInStage(song))
     const others = songs.filter(
       (other) => other.id !== song.id && (!stage || stage(other))
     )
@@ -84,17 +83,17 @@ export function createQuestionQueue(
     return picked
   }
 
-  function chooseTitles(song, clue, random) {
-    const songs = shuffle([song, ...pickOthers(song, random)], random)
+  function chooseTitles(song, clue, random, stage) {
+    const songs = shuffle([song, ...pickOthers(song, random, stage)], random)
     return { answer: song.title, options: songs.map(({ title }) => title) }
   }
 
-  const createQuestion = (song, clue, random) => ({
+  const createQuestion = (song, clue, random, stage) => ({
     id: song.id,
     albumId: song.albumId,
     url: song.url,
     clue,
-    ...(choose ?? chooseTitles)(song, clue, random),
+    ...(choose ?? chooseTitles)(song, clue, random, stage),
   })
 
   async function build() {
@@ -122,12 +121,17 @@ export function createQuestionQueue(
         continue
       }
       const song = left.pop()
+      if (stages && used.has(song.id)) continue
       const random = randomFor(song.title)
       try {
         const clue = await getClue(song, random)
         if (clue) {
-          if (stages) pending.shift()
-          return createQuestion(song, clue, random)
+          const stage = stages?.at(-pending.length)
+          if (stages) {
+            pending.shift()
+            used.add(song.id)
+          }
+          return createQuestion(song, clue, random, stage)
         }
         // It had one when it was chosen
         if (songIds) throw new Error(`There is no clue for ${song.title}`)

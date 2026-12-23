@@ -19,6 +19,7 @@ import {
   getDuelMargin,
   getDuelResultText,
 } from "../game/duel"
+import { countGuessedEras, ERAS } from "../game/eras"
 import { getMisses } from "../game/misses"
 import { THEMES } from "../game/themes"
 import { getBracelets } from "../game/bracelets"
@@ -29,6 +30,13 @@ import { getGameStory } from "../share/story"
 function formatDays(days, date) {
   const count = getDayStreak(days, date)
   return days.best > count ? `${count} (best ${days.best})` : count
+}
+
+/* Only if there was any */
+function getSurpriseResults(answers) {
+  const surprises = answers.filter(({ isSurprise }) => isSurprise)
+  if (surprises.length === 0) return []
+  return [["Surprise songs", <Marks key="surprises" answers={surprises} />]]
 }
 
 function getResults(game) {
@@ -66,6 +74,7 @@ function getResults(game) {
   const recordLabel = game.kind === "album" ? "Album record" : "Your record"
   return [
     ["Score", formatPoints(score)],
+    ...getSurpriseResults(game.answers),
     [
       isNewRecord ? "New record! 🎉" : recordLabel,
       formatPoints(record),
@@ -92,13 +101,13 @@ function getTitle(game) {
     return game.isNewRecord ? "You did great!" : "Maybe try again?"
   }
   if (isCompleted(game)) return "Album completed! 🏆"
-  if (kind === "eras" && correctCount === rounds) return "You know every era! 🏆"
+  if (kind === "eras" && countGuessedEras(answers) === ERAS.length) return "You know every era! 🏆"
   if (correctCount > rounds / 2) return "You did great!"
   return date ? "Maybe tomorrow?" : "Maybe try again?"
 }
 
 /* What was guessed */
-const THINGS = { eras: "eras", covers: "albums", verses: "lyrics" }
+const THINGS = { covers: "albums", verses: "lyrics" }
 
 function getSubtitle({ answers, correctCount, duel, kind, rounds }) {
   if (duel) return getDuelMargin(answers, duel)
@@ -110,13 +119,15 @@ function getSubtitle({ answers, correctCount, duel, kind, rounds }) {
       </>
     )
   }
+  const isEras = kind === "eras"
   return (
     <>
       You guessed{" "}
       <mark>
-        {correctCount} / {rounds}
+        {isEras ? countGuessedEras(answers) : correctCount} /{" "}
+        {isEras ? ERAS.length : rounds}
       </mark>{" "}
-      {THINGS[kind] ?? "songs"}.
+      {isEras ? "eras" : (THINGS[kind] ?? "songs")}.
     </>
   )
 }
@@ -253,7 +264,8 @@ function NewBracelets({ ids }) {
   if (ids.length === 0) return null
   return (
     <div className="new-bracelets">
-      <Confetti />
+      {/* Once the beads are in their place */}
+      <Confetti delay={800} />
       <h3>{ids.length === 1 ? "New bracelet!" : "New bracelets!"}</h3>
       <ul>
         {getBracelets(ids).map((bracelet) => (

@@ -16,6 +16,9 @@ export const MIN_POINTS = 20
 export const SLOWEST_SECONDS = 10
 export const MAX_MULTIPLIER = 5
 
+/* What a surprise song gives apart from its points */
+export const SURPRISE_BONUS = 500
+
 /* Extreme starts with the first seconds of a song, and more can be unlocked a
    few times. The most a song gives goes down by UNLOCK_COST each time */
 export const EXTREME_SECONDS = 1
