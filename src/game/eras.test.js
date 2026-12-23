@@ -2,6 +2,7 @@ import { expect, test } from "vitest"
 import { ALBUMS } from "../config"
 import {
   chooseAlbums,
+  ERA_COLORS,
   ERA_STAGES,
   ERAS,
   getCurrentEra,
@@ -14,6 +15,7 @@ const getId = (album) => ALBUMS.find(({ name }) => name === album).id
 
 test("an album recorded again belongs to the era of the first one", () => {
   expect(ERAS).toHaveLength(12)
+  expect(new Set(ERA_COLORS).size).toBe(ERAS.length)
   const red = ERAS.find(({ name }) => name === "Red")
   expect(getCurrentEra({ albumId: getId("Red (Taylor's Version)") }, [])).toBe(red)
   const results = getEraResults([

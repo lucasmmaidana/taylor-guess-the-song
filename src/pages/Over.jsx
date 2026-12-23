@@ -2,6 +2,7 @@ import { useEffect } from "react"
 import { HITS_TO_LEARN } from "../config"
 import AlbumChip from "../components/AlbumChip"
 import Bracelet from "../components/Bracelet"
+import Confetti from "../components/Confetti"
 import DuelResult from "../components/DuelResult"
 import EraRow from "../components/EraRow"
 import ExitButton from "../components/ExitButton"
@@ -252,6 +253,7 @@ function NewBracelets({ ids }) {
   if (ids.length === 0) return null
   return (
     <div className="new-bracelets">
+      <Confetti />
       <h3>{ids.length === 1 ? "New bracelet!" : "New bracelets!"}</h3>
       <ul>
         {getBracelets(ids).map((bracelet) => (

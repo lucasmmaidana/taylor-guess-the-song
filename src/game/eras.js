@@ -9,6 +9,22 @@ const getEraName = ({ name }) => name.replace(RECORDED_AGAIN, "")
    era of the first one */
 export const ERAS = ALBUMS.filter((album) => getEraName(album) === album.name)
 
+/* The color fans know each era by, in the same order */
+export const ERA_COLORS = [
+  "#6cc4a1", // Taylor Swift
+  "#e8b93f", // Fearless
+  "#9457c4", // Speak Now
+  "#c0273f", // Red
+  "#7cc8ee", // 1989
+  "#2b2b2e", // reputation
+  "#f590bb", // Lover
+  "#a3a7a9", // folklore
+  "#b5713d", // evermore
+  "#2f3f7f", // Midnights
+  "#d9c9ad", // THE TORTURED POETS DEPARTMENT
+  "#f4752c", // The Life of a Showgirl
+]
+
 const getEditions = (era) =>
   ALBUMS.filter((album) => getEraName(album) === era.name)
 
