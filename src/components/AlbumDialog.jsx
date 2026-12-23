@@ -136,12 +136,15 @@ function AlbumDialog({
             </button>
           </div>
         </div>
-        <AlbumStats
-          mode={mode}
-          record={record}
-          stats={stats}
-          wholeRecord={wholeRecord}
-        />
+        {/* Nothing until it's played */}
+        {(stats || record || wholeRecord) && (
+          <AlbumStats
+            mode={mode}
+            record={record}
+            stats={stats}
+            wholeRecord={wholeRecord}
+          />
+        )}
       </div>
     </dialog>
   )

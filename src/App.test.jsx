@@ -591,6 +591,7 @@ test("asks how to play an album, and it can be left", async () => {
   const [first] = await screen.findAllByRole("button", { name: /Album \d/ })
   await userEvent.click(first)
   screen.getByRole("dialog", { name: `Album ${ALBUMS[0].id}` })
+  expect(screen.queryByText("Your stats")).toBeNull()
   await click("Exit")
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
   expect(getOptions()).toHaveLength(0)
@@ -600,4 +601,13 @@ test("asks how to play an album, and it can be left", async () => {
   await waitFor(() =>
     expect(document.querySelector(".total").textContent).toBe(`${TITLES.length}`)
   )
+})
+
+test("the stats show up once the album is played", async () => {
+  await startGame()
+  await pick(true)
+  await click("Exit")
+  await userEvent.click((await screen.findAllByRole("button", { name: /Album \d/ }))[0])
+  screen.getByText("Your stats")
+  screen.getByText("100%")
 })

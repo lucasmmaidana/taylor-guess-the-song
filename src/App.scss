@@ -709,6 +709,15 @@ img {
     flex-flow: column;
     gap: 1.2em;
     min-height: calc(100svh - 8em - env(safe-area-inset-top, 0px));
+    --rest: 28.5em;
+
+    &:only-child {
+      --rest: 25.5em;
+      min-height: calc(
+        100svh - 5em - env(safe-area-inset-top, 0px) -
+          env(safe-area-inset-bottom, 0px)
+      );
+    }
   }
   .album-stats {
     margin-top: 1.8em;
@@ -763,7 +772,7 @@ img {
     /* Over the buttons when it goes down */
     z-index: 1;
     /* What the rest leaves */
-    width: min(100%, max(8em, 100svh - 28.5em), 22em);
+    width: min(100%, max(8em, 100svh - var(--rest)), 22em);
     margin: 0 auto;
     aspect-ratio: 1;
     border-radius: 5px;
