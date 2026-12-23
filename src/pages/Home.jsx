@@ -34,6 +34,7 @@ function Home({
   days,
   misses,
   collection,
+  stats,
   onDaily,
   onSurvival,
   onExtreme,
@@ -110,6 +111,8 @@ function Home({
       {chosen && (
         <AlbumDialog
           {...chosen}
+          mode={mode}
+          stats={stats[recordKey(mode, chosen.album)]}
           record={records.scores[recordKey(mode, chosen.album)]}
           wholeRecord={records.scores[recordKey(mode, chosen.album, "whole")]}
           isCompleted={collection.includes(chosen.album.id)}

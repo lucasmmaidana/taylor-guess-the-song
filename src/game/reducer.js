@@ -10,6 +10,7 @@ import {
   recordKey,
   summarize,
 } from "./score"
+import { addAnswer, addGame, isCounted } from "./stats"
 
 const newGame = {
   screen: "home", // home | invite | quiz | over
@@ -40,6 +41,7 @@ export const createInitialState = ({
   days,
   misses,
   collection,
+  stats,
   duel = null,
 }) => ({
   ...newGame,
@@ -53,6 +55,7 @@ export const createInitialState = ({
   days,
   misses,
   collection,
+  stats,
 })
 
 /* In the challenges everybody can get the same points, and the songs to practice
@@ -98,8 +101,13 @@ function saveDailyAnswer(state, isCorrect, points) {
   }
 }
 
+const getStatsKey = ({ album, mode }) => recordKey(mode, album)
+
 /* The record of survival, and of a whole album, is how many songs were guessed */
-function finishGame(state) {
+function finishGame(unfinished) {
+  const state = isCounted(unfinished)
+    ? { ...unfinished, stats: addGame(unfinished.stats, getStatsKey(unfinished)) }
+    : unfinished
   const { album, correctCount, date, duel, kind, mode, records } = state
   if (date || duel || kind === "practice") return { ...state, screen: "over" }
   const score = ["survival", "whole"].includes(kind) ? correctCount : state.score
@@ -180,6 +188,14 @@ export function gameReducer(state, action) {
           state.question.answer,
           isCorrect
         ),
+        stats: isCounted(state)
+          ? addAnswer(state.stats, getStatsKey(state), {
+              id: state.question.id,
+              title: state.question.answer,
+              isCorrect,
+              seconds: action.seconds,
+            })
+          : state.stats,
         answers: [
           ...state.answers,
           {

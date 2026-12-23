@@ -8,6 +8,7 @@ const nothingSaved = {
   days: { count: 0, best: 0, last: null },
   misses: {},
   collection: [],
+  stats: {},
 }
 const run = (state, ...actions) => actions.reduce(gameReducer, state)
 const start = (id = 1, mode = "lyrics") => ({
@@ -279,4 +280,13 @@ test("an album guessed whole goes to the shelf once, with its own record", () =>
   expect(early).toMatchObject({ screen: "over", rounds: 2, collection: [7] })
   // Leaving halfway doesn't count
   expect(run(missed, whole, ...play("yes"), { type: "exited" }).collection).toEqual([])
+})
+
+test("keeps the stats of an album, not those of the rest", () => {
+  const start = (id) => ({ type: "started", album: { id }, mode: "audio", rounds: 1 })
+  const state = run(createInitialState(nothingSaved), start(7), load, answer("yes"), next)
+  expect(state.stats["audio:7"].games).toBe(1)
+  expect(Object.values(state.stats["audio:7"].songs)).toHaveLength(1)
+  const other = run(state, start("all"), load, answer("no"), next)
+  expect(other.stats).toBe(state.stats)
 })

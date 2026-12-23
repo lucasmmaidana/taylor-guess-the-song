@@ -3,6 +3,7 @@ import { flushSync } from "react-dom"
 import { ROUNDS } from "../config"
 import { formatPoints } from "../game/score"
 import { useSwipeDown } from "../hooks/useSwipeDown"
+import AlbumStats from "./AlbumStats"
 import Cover from "./Cover"
 import ExitButton from "./ExitButton"
 import Icon from "./Icon"
@@ -45,9 +46,11 @@ function getWholeStatus(isCompleted, record) {
 function AlbumDialog({
   album,
   origin,
+  mode,
   record,
   wholeRecord,
   isCompleted,
+  stats,
   onQuick,
   onWhole,
   onExit,
@@ -103,34 +106,42 @@ function AlbumDialog({
     >
       <div className="curtain"></div>
       <div className="main-container">
-        <div className="top" data-fades>
-          <ExitButton onClick={() => close()} />
-        </div>
-        <div className="chosen-album">
-          <div className="big-cover" ref={coverRef}>
-            <Cover src={album.coverUrl} />
-            {/* Over the one that is already loaded */}
-            <img src={album.bigCoverUrl} alt="" />
+        <div className="first-screen">
+          <div className="top" data-fades>
+            <ExitButton onClick={() => close()} />
           </div>
-          <h2 id="album-name" data-fades>{album.name}</h2>
+          <div className="chosen-album">
+            <div className="big-cover" ref={coverRef}>
+              <Cover src={album.coverUrl} />
+              {/* Over the one that is already loaded */}
+              <img src={album.bigCoverUrl} alt="" />
+            </div>
+            <h2 id="album-name" data-fades>{album.name}</h2>
+          </div>
+          <div className="ways-to-play">
+            <button className="main-way" data-fades onClick={onQuick}>
+              <Icon name="quick" />
+              <span>Quick game</span>
+              <span className="status">
+                {ROUNDS} songs
+                {record && ` · Your record: ${formatPoints(record)}`}
+              </span>
+            </button>
+            <button data-fades onClick={onWhole}>
+              <Icon name="whole" />
+              <span>Whole album</span>
+              <span className="status">
+                {getWholeStatus(isCompleted, wholeRecord)}
+              </span>
+            </button>
+          </div>
         </div>
-        <div className="ways-to-play">
-          <button className="main-way" data-fades onClick={onQuick}>
-            <Icon name="quick" />
-            <span>Quick game</span>
-            <span className="status">
-              {ROUNDS} songs
-              {record && ` · Your record: ${formatPoints(record)}`}
-            </span>
-          </button>
-          <button data-fades onClick={onWhole}>
-            <Icon name="whole" />
-            <span>Whole album</span>
-            <span className="status">
-              {getWholeStatus(isCompleted, wholeRecord)}
-            </span>
-          </button>
-        </div>
+        <AlbumStats
+          mode={mode}
+          record={record}
+          stats={stats}
+          wholeRecord={wholeRecord}
+        />
       </div>
     </dialog>
   )

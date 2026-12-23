@@ -26,6 +26,7 @@ import {
 import { createQuestionQueue } from "../game/questions"
 import { loadRecords, saveRecords } from "../game/records"
 import { createInitialState, gameReducer, isLastRound } from "../game/reducer"
+import { loadStats, saveStats } from "../game/stats"
 
 export function useGame() {
   const [state, dispatch] = useReducer(gameReducer, null, () =>
@@ -35,6 +36,7 @@ export function useGame() {
       days: loadDays(),
       misses: loadMisses(),
       collection: loadCollection(),
+      stats: loadStats(),
       // The page is also rendered when it's built
       duel: typeof window === "undefined" ? null : parseDuel(location),
     })
@@ -46,6 +48,7 @@ export function useGame() {
   useEffect(() => saveDays(state.days), [state.days])
   useEffect(() => saveMisses(state.misses), [state.misses])
   useEffect(() => saveCollection(state.collection), [state.collection])
+  useEffect(() => saveStats(state.stats), [state.stats])
 
   async function loadQuestion() {
     const queue = queueRef.current
