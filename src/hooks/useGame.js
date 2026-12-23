@@ -8,6 +8,7 @@ import {
   createPracticeAlbum,
   createSurvivalAlbum,
 } from "../game/allAlbums"
+import { loadCollection, saveCollection } from "../game/collection"
 import {
   getDailyAnswers,
   getToday,
@@ -33,6 +34,7 @@ export function useGame() {
       daily: loadDaily(),
       days: loadDays(),
       misses: loadMisses(),
+      collection: loadCollection(),
       // The page is also rendered when it's built
       duel: typeof window === "undefined" ? null : parseDuel(location),
     })
@@ -43,6 +45,7 @@ export function useGame() {
   useEffect(() => saveDaily(state.daily), [state.daily])
   useEffect(() => saveDays(state.days), [state.days])
   useEffect(() => saveMisses(state.misses), [state.misses])
+  useEffect(() => saveCollection(state.collection), [state.collection])
 
   async function loadQuestion() {
     const queue = queueRef.current
@@ -54,7 +57,7 @@ export function useGame() {
       const question = await queue.next()
       dispatchIfCurrent(
         question
-          ? { type: "questionLoaded", question }
+          ? { type: "questionLoaded", question, count: queue.getCount() }
           : { type: "songsFinished" }
       )
     } catch (error) {
@@ -77,6 +80,10 @@ export function useGame() {
   function start(album, mode) {
     // To be able to send the same questions to somebody else
     play({ album, mode, seed: createSeed() })
+  }
+
+  function startWhole(album, mode) {
+    play({ album, mode, kind: "whole", rounds: Infinity })
   }
 
   function startSurvival(albums, mode) {
@@ -172,6 +179,7 @@ export function useGame() {
     start,
     startDaily,
     startDuel,
+    startWhole,
     startSurvival,
     startExtreme,
     startPractice,

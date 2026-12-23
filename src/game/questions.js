@@ -45,6 +45,8 @@ export function createQuestionQueue(
   let pending = []
   let upcoming = null
   let served = asked.length
+  // The songs that take part, without those that have no clue
+  let count = 0
 
   // Each song has its own, so the clue of one doesn't depend on the others
   const randomFor = (name) =>
@@ -72,6 +74,7 @@ export function createQuestionQueue(
         throw new Error("There aren't enough songs to choose from")
       }
       pending = sortSongs()
+      count = pending.length
     }
     let failures = 0
     while (pending.length > 0) {
@@ -82,6 +85,7 @@ export function createQuestionQueue(
         if (clue) return createQuestion(song, songs, clue, random)
         // It had one when it was chosen
         if (songIds) throw new Error(`There is no clue for ${song.title}`)
+        count -= 1
       } catch (error) {
         if (isFixed) pending.push(song)
         else pending.unshift(song)
@@ -93,6 +97,8 @@ export function createQuestionQueue(
   }
 
   return {
+    /* Known from the first question on, but it may go down later */
+    getCount: () => count,
     async next() {
       const current = upcoming ?? build()
       upcoming = null

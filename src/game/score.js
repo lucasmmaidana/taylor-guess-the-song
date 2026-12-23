@@ -44,7 +44,9 @@ export function summarize(answers) {
   return { correctCount, score, streak }
 }
 
-export const recordKey = (mode, album) => `${mode}:${album.id}`
+/* A whole album has its own record, apart from the usual game with it */
+export const recordKey = (mode, album, kind) =>
+  `${mode}:${album.id}${kind === "whole" ? ":whole" : ""}`
 
 /* The same thousands separator everywhere, as the game is in English */
 export const formatPoints = (points) => points.toLocaleString("en-US")

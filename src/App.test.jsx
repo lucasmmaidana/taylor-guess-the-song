@@ -537,3 +537,30 @@ test("extreme starts with a second, and a friend gets the same mode", async () =
     history.replaceState(null, "", "/")
   }
 })
+
+test("a whole album without a miss goes to the shelf, and stays there", async () => {
+  const getShelf = () =>
+    screen.getByText("Your shelf").closest("section").querySelectorAll("li:not([aria-hidden])")
+  renderInLyricsMode()
+  const [first] = await screen.findAllByRole("button", { name: /Album \d/ })
+  expect(getShelf()).toHaveLength(0)
+  await userEvent.click(first)
+  for (let round = 1; round <= ROUNDS; round++) {
+    await pick(true)
+    await click(NEXT)
+  }
+  await click("Play the whole album")
+  for (let i = 0; i < TITLES.length; i++) {
+    await pick(true)
+    await click(NEXT)
+  }
+  await screen.findByText("Album completed! 🏆")
+  await click("Play something else")
+  expect(getShelf()).toHaveLength(1)
+  expect(getShelf()[0].textContent).toBe(ALBUMS[0].name)
+
+  cleanup()
+  render(<App />)
+  expect(getShelf()).toHaveLength(1)
+  await screen.findByRole("img", { name: "Completed" })
+})

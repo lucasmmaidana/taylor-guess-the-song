@@ -50,12 +50,17 @@ export function getGameStory(game) {
   const { album, answers, isNewRecord, kind, mode } = game
   const { correctCount, score } = summarize(answers)
   const isSurvival = kind === "survival"
+  const isWhole = kind === "whole"
+  const isCompleted = isWhole && correctCount === answers.length
   return {
     name: kind,
     label: `${album.name} · ${getModeLabel(mode)}`,
-    total: isSurvival ? `${correctCount}` : `${correctCount} / ${ROUNDS}`,
-    ...(isSurvival ? { unit: "in a row" } : { marks: toMarks(answers) }),
+    total: isSurvival ? `${correctCount}` : `${correctCount} / ${answers.length}`,
+    ...(isSurvival && { unit: "in a row" }),
+    // Too many for a row of marks
+    ...(isWhole && { unit: "the whole album" }),
+    ...(!isSurvival && !isWhole && { marks: toMarks(answers) }),
     points: toPoints(score),
-    pill: isNewRecord ? "New record! 🎉" : null,
+    pill: isCompleted ? "Album completed! 🏆" : isNewRecord ? "New record! 🎉" : null,
   }
 }

@@ -17,6 +17,8 @@ After each answer the next song (or the result, after the last one) starts on it
 
 The daily challenge has the same five songs for everybody, one set for each mode. It can be played once a day, going on later if it's left halfway, and its result can be shared as a picture for a story or as a text. Albums, survival and duels can be shared as a picture too. The days in a row with a finished challenge, in any mode, are counted too.
 
+At the end of a game with an album, "Play the whole album" asks for all its songs. Its record is how many were guessed, and with no misses, in any mode, the album goes to the shelf of the home page.
+
 Survival mixes the songs of every album until the first wrong answer. Its record is how many were guessed in a row.
 
 Extreme has five songs of any album, always by audio. It starts with 1 second of each one, and 2 more can be unlocked up to 4 times. See the points below.

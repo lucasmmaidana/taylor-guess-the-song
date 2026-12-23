@@ -1,4 +1,5 @@
 import { MAX_UNLOCKS, ROUNDS } from "../config"
+import { addToCollection } from "./collection"
 import { getDailyAnswers } from "./daily"
 import { addDay } from "./days"
 import { updateMisses } from "./misses"
@@ -14,8 +15,9 @@ const newGame = {
   screen: "home", // home | invite | quiz | over
   status: "loading", // loading | ready | error (of the current question)
   mode: null, // one of MODES
-  kind: "album", // album | survival (until the first miss) | extreme | practice
-  rounds: ROUNDS, // Infinity in survival
+  kind: "album", // album | survival (until the first miss) | extreme |
+  // practice | whole (every song of an album)
+  rounds: ROUNDS, // Infinity in survival, and until they are known in whole
   album: null,
   date: null, // of the daily challenge, if this is one
   duel: null, // if this is one (see parseDuel)
@@ -37,6 +39,7 @@ export const createInitialState = ({
   daily,
   days,
   misses,
+  collection,
   duel = null,
 }) => ({
   ...newGame,
@@ -49,6 +52,7 @@ export const createInitialState = ({
   daily,
   days,
   misses,
+  collection,
 })
 
 /* In the challenges everybody can get the same points, and the songs to practice
@@ -94,17 +98,21 @@ function saveDailyAnswer(state, isCorrect, points) {
   }
 }
 
-/* The record of survival is how many songs were guessed */
+/* The record of survival, and of a whole album, is how many songs were guessed */
 function finishGame(state) {
   const { album, correctCount, date, duel, kind, mode, records } = state
   if (date || duel || kind === "practice") return { ...state, screen: "over" }
-  const score = kind === "survival" ? correctCount : state.score
-  const key = recordKey(mode, album)
+  const score = ["survival", "whole"].includes(kind) ? correctCount : state.score
+  const key = recordKey(mode, album, kind)
+  const isCompleted = kind === "whole" && correctCount === state.rounds
   const isNewRecord = score > (records.scores[key] ?? 0)
   return {
     ...state,
     screen: "over",
     isNewRecord,
+    collection: isCompleted
+      ? addToCollection(state.collection, album)
+      : state.collection,
     records: isNewRecord
       ? { ...records, scores: { ...records.scores, [key]: score } }
       : records,
@@ -138,12 +146,17 @@ export function gameReducer(state, action) {
     case "questionRequested":
       return { ...state, status: "loading" }
     case "questionLoaded":
-      return { ...state, status: "ready", question: action.question }
+      return {
+        ...state,
+        status: "ready",
+        question: action.question,
+        rounds: state.kind === "whole" ? action.count : state.rounds,
+      }
     case "questionFailed":
       return { ...state, status: "error" }
     case "songsFinished":
       // Every song was guessed, or one to practice isn't there anymore
-      return !["survival", "practice"].includes(state.kind) ||
+      return !["survival", "practice", "whole"].includes(state.kind) ||
         state.answers.length === 0
         ? { ...state, status: "error" }
         : finishGame({ ...state, rounds: state.answers.length })

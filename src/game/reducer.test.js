@@ -7,6 +7,7 @@ const nothingSaved = {
   daily: {},
   days: { count: 0, best: 0, last: null },
   misses: {},
+  collection: [],
 }
 const run = (state, ...actions) => actions.reduce(gameReducer, state)
 const start = (id = 1, mode = "lyrics") => ({
@@ -251,4 +252,31 @@ test("the audio unlocked in extreme lasts one song, and can't be asked for later
   expect(second.unlocks).toBe(0)
   const over = run(second, answer("no"), next, ...game("no", "no", "no"))
   expect(over.records.scores).toEqual({ "audio:extreme": MAX_POINTS - UNLOCK_COST })
+})
+
+test("an album guessed whole goes to the shelf once, with its own record", () => {
+  const whole = {
+    type: "started",
+    kind: "whole",
+    rounds: Infinity,
+    album: { id: 7 },
+    mode: "audio",
+  }
+  const play = (...options) =>
+    options.flatMap((option) => [{ ...load, count: 3 }, answer(option), next])
+  const missed = run(
+    createInitialState(nothingSaved),
+    whole,
+    ...play("yes", "no", "yes")
+  )
+  expect(missed).toMatchObject({ screen: "over", rounds: 3, collection: [] })
+  expect(missed.records.scores).toEqual({ "audio:7:whole": 2 })
+  const done = run(missed, whole, ...play("yes", "yes", "yes"))
+  expect(done.collection).toEqual([7])
+  expect(run(done, whole, ...play("yes", "yes", "yes")).collection).toEqual([7])
+  // The last song had no clue after all
+  const early = run(missed, whole, ...play("yes", "yes"), { type: "songsFinished" })
+  expect(early).toMatchObject({ screen: "over", rounds: 2, collection: [7] })
+  // Leaving halfway doesn't count
+  expect(run(missed, whole, ...play("yes"), { type: "exited" }).collection).toEqual([])
 })
