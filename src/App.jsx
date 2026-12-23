@@ -39,6 +39,7 @@ function App() {
           daily={game.daily}
           days={game.days}
           misses={game.misses}
+          collection={game.collection}
           onDaily={() => game.startDaily(albums.albums, mode)}
           onSurvival={() => game.startSurvival(albums.albums, mode)}
           onExtreme={() => game.startExtreme(albums.albums)}

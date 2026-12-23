@@ -27,7 +27,7 @@ function formatDays(days, date) {
 
 function getResults(game) {
   const { album, daily, date, days, isNewRecord, mode, records, score } = game
-  const record = records.scores[recordKey(mode, album)] ?? 0
+  const record = records.scores[recordKey(mode, album, game.kind)] ?? 0
   if (date) {
     return [
       ["Score", formatPoints(score)],
@@ -48,6 +48,15 @@ function getResults(game) {
       [isNewRecord ? "New record! 🎉" : "Your record", `${record} in a row`],
     ]
   }
+  if (game.kind === "whole") {
+    return [
+      ["Score", formatPoints(score)],
+      [
+        isNewRecord ? "New record! 🎉" : "Your record",
+        `${record} / ${game.rounds}`,
+      ],
+    ]
+  }
   const recordLabel = game.kind === "extreme" ? "Your record" : "Album record"
   return [
     ["Score", formatPoints(score)],
@@ -58,6 +67,9 @@ function getResults(game) {
     ["Best streak", records.bestStreak],
   ]
 }
+
+const isCompleted = ({ correctCount, kind, rounds }) =>
+  kind === "whole" && correctCount === rounds
 
 function getTitle(game) {
   const { answers, correctCount, date, duel, kind, rounds } = game
@@ -73,6 +85,7 @@ function getTitle(game) {
     if (correctCount === answers.length) return "You know them all! 🏆"
     return game.isNewRecord ? "You did great!" : "Maybe try again?"
   }
+  if (isCompleted(game)) return "Album completed! 🏆"
   if (correctCount > rounds / 2) return "You did great!"
   return date ? "Maybe tomorrow?" : "Maybe try again?"
 }
@@ -152,6 +165,22 @@ function Actions({ game, albums }) {
       </div>
     )
   }
+  if (kind === "whole") {
+    const isDone = isCompleted(game)
+    return (
+      <div className="share-result">
+        <button
+          className="button-primary"
+          onClick={isDone ? exit : () => game.startWhole(album, mode)}
+        >
+          {isDone ? "Play something else" : "Try again"}
+        </button>
+        <ShareImageButton className="button-text" story={getGameStory(game)}>
+          Share as a story
+        </ShareImageButton>
+      </div>
+    )
+  }
   const isSurvival = kind === "survival"
   const startAgain = {
     survival: () => game.startSurvival(albums, mode),
@@ -162,6 +191,15 @@ function Actions({ game, albums }) {
       <button className="button-primary" onClick={startAgain[kind] ?? exit}>
         Start again
       </button>
+      {/* All of them at once would never end */}
+      {kind === "album" && album.id !== "all" && (
+        <button
+          className="button-text"
+          onClick={() => game.startWhole(album, mode)}
+        >
+          Play the whole album
+        </button>
+      )}
       {/* There is nothing to beat if the first song was missed */}
       {(!isSurvival || game.correctCount > 0) && (
         <>
@@ -203,6 +241,9 @@ function Over({ game, albums }) {
               A song leaves the list once you get it right {HITS_TO_LEARN}{" "}
               times.
             </p>
+          )}
+          {isCompleted(game) && (
+            <p className="hint">Its cover is on your shelf now.</p>
           )}
           {duel ? (
             <DuelResult answers={answers} duel={duel} />

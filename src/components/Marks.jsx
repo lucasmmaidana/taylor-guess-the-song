@@ -4,13 +4,9 @@ const getLabel = ({ isCorrect }) => (isCorrect ? "Correct" : "Incorrect")
 
 /* A circle with a tick or a cross for each answer. Drawn, as the emojis are
    different on each system */
-function Marks({ answers }) {
+function Marks({ answers, label = answers.map(getLabel).join(", ") }) {
   return (
-    <span
-      className="marks"
-      role="img"
-      aria-label={answers.map(getLabel).join(", ")}
-    >
+    <span className="marks" role="img" aria-label={label}>
       {answers.map(({ isCorrect }, i) => (
         <svg
           key={i}

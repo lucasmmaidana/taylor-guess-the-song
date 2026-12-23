@@ -16,6 +16,7 @@ import Challenges from "../components/Challenges"
 import DayStreak from "../components/DayStreak"
 import ErrorMessage from "../components/ErrorMessage"
 import ModePicker from "../components/ModePicker"
+import Shelf from "../components/Shelf"
 import { createAllAlbums } from "../game/allAlbums"
 import { ARTIST_URL } from "../game/appleMusic"
 import { recordKey } from "../game/score"
@@ -29,6 +30,7 @@ function Home({
   daily,
   days,
   misses,
+  collection,
   onDaily,
   onSurvival,
   onExtreme,
@@ -81,6 +83,7 @@ function Home({
                   <AlbumCard
                     key={album.id}
                     album={album}
+                    isCompleted={collection.includes(album.id)}
                     record={records.scores[recordKey(mode, album)]}
                     // The first ones may be in view
                     loading={i < 4 || i === choices.length - 1 ? "eager" : "lazy"}
@@ -89,6 +92,7 @@ function Home({
                 ))}
           </AlbumCarousel>
         )}
+        <Shelf albums={albums} collection={collection} />
       </main>
       <footer>
         <h3>How to play</h3>
@@ -104,6 +108,10 @@ function Home({
           {EXTREME_SECONDS} second of each one: you can unlock {UNLOCK_SECONDS}{" "}
           more at a time, for fewer points. Practice has the ones you missed in
           any game, until you get each one right {HITS_TO_LEARN} times.
+        </p>
+        <p>
+          At the end of a game with an album you can play it whole. Guess every
+          song and its cover goes to your shelf.
         </p>
         <p>Covers and previews provided courtesy of iTunes.</p>
         <AppleMusicBadge href={ARTIST_URL} />

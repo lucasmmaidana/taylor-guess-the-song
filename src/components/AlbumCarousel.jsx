@@ -78,7 +78,15 @@ function AlbumCarousel({ isReady, children }) {
         <div className="track" style={{ "--places": places }}>
           {Children.toArray(children).map((child, i) => (
             // The place stays when the album takes the one of its placeholder
-            <div className="slide" key={i} style={{ "--place": i }}>
+            <div
+              className="slide"
+              key={i}
+              style={{ "--place": i }}
+              // It may have been at one side
+              onClick={() => {
+                lastAlbum = i
+              }}
+            >
               <div className="turn">{child}</div>
             </div>
           ))}

@@ -3,6 +3,7 @@ import { getDailyStory, getGameStory } from "./story"
 
 const answer = (isCorrect, points = 0) => ({ isCorrect, points })
 const answers = [answer(true, 200), answer(false)]
+const five = [...answers, ...Array(3).fill(answer(false))]
 const game = { album: { name: "Lover" }, answers, mode: "audio" }
 
 test("the days in a row are told from the second one", () => {
@@ -12,14 +13,23 @@ test("the days in a row are told from the second one", () => {
 })
 
 test("an album tells the songs guessed and the record", () => {
-  expect(getGameStory({ ...game, kind: "album", isNewRecord: true })).toEqual({
+  expect(getGameStory({ ...game, answers: five, kind: "album", isNewRecord: true })).toEqual({
     name: "album",
     label: "Lover · Audio",
     total: "1 / 5",
-    marks: [true, false],
+    marks: [true, false, false, false, false],
     points: "200 pts",
     pill: "New record! 🎉",
   })
+})
+
+test("a whole album tells if it was completed, without a mark for each song", () => {
+  const play = (list) => getGameStory({ ...game, answers: list, kind: "whole" })
+  expect(play(answers)).toMatchObject({ total: "1 / 2", pill: null })
+  const story = play([answer(true), answer(true)])
+  expect(story).toMatchObject({ total: "2 / 2", unit: "the whole album" })
+  expect(story.pill).toMatch("completed")
+  expect(story.marks).toBeUndefined()
 })
 
 test("survival tells the songs in a row", () => {
