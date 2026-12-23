@@ -35,6 +35,7 @@ function fakeFetch(input) {
       trackId,
       trackName,
       previewUrl: `https://example.com/${trackId}.m4a`,
+      trackViewUrl: `https://music.apple.com/us/album/1?i=${trackId}`,
     }))
     return Promise.resolve(json({ results: [{ kind: undefined }, ...results] }))
   }
@@ -107,6 +108,8 @@ test("plays a whole game without repeating songs", async () => {
   expect(new Set(asked).size).toBe(ROUNDS)
   expect(asked).not.toContain("Three")
   screen.getByText("4 / 5")
+  // To listen to the ones that were played
+  expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual(asked)
 
   await userEvent.click(screen.getByRole("button", { name: "Start again" }))
   screen.getByText("Choose your favorite album")
@@ -216,6 +219,10 @@ test("plays the daily challenge once, across visits", async () => {
   await user.click(screen.getByRole("button", { name: "Next song" }))
   asked.push(await play())
 
+  // The link doesn't give the song away until it's answered
+  const getLink = () => screen.getByRole("link", { name: /Apple Music/ }).href
+  expect(getLink()).toContain(`?i=${TITLES.indexOf(asked[1])}`)
+
   // Reloading goes on with the third song
   await visit(/Continue 2\/5/)
   for (let round = 3; round <= ROUNDS; round++) {
@@ -226,6 +233,7 @@ test("plays the daily challenge once, across visits", async () => {
   expect(new Set(asked).size).toBe(ROUNDS)
 
   await visit(/5\/5 · 3,000 pts/)
+  expect(screen.getAllByRole("link")).toHaveLength(ROUNDS)
   screen.getByText("✅✅✅✅✅")
   expect(screen.getByText("Days in a row").nextSibling.textContent).toBe("1")
   await user.click(screen.getByRole("button", { name: "Copy as text" }))
@@ -346,7 +354,7 @@ test("a friend gets the same songs with the link of a duel", async () => {
 
     cleanup()
     localStorage.clear()
-    history.replaceState(null, "", new URL(text.split("\n").at(-1)).search)
+    history.replaceState(null, "", new URL(text.split("\n").at(-1)).pathname)
     render(<App />)
     screen.getByText("You have a duel!")
     screen.getByText("1,650")
@@ -360,7 +368,7 @@ test("a friend gets the same songs with the link of a duel", async () => {
     await user.click(screen.getByRole("button", { name: "Play something else" }))
     await screen.findAllByRole("button", { name: /Album/ })
     expect(screen.queryByRole("img", { name: /Best score/ })).toBeNull()
-    expect(location.search).toBe("")
+    expect(location.pathname).toBe("/")
   } finally {
     vi.unstubAllGlobals()
     history.replaceState(null, "", "/")

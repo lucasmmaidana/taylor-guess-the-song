@@ -10,33 +10,35 @@ function Invite({ album, duel, onAccept, onExit }) {
 
   return (
     <div className="over main-container">
-      <div>
-        <ExitButton onClick={onExit} />
-        <header>
-          <AlbumChip album={album} />
-        </header>
-        <h1>You have a duel!</h1>
-        <h2>The same {ROUNDS} songs your friend got. Can you beat them?</h2>
-        <dl className="results">
-          <div>
-            <dt>Guess by</dt>
-            <dd>{getModeLabel(duel.mode)}</dd>
-          </div>
-          <div>
-            <dt>Friend's songs</dt>
-            <dd>
-              {correctCount} / {ROUNDS}
-            </dd>
-          </div>
-          <div>
-            <dt>Friend's score</dt>
-            <dd>{formatPoints(score)}</dd>
-          </div>
-        </dl>
+      <div className="screen">
+        <div>
+          <ExitButton onClick={onExit} />
+          <header>
+            <AlbumChip album={album} />
+          </header>
+          <h1>You have a duel!</h1>
+          <h2>The same {ROUNDS} songs your friend got. Can you beat them?</h2>
+          <dl className="results">
+            <div>
+              <dt>Guess by</dt>
+              <dd>{getModeLabel(duel.mode)}</dd>
+            </div>
+            <div>
+              <dt>Friend's songs</dt>
+              <dd>
+                {correctCount} / {ROUNDS}
+              </dd>
+            </div>
+            <div>
+              <dt>Friend's score</dt>
+              <dd>{formatPoints(score)}</dd>
+            </div>
+          </dl>
+        </div>
+        <button className="button-primary" onClick={onAccept}>
+          Accept the duel
+        </button>
       </div>
-      <button className="button-primary" onClick={onAccept}>
-        Accept the duel
-      </button>
     </div>
   )
 }

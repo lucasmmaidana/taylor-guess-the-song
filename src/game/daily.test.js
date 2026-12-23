@@ -37,4 +37,7 @@ test("saves and loads, ignoring broken data", () => {
   expect(loadDaily()).toEqual(daily)
   saveDaily({ ...daily, audio: { date: DAILY_START, answers: [{ ...answers[0], points: "1" }] }, other: 1 })
   expect(loadDaily()).toEqual(daily)
+  const url = "javascript:alert(1)"
+  saveDaily({ ...daily, audio: { date: DAILY_START, answers: [{ ...answers[0], url }] } })
+  expect(loadDaily()).toEqual(daily)
 })

@@ -22,7 +22,7 @@ export function useGame() {
       daily: loadDaily(),
       days: loadDays(),
       // The page is also rendered when it's built
-      duel: typeof window === "undefined" ? null : parseDuel(location.search),
+      duel: typeof window === "undefined" ? null : parseDuel(location),
     })
   )
   const queueRef = useRef(null)
@@ -104,7 +104,7 @@ export function useGame() {
   function exit() {
     queueRef.current = null
     // Reloading the page doesn't go back to the duel
-    if (state.duel) history.replaceState(null, "", location.pathname)
+    if (state.duel) history.replaceState(null, "", "/")
     dispatch({ type: "exited" })
   }
 

@@ -3,7 +3,7 @@ import {
   MAX_POINTS,
   MIN_POINTS,
   SLOWEST_SECONDS,
-} from "../config"
+} from "../config.js"
 
 /* What every song was worth before the speed counted */
 const OLD_POINTS = 100

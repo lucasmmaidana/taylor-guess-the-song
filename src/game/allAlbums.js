@@ -1,4 +1,4 @@
-import { ALL_ALBUMS_NAME } from "../config"
+import { ALL_ALBUMS_NAME } from "../config.js"
 
 const TILES = 4
 

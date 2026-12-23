@@ -7,11 +7,13 @@ import {
 } from "../config"
 import AlbumCard from "../components/AlbumCard"
 import AlbumPlaceholder from "../components/AlbumPlaceholder"
+import AppleMusicLink from "../components/AppleMusicLink"
 import DailyButton from "../components/DailyButton"
 import DayStreak from "../components/DayStreak"
 import ErrorMessage from "../components/ErrorMessage"
 import ModePicker from "../components/ModePicker"
 import { createAllAlbums } from "../game/allAlbums"
+import { ARTIST_URL } from "../game/appleMusic"
 import { recordKey } from "../game/score"
 
 function Home({
@@ -40,8 +42,10 @@ function Home({
         <h2>Let's find out!</h2>
       </header>
       <main>
-        <h3>Guess by</h3>
-        <ModePicker value={mode} onChange={onModeChange} />
+        <div className="mode-title">
+          <h3>Guess by</h3>
+          <ModePicker value={mode} onChange={onModeChange} />
+        </div>
         <div className="daily-title">
           <h3>Daily challenge</h3>
           <DayStreak days={days} />
@@ -77,6 +81,12 @@ function Home({
           answer, the more points you get. Play one of her {ALBUMS.length} albums
           or all of them at once, and come back every day for a new challenge
           with the same songs for everybody.
+        </p>
+        <p>
+          Covers and previews provided courtesy of iTunes.{" "}
+          <AppleMusicLink href={ARTIST_URL}>
+            Listen to {ARTIST} on Apple Music
+          </AppleMusicLink>
         </p>
       </footer>
     </div>

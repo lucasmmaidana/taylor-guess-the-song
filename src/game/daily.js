@@ -1,7 +1,8 @@
-import { ALBUMS, ARTIST, DAILY_START, MODES, ROUNDS } from "../config"
-import { createAllAlbums } from "./allAlbums"
-import { formatPoints, summarize } from "./score"
-import { load, save } from "./storage"
+import { ALBUMS, ARTIST, DAILY_START, MODES, ROUNDS } from "../config.js"
+import { createAllAlbums } from "./allAlbums.js"
+import { isStoreUrl } from "./appleMusic.js"
+import { formatPoints, summarize } from "./score.js"
+import { load, save } from "./storage.js"
 
 /* The player's own date, as "2026-12-31": the challenge changes at midnight */
 export function getToday(now = new Date()) {
@@ -32,7 +33,8 @@ const isAnswer = (answer) =>
   typeof answer?.title === "string" &&
   typeof answer.isCorrect === "boolean" &&
   // The first ones didn't have them
-  (answer.points === undefined || Number.isInteger(answer.points))
+  (answer.points === undefined || Number.isInteger(answer.points)) &&
+  (answer.url === undefined || isStoreUrl(answer.url))
 
 export function loadDaily() {
   const saved = load("daily")
