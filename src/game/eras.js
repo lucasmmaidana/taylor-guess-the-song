@@ -1,5 +1,5 @@
-import { ALBUMS, OPTIONS_PER_ROUND } from "../config"
-import { randomInt, shuffle } from "./random"
+import { ALBUMS, OPTIONS_PER_ROUND } from "../config.js"
+import { randomInt, shuffle } from "./random.js"
 
 const RECORDED_AGAIN = " (Taylor's Version)"
 

@@ -207,7 +207,7 @@ function Actions({ game, albums }) {
   const hasWhole = kind === "album" && album.id !== "all"
   const isHalfway = Boolean(game.progress[getProgressKey(mode, album)])
   // The link of a duel only has songs to guess by their title
-  const canChallenge = !["eras", "covers", "verses", "theme"].includes(kind)
+  const canChallenge = !["covers", "verses", "theme"].includes(kind)
   const startAgain = {
     survival: () => game.startSurvival(albums, mode),
     extreme: () => game.startExtreme(albums),

@@ -6,17 +6,17 @@ import {
   MAX_POINTS,
   MIN_POINTS,
   MODES,
-  ROUNDS,
 } from "../config.js"
 import {
   createAllAlbums,
+  createErasAlbum,
   createExtremeAlbum,
   createSurvivalAlbum,
 } from "./allAlbums.js"
 import { getModeLabel, toMarks } from "./daily.js"
 import { randomInt } from "./random.js"
 import { formatPoints, summarize } from "./score.js"
-import { getSeededSurprises } from "./surprises.js"
+import { getBaseCount, getSeededSurprises } from "./surprises.js"
 
 const PATH = "/duel/"
 
@@ -27,7 +27,8 @@ export const createSeed = () => randomInt(36 ** 6).toString(36)
    songs and compare the points, as
    "<mode>.<album>.<seed>.<song>-<points>.<song>-<points>..."
    In survival the songs come from the seed, until the first miss:
-   "<mode>.survival.<seed>.<songs guessed>-<score>" */
+   "<mode>.survival.<seed>.<songs guessed>-<score>"
+   The one of the Eras Tour has the song of each era, and the surprise ones */
 export function getDuelCode({ mode, albumId, seed, rival, survival }) {
   if (survival) {
     const { correctCount, score } = survival
@@ -78,13 +79,14 @@ export function parseDuel({ pathname, search }) {
   const isExtreme = albumId === "extreme" && mode === "audio"
   // The link doesn't say which songs are a surprise, but the seed does. The first
   // links didn't have any
+  const count = getBaseCount(albumId)
   const surprises =
-    songs.length > ROUNDS ? getSeededSurprises(albumId, seed) : []
+    songs.length > count ? getSeededSurprises(albumId, seed) : []
   const isValid =
-    (albumId === "all" ||
+    (["all", "eras"].includes(albumId) ||
       isExtreme ||
       ALBUMS.some(({ id }) => String(id) === albumId)) &&
-    rival.length === ROUNDS + surprises.length &&
+    rival.length === count + surprises.length &&
     rival.every(Boolean) &&
     new Set(rival.map(({ id }) => id)).size === rival.length
   if (!isValid) return null
@@ -96,6 +98,7 @@ export function parseDuel({ pathname, search }) {
 export function getDuelAlbum({ albumId }, albums) {
   if (albumId === "survival") return createSurvivalAlbum(albums)
   if (albumId === "extreme") return createExtremeAlbum(albums)
+  if (albumId === "eras") return createErasAlbum(albums)
   if (albumId === "all") {
     return {
       ...(albums.length > 0 && createAllAlbums(albums)),
@@ -107,6 +110,10 @@ export function getDuelAlbum({ albumId }, albums) {
   const isAlbum = ({ id }) => String(id) === albumId
   return albums.find(isAlbum) ?? ALBUMS.find(isAlbum)
 }
+
+/* What everybody has to guess: "5 Taylor Swift songs" */
+export const getDuelSize = (albumId) =>
+  `${getBaseCount(albumId)} ${ARTIST} ${albumId === "eras" ? "eras" : "songs"}`
 
 export function getChallengeText({ origin, mode, album, seed, answers }) {
   const { correctCount, score } = summarize(answers)
@@ -121,7 +128,7 @@ export function getChallengeText({ origin, mode, album, seed, answers }) {
   return [
     isSurvival
       ? `I got a streak of ${correctCount} ${ARTIST} ${correctCount === 1 ? "song" : "songs"} and ${points}. Can you last longer?`
-      : `I guessed ${correctCount}/${ROUNDS} ${ARTIST} songs and got ${points}. Can you beat me?`,
+      : `I guessed ${correctCount}/${getDuelSize(album.id)} and got ${points}. Can you beat me?`,
     `${album.name} · ${getModeLabel(mode)}`,
     origin + PATH + code,
   ].join("\n")

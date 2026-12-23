@@ -30,7 +30,10 @@ import {
 } from "../game/misses"
 import { getProgressKey, loadProgress, saveProgress } from "../game/progress"
 import { createThemeAlbum } from "../game/themes"
-import { addSurprises, getSeededSurprises } from "../game/surprises"
+import {
+  addSurprises,
+  getSeededSurprises,
+} from "../game/surprises"
 import { createQuestionQueue } from "../game/questions"
 import { loadRecords, saveRecords } from "../game/records"
 import { createInitialState, gameReducer, isLastRound } from "../game/reducer"
@@ -146,9 +149,11 @@ export function useGame() {
 
   function startEras(albums, mode) {
     const album = createErasAlbum(albums)
-    const { stages, surprises } = addSurprises(ERA_STAGES)
+    const seed = createSeed()
+    const surprises = getSeededSurprises(album.id, seed)
+    const stages = addSurprises(ERA_STAGES, surprises)
     play(
-      { album, mode, kind: "eras", rounds: stages.length, surprises },
+      { album, mode, kind: "eras", rounds: stages.length, seed, surprises },
       { stages }
     )
   }
@@ -194,13 +199,19 @@ export function useGame() {
       play({ album, mode, kind: "survival", rounds: Infinity, seed, duel })
     } else {
       const songIds = rival.map(({ id }) => id)
-      const kind = album.id === "extreme" ? "extreme" : "album"
+      const kind = ["extreme", "eras"].includes(album.id) ? album.id : "album"
       const surprises = rival.flatMap(({ isSurprise }, i) =>
         isSurprise ? [i] : []
       )
       play(
         { album, mode, kind, rounds: rival.length, seed, duel, surprises },
-        { isFixed: true, songIds }
+        {
+          isFixed: true,
+          songIds,
+          ...(kind === "eras" && {
+            stages: addSurprises(ERA_STAGES, surprises),
+          }),
+        }
       )
     }
   }

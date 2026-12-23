@@ -8,6 +8,8 @@ import { withoutSurprises } from "../src/game/surprises.js"
 const TILE = 84
 const TILE_GAP = 16
 const LEFT = 90
+/* The ones that fit before the cat */
+const MAX_TILES = 7.9
 
 // The same colors as in App.scss
 const COLORS = {
@@ -19,10 +21,13 @@ const COLORS = {
   wrong: ["#fed7d7", "#c53030", CROSS],
 }
 
-function drawAnswer({ isCorrect }, i) {
+/* The twelve of the Eras Tour are smaller, to be in one line */
+function drawAnswer({ isCorrect }, i, { length }) {
   const [background, color, icon] = isCorrect ? COLORS.right : COLORS.wrong
-  const x = LEFT + i * (TILE + TILE_GAP)
-  return `<g transform="translate(${x} 398)">
+  const scale = Math.min(1, MAX_TILES / length)
+  const x = LEFT + i * (TILE + TILE_GAP) * scale
+  const y = 398 + (TILE * (1 - scale)) / 2
+  return `<g transform="translate(${x} ${y}) scale(${scale})">
     <rect width="${TILE}" height="${TILE}" rx="20" fill="${background}"/>
     <path transform="translate(15 15) scale(2.7)" fill="${color}" fill-rule="evenodd" d="${icon}"/>
   </g>`

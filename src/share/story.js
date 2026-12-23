@@ -3,8 +3,8 @@ import { BRACELETS, getBeads, getBracelets } from "../game/bracelets"
 import { getDailyNumber, getModeLabel } from "../game/daily"
 import { ERAS, getEraResults } from "../game/eras"
 import { compareDuel, getDuelMargin, getRivalTotals } from "../game/duel"
+import { getBaseCount, withoutSurprises } from "../game/surprises"
 import { formatPoints, summarize } from "../game/score"
-import { withoutSurprises } from "../game/surprises"
 
 const toMarks = (answers) =>
   withoutSurprises(answers).map(({ isCorrect }) => isCorrect)
@@ -32,7 +32,12 @@ function getDuelStory({ album, answers, duel }) {
     isWinner,
     total: isSurvival ? `${correctCount}` : formatPoints(score),
     unit: isSurvival ? "in a row" : "points",
-    ...(isSurvival ? { points: toPoints(score) } : { marks: toMarks(list) }),
+    // The second line
+    ...(isSurvival
+      ? { points: toPoints(score) }
+      : duel.albumId === "eras"
+        ? { points: `${correctCount} / ${getBaseCount("eras")} eras` }
+        : { marks: toMarks(list) }),
   })
   const winner = difference > 0 ? "I won! 🏆" : "My friend won!"
   return {
