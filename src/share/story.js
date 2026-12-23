@@ -51,7 +51,7 @@ export function getGameStory(game) {
   const { correctCount, score } = summarize(answers)
   const isSurvival = kind === "survival"
   return {
-    name: isSurvival ? "survival" : "album",
+    name: kind,
     label: `${album.name} · ${getModeLabel(mode)}`,
     total: isSurvival ? `${correctCount}` : `${correctCount} / ${ROUNDS}`,
     ...(isSurvival ? { unit: "in a row" } : { marks: toMarks(answers) }),

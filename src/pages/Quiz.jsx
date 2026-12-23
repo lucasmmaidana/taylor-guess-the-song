@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react"
-import { NEXT_SONG_SECONDS } from "../config"
+import {
+  EXTREME_SECONDS,
+  MAX_UNLOCKS,
+  NEXT_SONG_SECONDS,
+  UNLOCK_SECONDS,
+} from "../config"
 import AlbumChip from "../components/AlbumChip"
 import AppleMusicBadge from "../components/AppleMusicBadge"
 import Clue from "../components/Clue"
@@ -8,6 +13,7 @@ import ExitButton from "../components/ExitButton"
 import Option from "../components/Option"
 import RoundCounter from "../components/RoundCounter"
 import ScoreBoard from "../components/ScoreBoard"
+import UnlockButton from "../components/UnlockButton"
 import { ARTIST_URL } from "../game/appleMusic"
 import { isLastRound } from "../game/reducer"
 import { formatPoints } from "../game/score"
@@ -28,8 +34,12 @@ function getOptionState(option, { selected, question }, isBlocked) {
   return option === selected ? "incorrect" : "disabled"
 }
 
+const getExtremeSeconds = (unlocks) =>
+  EXTREME_SECONDS + UNLOCK_SECONDS * unlocks
+
 function Quiz({ game }) {
-  const { album, mode, question, round, selected, status } = game
+  const { album, mode, question, round, selected, status, unlocks } = game
+  const isExtreme = game.kind === "extreme"
   const isAnswered = selected !== null
   const stopwatch = useStopwatch(question)
   // The question whose song has already sounded, or never will
@@ -81,9 +91,23 @@ function Quiz({ game }) {
           <Clue
             mode={mode}
             clue={question?.clue}
+            player={
+              isExtreme && {
+                clipSeconds: getExtremeSeconds(unlocks),
+                maxSeconds: getExtremeSeconds(MAX_UNLOCKS),
+              }
+            }
             onStart={handleStart}
             onUnavailable={() => setHeardQuestion(question)}
-          />
+          >
+            {isExtreme && (
+              <UnlockButton
+                unlocks={unlocks}
+                disabled={isAnswered || isBlocked}
+                onUnlock={game.unlock}
+              />
+            )}
+          </Clue>
         )}
         <div className="credit">
           {mode === "audio" && <span>Provided courtesy of iTunes</span>}

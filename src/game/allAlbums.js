@@ -33,5 +33,8 @@ export const createDailyAlbum = (albums) =>
 export const createSurvivalAlbum = (albums) =>
   createMix("survival", "Survival", albums)
 
+export const createExtremeAlbum = (albums) =>
+  createMix("extreme", "Extreme", albums)
+
 export const createPracticeAlbum = (albums) =>
   createMix("practice", "Practice", albums)

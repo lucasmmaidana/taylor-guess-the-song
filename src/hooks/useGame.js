@@ -4,6 +4,7 @@ import { fetchSongs } from "../api/itunes"
 import { getClue } from "../game/clues"
 import {
   createDailyAlbum,
+  createExtremeAlbum,
   createPracticeAlbum,
   createSurvivalAlbum,
 } from "../game/allAlbums"
@@ -88,6 +89,16 @@ export function useGame() {
     })
   }
 
+  /* It's about what is heard, whatever mode is chosen */
+  function startExtreme(albums) {
+    play({
+      album: createExtremeAlbum(albums),
+      mode: "audio",
+      kind: "extreme",
+      seed: createSeed(),
+    })
+  }
+
   function startPractice(albums, mode) {
     const count = getMisses(state.misses, mode).length
     play(
@@ -108,7 +119,8 @@ export function useGame() {
       play({ album, mode, kind: "survival", rounds: Infinity, seed, duel })
     } else {
       const songIds = rival.map(({ id }) => id)
-      play({ album, mode, seed, duel }, { isFixed: true, songIds })
+      const kind = album.id === "extreme" ? "extreme" : "album"
+      play({ album, mode, kind, seed, duel }, { isFixed: true, songIds })
     }
   }
 
@@ -144,6 +156,10 @@ export function useGame() {
     dispatch({ type: "answered", option, seconds })
   }
 
+  function unlock() {
+    dispatch({ type: "unlocked" })
+  }
+
   function exit() {
     queueRef.current = null
     // Reloading the page doesn't go back to the duel
@@ -157,7 +173,9 @@ export function useGame() {
     startDaily,
     startDuel,
     startSurvival,
+    startExtreme,
     startPractice,
+    unlock,
     retry,
     nextRound,
     answer,

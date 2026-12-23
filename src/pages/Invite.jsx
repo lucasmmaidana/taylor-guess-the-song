@@ -8,6 +8,7 @@ import { formatPoints } from "../game/score"
 /* What is shown when the link of a duel is opened */
 function Invite({ album, duel, onAccept, onExit }) {
   const { correctCount, score } = getRivalTotals(duel)
+  const isExtreme = duel.albumId === "extreme"
 
   return (
     <div className="over main-container">
@@ -21,7 +22,7 @@ function Invite({ album, duel, onAccept, onExit }) {
           <h2>
             {duel.survival
               ? "The same songs your friend got, until you miss one. Can you last longer?"
-              : `The same ${ROUNDS} songs your friend got. Can you beat them?`}
+              : `The same ${ROUNDS} songs your friend got${isExtreme ? ", starting with 1 second of each" : ""}. Can you beat them?`}
           </h2>
           <dl className="results">
             <div>

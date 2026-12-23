@@ -125,3 +125,15 @@ test("tells how much the winner won by", () => {
   expect(margin({ survival }, 200, 0)).toBe("By 1 song")
   expect(margin({ survival }, 200, 100, 0)).toBe("By 200 points")
 })
+
+test("a duel of extreme is always by audio", () => {
+  const extreme = getDuelAlbum({ albumId: "extreme" }, [])
+  expect(extreme.albumIds).toHaveLength(ALBUMS.length)
+  const getPath = (mode) =>
+    `/duel/${getDuelCode({ mode, albumId: "extreme", seed: "k3j9", rival: answers })}`
+  expect(parseDuel({ pathname: getPath("audio") })).toMatchObject({
+    albumId: "extreme",
+    rival: answers,
+  })
+  expect(parseDuel({ pathname: getPath("lyrics"), search: "" })).toBeNull()
+})

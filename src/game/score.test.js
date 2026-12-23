@@ -1,6 +1,28 @@
 import { expect, test } from "vitest"
-import { MAX_POINTS, MIN_POINTS, SLOWEST_SECONDS } from "../config"
-import { getSpeedPoints, summarize } from "./score"
+import {
+  MAX_POINTS,
+  MAX_UNLOCKS,
+  MIN_POINTS,
+  SLOWEST_SECONDS,
+  UNLOCK_COST,
+} from "../config"
+import { getExtremePoints, getSpeedPoints, summarize } from "./score"
+
+test("in extreme unlocking always costs points, also after a while", () => {
+  expect(getExtremePoints(0, 0)).toBe(MAX_POINTS)
+  expect(getExtremePoints(0, 1)).toBe(MAX_POINTS - UNLOCK_COST)
+  for (const seconds of [0, SLOWEST_SECONDS / 2, SLOWEST_SECONDS * 9]) {
+    for (let unlocks = 0; unlocks < MAX_UNLOCKS; unlocks++) {
+      expect(getExtremePoints(seconds, unlocks + 1)).toBeLessThan(
+        getExtremePoints(seconds, unlocks)
+      )
+    }
+  }
+  // The links of the duels take no less than this
+  expect(getExtremePoints(SLOWEST_SECONDS, MAX_UNLOCKS)).toBeGreaterThanOrEqual(
+    MIN_POINTS
+  )
+})
 
 test("the points go down with the time, up to a limit", () => {
   expect(getSpeedPoints(0)).toBe(MAX_POINTS)

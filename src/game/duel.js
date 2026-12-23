@@ -8,7 +8,11 @@ import {
   MODES,
   ROUNDS,
 } from "../config.js"
-import { createAllAlbums, createSurvivalAlbum } from "./allAlbums.js"
+import {
+  createAllAlbums,
+  createExtremeAlbum,
+  createSurvivalAlbum,
+} from "./allAlbums.js"
 import { getModeLabel, toMarks } from "./daily.js"
 import { randomInt } from "./random.js"
 import { formatPoints, summarize } from "./score.js"
@@ -70,8 +74,11 @@ export function parseDuel({ pathname, search }) {
     return survival && { mode, albumId, seed, survival }
   }
   const rival = songs.map(parseAnswer)
+  const isExtreme = albumId === "extreme" && mode === "audio"
   const isValid =
-    (albumId === "all" || ALBUMS.some(({ id }) => String(id) === albumId)) &&
+    (albumId === "all" ||
+      isExtreme ||
+      ALBUMS.some(({ id }) => String(id) === albumId)) &&
     rival.length === ROUNDS &&
     rival.every(Boolean) &&
     new Set(rival.map(({ id }) => id)).size === ROUNDS
@@ -81,6 +88,7 @@ export function parseDuel({ pathname, search }) {
 /* The covers may still be loading */
 export function getDuelAlbum({ albumId }, albums) {
   if (albumId === "survival") return createSurvivalAlbum(albums)
+  if (albumId === "extreme") return createExtremeAlbum(albums)
   if (albumId === "all") {
     return {
       ...(albums.length > 0 && createAllAlbums(albums)),

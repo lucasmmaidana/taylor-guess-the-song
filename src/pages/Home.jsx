@@ -3,8 +3,10 @@ import {
   ALL_ALBUMS_NAME,
   ARTIST,
   CLIP_SECONDS,
+  EXTREME_SECONDS,
   HITS_TO_LEARN,
   OPTIONS_PER_ROUND,
+  UNLOCK_SECONDS,
 } from "../config"
 import AlbumCard from "../components/AlbumCard"
 import AlbumPlaceholder from "../components/AlbumPlaceholder"
@@ -28,6 +30,7 @@ function Home({
   misses,
   onDaily,
   onSurvival,
+  onExtreme,
   onPractice,
   onModeChange,
   onSelect,
@@ -61,6 +64,7 @@ function Home({
           records={records}
           onDaily={onDaily}
           onSurvival={onSurvival}
+          onExtreme={onExtreme}
           onPractice={onPractice}
         />
         <h3>Choose your favorite album</h3>
@@ -95,9 +99,10 @@ function Home({
           with the same songs for everybody.
         </p>
         <p>
-          Survival goes on until you miss a song. Practice has the ones you
-          missed in any game, until you get each one right {HITS_TO_LEARN}{" "}
-          times.
+          Survival goes on until you miss a song. Extreme starts with{" "}
+          {EXTREME_SECONDS} second of each one: you can unlock {UNLOCK_SECONDS}{" "}
+          more at a time, for fewer points. Practice has the ones you missed in
+          any game, until you get each one right {HITS_TO_LEARN} times.
         </p>
         <p>Covers and previews provided courtesy of iTunes.</p>
         <AppleMusicBadge href={ARTIST_URL} />

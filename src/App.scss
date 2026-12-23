@@ -283,25 +283,32 @@ img {
 }
 
 .challenges {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  /* Two in a row on a phone, or one if the text is very big */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(6em, 40%)), 1fr));
   gap: 0.6em;
   margin-bottom: 1.2em;
+  @media (min-width: 38em) {
+    grid-template-columns: repeat(4, 1fr);
+  }
 
   button {
-    display: flex;
-    flex-flow: column;
-    /* The three in a row on a phone */
-    flex: 1 1 4.6em;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: min(0.5em, 1.5vw);
     align-items: center;
-    padding: 0.35rem 0.2rem 0.4rem;
+    padding: 0.4rem min(0.6rem, 2vw);
+    @media (min-width: 38em) {
+      column-gap: 0.3em;
+      padding-inline: 0.4rem;
+    }
     border: 0;
     border-radius: 15px;
     font: inherit;
     font-size: 0.9em;
     font-weight: 600;
     line-height: 1.35;
-    text-align: center;
+    text-align: left;
     color: var(--purple-700);
     background: #ffffff;
     box-shadow: 0px 5px 16px var(--purple-100);
@@ -321,9 +328,12 @@ img {
       }
     }
   }
+  /* Next to both lines */
   img {
-    width: 2em;
-    height: 2em;
+    grid-row: span 2;
+    width: 2.1em;
+    max-width: none;
+    height: 2.1em;
   }
   button:disabled img {
     opacity: 0.5;
@@ -690,17 +700,53 @@ img {
     flex-grow: 1;
     height: 0.5rem;
     border-radius: 0.25rem;
+    display: grid;
     overflow: hidden;
-    background: #ffffff;
+    /* The part that is still locked */
+    background: var(--purple-200);
   }
-  .bar {
-    height: 100%;
-    background-color: var(--purple-500);
+  .bar,
+  .unlocked {
+    grid-area: 1 / 1;
+    background: var(--purple-500);
     transform-origin: left;
+  }
+  .unlocked {
+    background: #ffffff;
+    transition: transform 0.25s var(--ease-out);
   }
   /* Follows the song, but goes back to the start at once */
   .is-playing .bar {
     transition: transform 0.25s linear;
+  }
+}
+
+.unlock-button {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1em;
+  width: 100%;
+  margin-top: 1.2rem;
+  padding: 0.6rem 1rem;
+  border: 0;
+  border-radius: 15px;
+  font: 600 1rem/1.5 "Poppins", "Poppins Fallback", sans-serif;
+  text-align: left;
+  color: var(--purple-700);
+  background: #ffffff;
+  transition: transform 0.15s var(--ease-out);
+
+  .status {
+    color: var(--purple-500);
+    font-variant-numeric: tabular-nums;
+  }
+  &:disabled {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--purple-200);
+  }
+  &:enabled:active {
+    transform: scale(0.97);
   }
 }
 

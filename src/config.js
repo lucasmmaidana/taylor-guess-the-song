@@ -16,6 +16,13 @@ export const MIN_POINTS = 20
 export const SLOWEST_SECONDS = 10
 export const MAX_MULTIPLIER = 5
 
+/* Extreme starts with the first seconds of a song, and more can be unlocked a
+   few times. The most a song gives goes down by UNLOCK_COST each time */
+export const EXTREME_SECONDS = 1
+export const UNLOCK_SECONDS = 2
+export const MAX_UNLOCKS = 4
+export const UNLOCK_COST = 40
+
 /* The first one is selected at the start */
 export const MODES = [
   { id: "audio", label: "Audio" },

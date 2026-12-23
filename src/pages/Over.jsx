@@ -48,10 +48,11 @@ function getResults(game) {
       [isNewRecord ? "New record! 🎉" : "Your record", `${record} in a row`],
     ]
   }
+  const recordLabel = game.kind === "extreme" ? "Your record" : "Album record"
   return [
     ["Score", formatPoints(score)],
     [
-      isNewRecord ? "New record! 🎉" : "Album record",
+      isNewRecord ? "New record! 🎉" : recordLabel,
       formatPoints(record),
     ],
     ["Best streak", records.bestStreak],
@@ -152,12 +153,13 @@ function Actions({ game, albums }) {
     )
   }
   const isSurvival = kind === "survival"
+  const startAgain = {
+    survival: () => game.startSurvival(albums, mode),
+    extreme: () => game.startExtreme(albums),
+  }
   return (
     <div className="share-result">
-      <button
-        className="button-primary"
-        onClick={isSurvival ? () => game.startSurvival(albums, mode) : exit}
-      >
+      <button className="button-primary" onClick={startAgain[kind] ?? exit}>
         Start again
       </button>
       {/* There is nothing to beat if the first song was missed */}
