@@ -20,6 +20,9 @@ The daily challenge has the same five songs for everybody, one set for each mode
 ### Duels
 At the end of a game, "Challenge a friend" makes a link with the same five songs and the points of each one. There is no server: the friend sees both results, and can send them back as a text. Both scores start without a streak.
 
+### Apple's terms
+Previews and covers can be used to promote the music, not as entertainment on their own: they have to be next to a link to it, previews need the credit "Provided courtesy of iTunes" and can't be saved. See "Legal" in the [documentation](https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/iTuneSearchAPI/index.html).
+
 ### Score
 Each correct song gives from 200 points, if it's answered at once, to 20, after 10 seconds. The time counts from when the lyrics are shown or the song starts to sound. The points are multiplied by the current streak, up to ×5. The streak goes on from one game to the next, and ends with a wrong answer or by leaving a question unanswered. The best streak, and the best score of each album and mode, are saved in the browser.
 

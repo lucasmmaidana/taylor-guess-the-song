@@ -1,5 +1,6 @@
 import { ALBUMS, ARTIST, DAILY_START, MODES, ROUNDS } from "../config"
 import { createAllAlbums } from "./allAlbums"
+import { isStoreUrl } from "./appleMusic"
 import { formatPoints, summarize } from "./score"
 import { load, save } from "./storage"
 
@@ -32,7 +33,8 @@ const isAnswer = (answer) =>
   typeof answer?.title === "string" &&
   typeof answer.isCorrect === "boolean" &&
   // The first ones didn't have them
-  (answer.points === undefined || Number.isInteger(answer.points))
+  (answer.points === undefined || Number.isInteger(answer.points)) &&
+  (answer.url === undefined || isStoreUrl(answer.url))
 
 export function loadDaily() {
   const saved = load("daily")

@@ -7,6 +7,7 @@ function createQuestion(song, songs, clue, random) {
   const others = shuffle(songs.filter(({ id }) => id !== song.id), random)
   return {
     id: song.id,
+    url: song.url,
     answer: song.title,
     options: shuffle(
       [song, ...others.slice(0, OPTIONS_PER_ROUND - 1)],

@@ -196,6 +196,44 @@ img {
   }
 }
 
+.apple-music-link {
+  font-weight: 600;
+  color: var(--purple-500);
+  text-underline-offset: 0.2em;
+  touch-action: manipulation;
+
+  &:focus-visible {
+    outline: 3px solid var(--purple-300);
+    outline-offset: 3px;
+  }
+  @include hover {
+    color: var(--purple-700);
+  }
+}
+.credit {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1em;
+  margin: 1em 0;
+  font-size: 0.8em;
+  color: var(--purple-800);
+}
+.song-list {
+  margin-top: 1em;
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: flex;
+    gap: 0.6em;
+    padding: 0.5em 0;
+    overflow-wrap: anywhere;
+  }
+}
+
 .home footer {
   margin-top: 4em;
   line-height: 1.6;
@@ -722,11 +760,20 @@ img {
 }
 
 /* Over */
-.over.main-container {
-  display: flex;
-  flex-flow: column;
-  justify-content: space-between;
-  @include fill-screen;
+.over {
+  .screen {
+    display: flex;
+    flex-flow: column;
+    justify-content: space-between;
+    /* Without the space around it. The list of songs shows up below */
+    min-height: calc(100svh - 9em - env(safe-area-inset-top, 0px));
+    min-height: calc(100dvh - 9em - env(safe-area-inset-top, 0px));
+
+    &:only-child {
+      min-height: calc(100svh - 5em - env(safe-area-inset-top, 0px));
+      min-height: calc(100dvh - 5em - env(safe-area-inset-top, 0px));
+    }
+  }
 
   header {
     display: flex;

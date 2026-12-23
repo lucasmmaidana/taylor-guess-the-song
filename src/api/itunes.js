@@ -26,6 +26,7 @@ export async function fetchAlbums(ids) {
   const albums = results.map((album) => ({
     id: album.collectionId,
     name: album.collectionName,
+    url: album.collectionViewUrl,
     thumbUrl: artwork(album.artworkUrl100, 100),
     coverUrl: artwork(album.artworkUrl100, 300),
   }))
@@ -45,11 +46,13 @@ export async function fetchSongs(albumIds) {
       albumIds.indexOf(a.collectionId) - albumIds.indexOf(b.collectionId)
   )
   const songs = new Map()
-  for (const { kind, trackId, trackName, previewUrl } of results) {
+  for (const song of results) {
+    const { kind, trackId, trackName, previewUrl, trackViewUrl } = song
     if (kind !== "song") continue
     const title = cleanTitle(trackName)
     const key = titleKey(title)
-    if (!songs.has(key)) songs.set(key, { id: trackId, title, previewUrl })
+    if (songs.has(key)) continue
+    songs.set(key, { id: trackId, title, previewUrl, url: trackViewUrl })
   }
   return [...songs.values()]
 }

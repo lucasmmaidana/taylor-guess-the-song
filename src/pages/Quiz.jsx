@@ -1,12 +1,14 @@
 import { useEffect, useEffectEvent, useRef } from "react"
 import { NEXT_SONG_SECONDS, ROUNDS } from "../config"
 import AlbumChip from "../components/AlbumChip"
+import AppleMusicLink from "../components/AppleMusicLink"
 import Clue from "../components/Clue"
 import ErrorMessage from "../components/ErrorMessage"
 import ExitButton from "../components/ExitButton"
 import Option from "../components/Option"
 import RoundCounter from "../components/RoundCounter"
 import ScoreBoard from "../components/ScoreBoard"
+import { ARTIST_URL } from "../game/appleMusic"
 import { formatPoints } from "../game/score"
 import { useStopwatch } from "../hooks/useStopwatch"
 
@@ -65,6 +67,13 @@ function Quiz({ game }) {
         {status !== "error" && (
           <Clue mode={mode} clue={question?.clue} onStart={stopwatch.start} />
         )}
+        <p className="credit">
+          {mode === "audio" && <span>Provided courtesy of iTunes</span>}
+          <AppleMusicLink
+            // Not the song until it's answered
+            href={(isAnswered ? question.url : album.url) ?? ARTIST_URL}
+          />
+        </p>
       </div>
       {status === "error" && (
         <ErrorMessage onRetry={game.retry}>

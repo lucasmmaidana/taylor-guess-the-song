@@ -1,8 +1,10 @@
+import { useEffect } from "react"
 import { ROUNDS } from "../config"
 import AlbumChip from "../components/AlbumChip"
 import ExitButton from "../components/ExitButton"
 import ShareResult from "../components/ShareResult"
 import ShareTextButton from "../components/ShareTextButton"
+import SongList from "../components/SongList"
 import { getDailyAnswers, toMarks } from "../game/daily"
 import { getDayStreak } from "../game/days"
 import {
@@ -102,33 +104,43 @@ function Actions({ game }) {
 }
 
 function Over({ game }) {
-  const { album, correctCount, exit } = game
+  // The last question may have been scrolled down
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" })
+  }, [])
+
+  const { album, answers, correctCount, daily, date, exit, mode } = game
 
   return (
     <div className="over main-container">
-      <div>
-        <ExitButton onClick={exit} />
-        <header>
-          <AlbumChip album={album} />
-        </header>
-        <h1>{getTitle(game)}</h1>
-        <h2>
-          You guessed{" "}
-          <mark>
-            {correctCount} / {ROUNDS}
-          </mark>{" "}
-          songs.
-        </h2>
-        <dl className="results">
-          {getResults(game).map(([label, value]) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
+      <div className="screen">
+        <div>
+          <ExitButton onClick={exit} />
+          <header>
+            <AlbumChip album={album} />
+          </header>
+          <h1>{getTitle(game)}</h1>
+          <h2>
+            You guessed{" "}
+            <mark>
+              {correctCount} / {ROUNDS}
+            </mark>{" "}
+            songs.
+          </h2>
+          <dl className="results">
+            {getResults(game).map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <Actions game={game} />
       </div>
-      <Actions game={game} />
+      <SongList
+        answers={date ? getDailyAnswers(daily, mode, date) : answers}
+      />
     </div>
   )
 }

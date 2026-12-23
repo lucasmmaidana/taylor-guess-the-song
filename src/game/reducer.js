@@ -57,7 +57,7 @@ function saveDailyAnswer(state, isCorrect, points) {
   if (!date) return state
   const answers = [
     ...getDailyAnswers(daily, mode, date),
-    { title: question.answer, isCorrect, points },
+    { title: question.answer, url: question.url, isCorrect, points },
   ]
   return {
     ...state,
@@ -119,7 +119,13 @@ export function gameReducer(state, action) {
         ...saveDailyAnswer(state, isCorrect, speedPoints),
         answers: [
           ...state.answers,
-          { id: state.question.id, isCorrect, points: speedPoints },
+          {
+            id: state.question.id,
+            title: state.question.answer,
+            url: state.question.url,
+            isCorrect,
+            points: speedPoints,
+          },
         ],
       }
       if (!isCorrect) {
