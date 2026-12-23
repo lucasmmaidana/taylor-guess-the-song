@@ -17,8 +17,12 @@ After each answer the next song starts on its own (`NEXT_SONG_SECONDS` in `src/c
 
 The daily challenge has the same five songs for everybody, one set for each mode. It can be played once a day, going on later if it's left halfway, and its result can be shared as a picture for a story or as a text. The days in a row with a finished challenge, in any mode, are counted too.
 
+Survival mixes the songs of every album until the first wrong answer. Its record is how many were guessed in a row.
+
+Practice has the songs that were missed in any game, one list for each mode. A song leaves it after two right answers (`HITS_TO_LEARN`). It gives no record.
+
 ### Duels
-At the end of a game, "Challenge a friend" makes a link with the same five songs and the points of each one. There is no server: the friend sees both results, and can send them back as a text. Both scores start without a streak.
+At the end of a game, "Challenge a friend" makes a link with the same five songs and the points of each one. There is no server: the friend sees both results, and can send them back as a text. Both scores start without a streak. A duel of survival only has the seed that decides the songs: whoever guesses more in a row wins, and the points break a tie.
 
 The link has its own preview, with the points to beat. Two Netlify functions make it, only when a duel is opened or shared: `netlify/edge-functions/duel.js` changes the tags of the page and `netlify/functions/duel-image.js` draws the picture. The modules of `src` that they use need the extension in their imports.
 
@@ -26,7 +30,7 @@ The link has its own preview, with the points to beat. Two Netlify functions mak
 Previews and covers can be used to promote the music, not as entertainment on their own: they have to be next to a link to it, previews need the credit "Provided courtesy of iTunes" and can't be saved. The link is the official badge, which can't be changed: see its [rules](https://marketing.services.apple/apple-music-identity-guidelines). See "Legal" in the [documentation](https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/iTuneSearchAPI/index.html).
 
 ### Score
-Each correct song gives from 200 points, if it's answered at once, to 20, after 10 seconds. The time counts from when the lyrics are shown or the song starts to sound. The points are multiplied by the current streak, up to ×5. The streak goes on from one game to the next, and ends with a wrong answer or by leaving a question unanswered. The best streak, and the best score of each album and mode, are saved in the browser.
+Each correct song gives from 200 points, if it's answered at once, to 20, after 10 seconds. The time counts from when the lyrics are shown or the song starts to sound, and until then the options are blocked. The points are multiplied by the current streak, up to ×5. The streak goes on from one game to the next (challenges, practice and duels have their own), and ends with a wrong answer or by leaving a question unanswered. The best streak, and the best score of each album and mode, are saved in the browser.
 
 ## Scripts
 

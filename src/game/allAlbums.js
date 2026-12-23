@@ -1,4 +1,4 @@
-import { ALL_ALBUMS_NAME } from "../config.js"
+import { ALBUMS, ALL_ALBUMS_NAME } from "../config.js"
 
 const TILES = 4
 
@@ -17,3 +17,21 @@ export const createAllAlbums = (albums) => ({
   thumbUrl: pickTiles(albums, "thumbUrl"),
   coverUrl: pickTiles(albums, "coverUrl"),
 })
+
+/* What the quiz needs to play a game with songs of every album, as if they were
+   one more. The covers may still be loading */
+export const createMix = (id, name, albums) => ({
+  id,
+  albumIds: ALBUMS.map((album) => album.id),
+  name,
+  thumbUrl: albums.length > 0 ? pickTiles(albums, "thumbUrl") : undefined,
+})
+
+export const createDailyAlbum = (albums) =>
+  createMix("daily", "Daily challenge", albums)
+
+export const createSurvivalAlbum = (albums) =>
+  createMix("survival", "Survival", albums)
+
+export const createPracticeAlbum = (albums) =>
+  createMix("practice", "Practice", albums)

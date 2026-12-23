@@ -1,8 +1,10 @@
 function RoundCounter({ current, total }) {
+  const hasTotal = Number.isFinite(total)
+
   return (
-    <div className="round-counter">
+    <div className={`round-counter ${hasTotal ? "" : "endless"}`}>
       <span className="actual">{current}</span>
-      <span className="total">{total}</span>
+      {hasTotal && <span className="total">{total}</span>}
     </div>
   )
 }

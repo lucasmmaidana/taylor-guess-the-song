@@ -45,3 +45,17 @@ test("asks only about the chosen songs, with the same options and clues", async 
   // None is skipped
   await expect(take(1, { ...options, clue: async () => null })).rejects.toThrow()
 })
+
+test("limits the songs, but not the other options, until there are none left", async () => {
+  const isIncluded = ({ id }) => id < 2
+  const [first, second, third] = await take(3, { isIncluded })
+  expect([first.id, second.id].sort()).toEqual([0, 1])
+  expect(first.options).toHaveLength(3)
+  expect(third).toBeNull()
+})
+
+test("goes on for as long as there are songs", async () => {
+  const questions = await take(31, { seed: "a", rounds: Infinity })
+  expect(new Set(questions.slice(0, 30).map(({ id }) => id)).size).toBe(30)
+  expect(questions[30]).toBeNull()
+})

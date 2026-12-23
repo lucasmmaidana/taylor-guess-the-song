@@ -3,6 +3,8 @@ export const ROUNDS = 5
 export const OPTIONS_PER_ROUND = 3
 /* How much of each song is played in audio mode, in seconds (30 at most) */
 export const CLIP_SECONDS = 10
+/* The options are blocked until the song sounds, but no longer than this */
+export const MAX_LOADING_SECONDS = 10
 /* How long the answer is shown before the next song starts on its own */
 export const NEXT_SONG_SECONDS = 4
 
@@ -19,6 +21,9 @@ export const MODES = [
   { id: "audio", label: "Audio" },
   { id: "lyrics", label: "Lyrics" },
 ]
+
+/* A missed song has to be guessed this many times to stop practicing it */
+export const HITS_TO_LEARN = 2
 
 /* The date of the first daily challenge */
 export const DAILY_START = "2026-12-22"

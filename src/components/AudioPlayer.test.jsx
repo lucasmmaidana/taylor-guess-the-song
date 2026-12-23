@@ -16,7 +16,7 @@ beforeEach(() => {
     this.dispatchEvent(new Event("pause"))
   })
   vi.spyOn(HTMLMediaElement.prototype, "load").mockImplementation(() => {})
-  render(<AudioPlayer src="https://example.com/1.m4a" onStart={() => {}} />)
+  render(<AudioPlayer src="https://example.com/1.m4a" onStart={() => {}} onUnavailable={() => {}} />)
   audio = document.querySelector("audio")
 })
 afterEach(() => {

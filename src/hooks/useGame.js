@@ -4,6 +4,10 @@ import { fetchSongs } from "../api/itunes"
 import { getClue } from "../game/clues"
 import {
   createDailyAlbum,
+  createPracticeAlbum,
+  createSurvivalAlbum,
+} from "../game/allAlbums"
+import {
   getDailyAnswers,
   getToday,
   loadDaily,
@@ -11,9 +15,15 @@ import {
 } from "../game/daily"
 import { loadDays, saveDays } from "../game/days"
 import { createSeed, parseDuel } from "../game/duel"
+import {
+  createMissFilter,
+  getMisses,
+  loadMisses,
+  saveMisses,
+} from "../game/misses"
 import { createQuestionQueue } from "../game/questions"
 import { loadRecords, saveRecords } from "../game/records"
-import { createInitialState, gameReducer } from "../game/reducer"
+import { createInitialState, gameReducer, isLastRound } from "../game/reducer"
 
 export function useGame() {
   const [state, dispatch] = useReducer(gameReducer, null, () =>
@@ -21,6 +31,7 @@ export function useGame() {
       records: loadRecords(),
       daily: loadDaily(),
       days: loadDays(),
+      misses: loadMisses(),
       // The page is also rendered when it's built
       duel: typeof window === "undefined" ? null : parseDuel(location),
     })
@@ -30,6 +41,7 @@ export function useGame() {
   useEffect(() => saveRecords(state.records), [state.records])
   useEffect(() => saveDaily(state.daily), [state.daily])
   useEffect(() => saveDays(state.days), [state.days])
+  useEffect(() => saveMisses(state.misses), [state.misses])
 
   async function loadQuestion() {
     const queue = queueRef.current
@@ -39,34 +51,65 @@ export function useGame() {
     }
     try {
       const question = await queue.next()
-      dispatchIfCurrent({ type: "questionLoaded", question })
+      dispatchIfCurrent(
+        question
+          ? { type: "questionLoaded", question }
+          : { type: "songsFinished" }
+      )
     } catch (error) {
       console.error(error)
       dispatchIfCurrent({ type: "questionFailed" })
     }
   }
 
-  function start(album, mode) {
-    // To be able to send the same questions to somebody else
-    const seed = createSeed()
+  function play(game, options) {
+    const { album, mode, rounds } = game
     queueRef.current = createQuestionQueue(
       () => fetchSongs(album.albumIds ?? [album.id]),
       getClue[mode],
-      { seed }
+      { seed: game.seed, rounds, ...options }
     )
-    dispatch({ type: "started", album, mode, seed })
+    dispatch({ type: "started", ...game })
     loadQuestion()
   }
 
-  function startDuel(album) {
-    const { mode, seed, rival } = state.duel
-    queueRef.current = createQuestionQueue(
-      () => fetchSongs(album.albumIds ?? [album.id]),
-      getClue[mode],
-      { seed, isFixed: true, songIds: rival.map(({ id }) => id) }
+  function start(album, mode) {
+    // To be able to send the same questions to somebody else
+    play({ album, mode, seed: createSeed() })
+  }
+
+  function startSurvival(albums, mode) {
+    play({
+      album: createSurvivalAlbum(albums),
+      mode,
+      kind: "survival",
+      rounds: Infinity,
+      seed: createSeed(),
+    })
+  }
+
+  function startPractice(albums, mode) {
+    const count = getMisses(state.misses, mode).length
+    play(
+      {
+        album: createPracticeAlbum(albums),
+        mode,
+        kind: "practice",
+        rounds: Math.min(count, ROUNDS),
+      },
+      { isIncluded: createMissFilter(state.misses, mode) }
     )
-    dispatch({ type: "duelStarted", album })
-    loadQuestion()
+  }
+
+  function startDuel(album) {
+    const { duel } = state
+    const { mode, rival, seed } = duel
+    if (duel.survival) {
+      play({ album, mode, kind: "survival", rounds: Infinity, seed, duel })
+    } else {
+      const songIds = rival.map(({ id }) => id)
+      play({ album, mode, seed, duel }, { isFixed: true, songIds })
+    }
   }
 
   function startDaily(albums, mode) {
@@ -94,7 +137,7 @@ export function useGame() {
 
   function nextRound() {
     dispatch({ type: "roundFinished" })
-    if (state.round < ROUNDS) loadQuestion()
+    if (!isLastRound(state)) loadQuestion()
   }
 
   function answer(option, seconds) {
@@ -113,6 +156,8 @@ export function useGame() {
     start,
     startDaily,
     startDuel,
+    startSurvival,
+    startPractice,
     retry,
     nextRound,
     answer,

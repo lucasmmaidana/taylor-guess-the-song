@@ -3,12 +3,13 @@ import {
   ALL_ALBUMS_NAME,
   ARTIST,
   CLIP_SECONDS,
+  HITS_TO_LEARN,
   OPTIONS_PER_ROUND,
 } from "../config"
 import AlbumCard from "../components/AlbumCard"
 import AlbumPlaceholder from "../components/AlbumPlaceholder"
 import AppleMusicBadge from "../components/AppleMusicBadge"
-import DailyButton from "../components/DailyButton"
+import Challenges from "../components/Challenges"
 import DayStreak from "../components/DayStreak"
 import ErrorMessage from "../components/ErrorMessage"
 import ModePicker from "../components/ModePicker"
@@ -24,7 +25,10 @@ function Home({
   records,
   daily,
   days,
+  misses,
   onDaily,
+  onSurvival,
+  onPractice,
   onModeChange,
   onSelect,
 }) {
@@ -46,11 +50,19 @@ function Home({
           <h3>Guess by</h3>
           <ModePicker value={mode} onChange={onModeChange} />
         </div>
-        <div className="daily-title">
-          <h3>Daily challenge</h3>
+        <div className="challenges-title">
+          <h3>Challenges</h3>
           <DayStreak days={days} />
         </div>
-        <DailyButton daily={daily} mode={mode} onClick={onDaily} />
+        <Challenges
+          daily={daily}
+          misses={misses}
+          mode={mode}
+          records={records}
+          onDaily={onDaily}
+          onSurvival={onSurvival}
+          onPractice={onPractice}
+        />
         <h3>Choose your favorite album</h3>
         {status === "error" ? (
           <ErrorMessage onRetry={retry}>We couldn't load the albums</ErrorMessage>
@@ -81,6 +93,11 @@ function Home({
           answer, the more points you get. Play one of her {ALBUMS.length} albums
           or all of them at once, and come back every day for a new challenge
           with the same songs for everybody.
+        </p>
+        <p>
+          Survival goes on until you miss a song. Practice has the ones you
+          missed in any game, until you get each one right {HITS_TO_LEARN}{" "}
+          times.
         </p>
         <p>Covers and previews provided courtesy of iTunes.</p>
         <AppleMusicBadge href={ARTIST_URL} />
