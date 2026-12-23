@@ -288,7 +288,7 @@ img {
     /* The three in a row on a phone */
     flex: 1 1 4.6em;
     align-items: center;
-    padding: 0.5rem 0.2rem;
+    padding: 0.35rem 0.2rem 0.4rem;
     border: 0;
     border-radius: 15px;
     font: inherit;
@@ -315,14 +315,12 @@ img {
       }
     }
   }
-  svg {
-    width: 1.3em;
-    height: 1.3em;
-    margin-bottom: 0.15em;
-    color: var(--purple-500);
+  img {
+    width: 2em;
+    height: 2em;
   }
-  button:disabled svg {
-    color: var(--purple-300);
+  button:disabled img {
+    opacity: 0.5;
   }
   .status {
     font-size: 0.85em;
