@@ -6,13 +6,13 @@ import {
   MIN_POINTS,
   MODES,
   ROUNDS,
-} from "../config"
-import { createAllAlbums } from "./allAlbums"
-import { getModeLabel, toMarks } from "./daily"
-import { randomInt } from "./random"
-import { formatPoints, summarize } from "./score"
+} from "../config.js"
+import { createAllAlbums } from "./allAlbums.js"
+import { getModeLabel, toMarks } from "./daily.js"
+import { randomInt } from "./random.js"
+import { formatPoints, summarize } from "./score.js"
 
-const PARAM = "duel"
+const PATH = "/duel/"
 
 /* Songs, options and lyrics are chosen from it: see createQuestionQueue */
 export const createSeed = () => randomInt(36 ** 6).toString(36)
@@ -20,10 +20,13 @@ export const createSeed = () => randomInt(36 ** 6).toString(36)
 /* There is no server: the link has everything that is needed to play the same
    songs and compare the points, as
    "<mode>.<album>.<seed>.<song>-<points>.<song>-<points>..." */
-export function getDuelUrl({ origin, mode, album, seed, answers }) {
-  const songs = answers.map(({ id, points }) => `${id}-${points}`)
-  return `${origin}/?${PARAM}=${[mode, album.id, seed, ...songs].join(".")}`
+export function getDuelCode({ mode, albumId, seed, rival }) {
+  const songs = rival.map(({ id, points }) => `${id}-${points}`)
+  return [mode, albumId, seed, ...songs].join(".")
 }
+
+const getDuelUrl = ({ origin, mode, album, seed, answers }) =>
+  origin + PATH + getDuelCode({ mode, albumId: album.id, seed, rival: answers })
 
 function parseAnswer(text) {
   const [, id, points] = text.match(/^(\d{1,15})-(\d{1,3})$/)?.map(Number) ?? []
@@ -34,8 +37,11 @@ function parseAnswer(text) {
 
 /* The duel of a link, or null if there isn't any that makes sense: anybody can
    write there. `rival` has the answers of who sent it */
-export function parseDuel(search) {
-  const text = new URLSearchParams(search).get(PARAM) ?? ""
+export function parseDuel({ pathname, search }) {
+  const text = pathname.startsWith(PATH)
+    ? pathname.slice(PATH.length)
+    : // The first links had it here
+      (new URLSearchParams(search).get("duel") ?? "")
   const [mode, albumId, seed, ...songs] = text.split(".")
   const rival = songs.map(parseAnswer)
   const isValid =

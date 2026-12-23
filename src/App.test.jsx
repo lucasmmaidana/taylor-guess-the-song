@@ -354,7 +354,7 @@ test("a friend gets the same songs with the link of a duel", async () => {
 
     cleanup()
     localStorage.clear()
-    history.replaceState(null, "", new URL(text.split("\n").at(-1)).search)
+    history.replaceState(null, "", new URL(text.split("\n").at(-1)).pathname)
     render(<App />)
     screen.getByText("You have a duel!")
     screen.getByText("1,650")
@@ -368,7 +368,7 @@ test("a friend gets the same songs with the link of a duel", async () => {
     await user.click(screen.getByRole("button", { name: "Play something else" }))
     await screen.findAllByRole("button", { name: /Album/ })
     expect(screen.queryByRole("img", { name: /Best score/ })).toBeNull()
-    expect(location.search).toBe("")
+    expect(location.pathname).toBe("/")
   } finally {
     vi.unstubAllGlobals()
     history.replaceState(null, "", "/")

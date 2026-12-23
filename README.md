@@ -20,6 +20,8 @@ The daily challenge has the same five songs for everybody, one set for each mode
 ### Duels
 At the end of a game, "Challenge a friend" makes a link with the same five songs and the points of each one. There is no server: the friend sees both results, and can send them back as a text. Both scores start without a streak.
 
+The link has its own preview, with the points to beat. Two Netlify functions make it, only when a duel is opened or shared: `netlify/edge-functions/duel.js` changes the tags of the page and `netlify/functions/duel-image.js` draws the picture. The modules of `src` that they use need the extension in their imports.
+
 ### Apple's terms
 Previews and covers can be used to promote the music, not as entertainment on their own: they have to be next to a link to it, previews need the credit "Provided courtesy of iTunes" and can't be saved. See "Legal" in the [documentation](https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/iTuneSearchAPI/index.html).
 

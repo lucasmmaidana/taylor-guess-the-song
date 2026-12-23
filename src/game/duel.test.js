@@ -5,7 +5,7 @@ import {
   getChallengeText,
   getDuelAlbum,
   getDuelResultText,
-  getDuelUrl,
+  getDuelCode,
   parseDuel,
 } from "./duel"
 
@@ -15,17 +15,20 @@ const toAnswers = (...points) =>
   points.map((value, i) => ({ id: i + 1, points: value, isCorrect: value > 0 }))
 const answers = toAnswers(200, 0, 20, 110, 0)
 const duel = { origin, mode: "audio", album, seed: "k3j9", answers }
-const link = getDuelUrl(duel)
+const code = getDuelCode({ ...duel, albumId: album.id, rival: answers })
+const link = `${origin}/duel/${code}`
 
 test("the link has everything the duel needs", () => {
-  expect(parseDuel(new URL(link).search)).toEqual({
+  expect(parseDuel(new URL(link))).toEqual({
     mode: "audio",
     albumId: String(album.id),
     seed: "k3j9",
     rival: answers,
   })
-  const all = getDuelUrl({ ...duel, album: { id: "all" }, seed: createSeed() })
-  expect(parseDuel(new URL(all).search).albumId).toBe("all")
+  const all = getDuelCode({ mode: "lyrics", albumId: "all", seed: createSeed(), rival: answers })
+  expect(parseDuel({ pathname: `/duel/${all}` }).albumId).toBe("all")
+  // The first links
+  expect(parseDuel({ pathname: "/", search: `?duel=${code}` }).rival).toEqual(answers)
 })
 
 test.each([
@@ -40,8 +43,8 @@ test.each([
   ["1-200", "2-200"],
   ["1-200", "x-200"],
 ])("ignores a broken link: %s -> %s", (from, to) => {
-  const search = from ? new URL(link).search.replace(from, to) : ""
-  expect(parseDuel(search)).toBeNull()
+  const pathname = from ? `/duel/${code.replace(from, to)}` : "/"
+  expect(parseDuel({ pathname, search: "" })).toBeNull()
 })
 
 test("the album is known before the covers are loaded", () => {
