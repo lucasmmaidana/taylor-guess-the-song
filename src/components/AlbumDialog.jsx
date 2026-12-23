@@ -112,6 +112,7 @@ function AlbumDialog({
           </div>
           <div className="chosen-album">
             <div className="big-cover" ref={coverRef}>
+              <Cover className="glow" src={album.thumbUrl} />
               <Cover src={album.coverUrl} />
               {/* Over the one that is already loaded */}
               <img src={album.bigCoverUrl} alt="" />
