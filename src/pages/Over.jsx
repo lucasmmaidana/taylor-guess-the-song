@@ -3,10 +3,11 @@ import { HITS_TO_LEARN } from "../config"
 import AlbumChip from "../components/AlbumChip"
 import DuelResult from "../components/DuelResult"
 import ExitButton from "../components/ExitButton"
+import Marks from "../components/Marks"
 import ShareResult from "../components/ShareResult"
 import ShareTextButton from "../components/ShareTextButton"
 import SongList from "../components/SongList"
-import { getDailyAnswers, toMarks } from "../game/daily"
+import { getDailyAnswers } from "../game/daily"
 import { getDayStreak } from "../game/days"
 import {
   compareDuel,
@@ -28,7 +29,7 @@ function getResults(game) {
   if (date) {
     return [
       ["Score", formatPoints(score)],
-      ["Your answers", toMarks(getDailyAnswers(daily, mode, date))],
+      ["Your answers", <Marks key="marks" answers={getDailyAnswers(daily, mode, date)} />],
       ["Days in a row", formatDays(days, date)],
       ["Next challenge", "Tomorrow"],
     ]

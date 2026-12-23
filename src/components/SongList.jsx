@@ -1,5 +1,6 @@
 import { ARTIST_URL } from "../game/appleMusic"
 import AppleMusicBadge from "./AppleMusicBadge"
+import Marks from "./Marks"
 
 /* The songs of a game, to listen to them whole */
 function SongList({ album, answers }) {
@@ -13,9 +14,7 @@ function SongList({ album, answers }) {
       <ul>
         {songs.map(({ url, title, isCorrect }) => (
           <li key={url}>
-            <span aria-label={isCorrect ? "Correct" : "Incorrect"} role="img">
-              {isCorrect ? "✅" : "❌"}
-            </span>
+            <Marks answers={[{ isCorrect }]} />
             <a href={url} target="_blank" rel="noreferrer">
               {title}
             </a>

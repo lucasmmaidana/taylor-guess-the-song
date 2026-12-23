@@ -1,6 +1,6 @@
-import { toMarks } from "../game/daily"
 import { compareDuel, getRivalTotals } from "../game/duel"
 import { formatPoints, summarize } from "../game/score"
+import Marks from "./Marks"
 
 function Player({ name, answers, isSurvival, isWinner, totals }) {
   const { correctCount, score } = totals
@@ -20,7 +20,9 @@ function Player({ name, answers, isSurvival, isWinner, totals }) {
       {/* What decides who wins goes first */}
       <p className="total">{isSurvival ? correctCount : formatPoints(score)}</p>
       <p>{isSurvival ? "in a row" : "points"}</p>
-      <p className="detail">{isSurvival ? points : toMarks(answers)}</p>
+      <p className="detail">
+        {isSurvival ? points : <Marks answers={answers} />}
+      </p>
     </div>
   )
 }
