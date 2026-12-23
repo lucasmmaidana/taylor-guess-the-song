@@ -1,4 +1,25 @@
 /* Phones keep :hover on after a tap, so it's only for real pointers */
+/* Without taking the place of the focus ring */
+@mixin lit-edge {
+  &:not(:focus-visible) {
+    outline: 1px solid rgb(255 255 255 / 0.65);
+    outline-offset: -1px;
+  }
+}
+/* Frosted glass: what is behind shows through, blurred, with a lit edge */
+@mixin frosted($opacity) {
+  background: rgb(255 255 255 / $opacity);
+  /* Some browsers draw a bigger blur only halfway on something this small */
+  -webkit-backdrop-filter: blur(5px) saturate(1.8);
+  backdrop-filter: blur(5px) saturate(1.8);
+  @include lit-edge;
+
+  @media (prefers-reduced-transparency: reduce) {
+    background: #ffffff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
 @mixin hover {
   @media (hover: hover) and (pointer: fine) {
     &:hover {
@@ -1138,7 +1159,7 @@ body:has(.album-dialog) {
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: #ffffff;
+  @include frosted(0.6);
   box-shadow: 0 4px 16px rgb(68 51 122 / 0.18);
   transition: transform 0.15s var(--ease-out);
 
@@ -1523,6 +1544,41 @@ body:has(.album-dialog) {
   margin: -0.4em 0 0.9em;
 }
 /* Darker over the colors of the era */
+/* Glass over them. There is nothing sharp behind, so they don't need to blur it */
+.backdrop ~ * {
+  .clue,
+  .option,
+  .round-counter {
+    background: rgb(255 255 255 / 0.5);
+    @include lit-edge;
+
+    @media (prefers-reduced-transparency: reduce) {
+      background: #ffffff;
+    }
+  }
+  .option,
+  .round-counter span {
+    color: var(--purple-800);
+  }
+  .option {
+    box-shadow: 0 5px 16px rgb(68 51 122 / 0.1);
+  }
+  .option.correct,
+  .option.incorrect {
+    background: rgb(255 255 255 / 0.75);
+  }
+  .option.disabled,
+  .option.blocked {
+    color: rgb(68 51 122 / 0.45);
+  }
+  .round-counter {
+    background: linear-gradient(
+      -75deg,
+      rgb(255 255 255 / 0.3) 50%,
+      rgb(255 255 255 / 0.65) 50%
+    );
+  }
+}
 .backdrop ~ * .score-board {
   color: var(--purple-800);
 }
