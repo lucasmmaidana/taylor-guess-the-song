@@ -265,6 +265,68 @@ img {
   line-height: 1.6;
   color: var(--purple-700);
 }
+.how-to-play {
+  margin-bottom: 1.5em;
+  border-radius: 15px;
+  background: #ffffff;
+  box-shadow: 0px 5px 16px var(--purple-100);
+
+  summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1em;
+    padding: 0.8rem 1rem;
+    border-radius: inherit;
+    list-style: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+    &:focus-visible {
+      outline: 3px solid var(--purple-300);
+      outline-offset: 3px;
+    }
+    h3 {
+      margin: 0;
+    }
+    svg {
+      flex-shrink: 0;
+      width: 1.3em;
+      color: var(--purple-500);
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform 0.25s var(--ease-out);
+    }
+  }
+  &[open] summary svg {
+    transform: rotate(180deg);
+  }
+  p {
+    margin: 0;
+    padding: 0 1rem 1rem;
+  }
+
+  /* It opens at once where the browser can't animate the height */
+  @media (prefers-reduced-motion: no-preference) {
+    interpolate-size: allow-keywords;
+
+    &::details-content {
+      height: 0;
+      overflow: clip;
+      transition: height 0.25s var(--ease-out),
+        content-visibility 0.25s allow-discrete;
+    }
+    &[open]::details-content {
+      height: auto;
+    }
+  }
+}
 
 .challenges-title {
   display: flex;
@@ -274,7 +336,8 @@ img {
   column-gap: 0.5em;
   margin-bottom: 0.5em;
 
-  .home main & h3 {
+  .home main & h3,
+  .album-stats & h3 {
     margin: 0;
   }
 }
@@ -639,14 +702,20 @@ img {
   }
   .main-container {
     position: relative;
+  }
+  /* The stats show up below, so that it can be told that there is more */
+  .first-screen {
     display: flex;
     flex-flow: column;
     gap: 1.2em;
-    @include fill-screen;
-    padding-bottom: calc(2em + env(safe-area-inset-bottom, 0px));
+    min-height: calc(100svh - 8em - env(safe-area-inset-top, 0px));
   }
-  .exit-button,
+  .album-stats {
+    margin-top: 1.8em;
+  }
+  .top,
   h2,
+  .album-stats,
   .ways-to-play button {
     animation: 0.35s var(--ease-out) 0.1s backwards rise;
     transition: opacity var(--leave), transform 0.15s var(--ease-out);
@@ -658,12 +727,21 @@ img {
       animation-delay: 0.21s;
     }
   }
+  .album-stats {
+    animation-delay: 0.26s;
+  }
+  /* They follow the finger */
+  &[data-dragging] .curtain,
+  &[data-dragging] [data-fades] {
+    transition: none;
+  }
   &.closing {
     pointer-events: none;
 
     .curtain,
-    .exit-button,
+    .top,
     h2,
+    .album-stats,
     .ways-to-play button {
       opacity: 0;
     }
@@ -682,8 +760,10 @@ img {
   }
   .big-cover {
     position: relative;
+    /* Over the buttons when it goes down */
+    z-index: 1;
     /* What the rest leaves */
-    width: min(100%, max(9em, 100svh - 24.5em), 22em);
+    width: min(100%, max(8em, 100svh - 28.5em), 22em);
     margin: 0 auto;
     aspect-ratio: 1;
     border-radius: 5px;
@@ -704,15 +784,18 @@ img {
 @media (max-height: 30em) and (min-width: 34em) {
   .album-dialog {
     .main-container {
+      max-width: 44em;
+      padding-top: 1em;
+    }
+    .first-screen {
       display: grid;
       grid-template-columns: 1fr 1fr;
       grid-template-rows: auto 1fr;
       align-items: center;
       column-gap: 2em;
-      max-width: 44em;
-      padding-top: 1em;
+      min-height: 0;
     }
-    .exit-button {
+    .top {
       grid-column: span 2;
     }
     .big-cover {
@@ -734,6 +817,61 @@ body:has(.album-dialog) {
     from {
       opacity: 0;
     }
+  }
+}
+
+/* A list of names and numbers */
+.results {
+  margin: 0;
+  padding: 0.4rem 1.2rem;
+  border-radius: 15px;
+  background: #ffffff;
+  box-shadow: 0px 5px 16px var(--purple-100);
+
+  div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    column-gap: 1em;
+    padding: 0.6rem 0;
+  }
+  dt {
+    color: var(--purple-800);
+  }
+  dd {
+    margin: 0 0 0 auto;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    overflow-wrap: anywhere;
+    color: var(--purple-500);
+  }
+}
+.highlights {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.4em), 1fr));
+  gap: 0.6em;
+  margin: 0 0 0.7em;
+
+  div {
+    display: flex;
+    flex-flow: column-reverse;
+    padding: 0.7rem 0.4rem;
+    border-radius: 15px;
+    text-align: center;
+    background: #ffffff;
+    box-shadow: 0px 5px 16px var(--purple-100);
+  }
+  dt {
+    font-size: 0.8em;
+    color: var(--purple-800);
+  }
+  dd {
+    margin: 0;
+    font-size: 1.4em;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--purple-500);
   }
 }
 
@@ -1337,26 +1475,6 @@ body:has(.album-dialog) {
   }
   .results {
     margin: 2.5em 0 0;
-    padding: 0.4rem 1.2rem;
-    border-radius: 15px;
-    background: #ffffff;
-    box-shadow: 0px 5px 16px var(--purple-100);
-    div {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      column-gap: 1em;
-      padding: 0.6rem 0;
-    }
-    dt {
-      color: var(--purple-800);
-    }
-    dd {
-      margin: 0 0 0 auto;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-      color: var(--purple-500);
-    }
   }
 }
 

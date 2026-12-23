@@ -2,12 +2,17 @@ import { useLayoutEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { ROUNDS } from "../config"
 import { formatPoints } from "../game/score"
+import { useSwipeDown } from "../hooks/useSwipeDown"
+import AlbumStats from "./AlbumStats"
 import Cover from "./Cover"
 import ExitButton from "./ExitButton"
 import Icon from "./Icon"
 
 const OPENING = { duration: 420, easing: "cubic-bezier(0.32, 0.72, 0, 1)" }
 const CLOSING = { ...OPENING, duration: 280, fill: "forwards" }
+const SHORTEST = 180
+/* How much faster than the average that curve starts */
+const FIRST_SPEED = 2.25
 
 const canMove = () =>
   !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
@@ -21,6 +26,15 @@ function getMove(cover, origin) {
   return `translate(${x}px, ${y}px) scale(${from.height / to.height})`
 }
 
+/* So that it goes on at the speed it had */
+function getClosingTime(from, to, speed) {
+  if (!speed) return CLOSING.duration
+  const [a, b] = [from, to].map((transform) => new DOMMatrix(transform))
+  const distance = Math.hypot(b.e - a.e, b.f - a.f)
+  const time = (FIRST_SPEED * distance) / Math.abs(speed)
+  return Math.min(Math.max(time, SHORTEST), CLOSING.duration)
+}
+
 function getWholeStatus(isCompleted, record) {
   if (isCompleted) return "You have it on your shelf"
   if (record) return `Your record: ${record} ${record === 1 ? "song" : "songs"}`
@@ -32,9 +46,11 @@ function getWholeStatus(isCompleted, record) {
 function AlbumDialog({
   album,
   origin,
+  mode,
   record,
   wholeRecord,
   isCompleted,
+  stats,
   onQuick,
   onWhole,
   onExit,
@@ -53,21 +69,29 @@ function AlbumDialog({
     }
   }, [origin])
 
-  async function close() {
+  async function close(speed = 0) {
     if (isClosing) return
     setIsClosing(true)
     const cover = coverRef.current
-    // It may still be growing
+    // It may still be growing, or where the finger left it
     const { transform } = getComputedStyle(cover)
     cover.getAnimations?.().forEach((animation) => animation.cancel())
-    const move = canMove() ? [transform, getMove(cover, origin)] : "none"
-    await cover.animate?.({ transform: move }, CLOSING).finished
+    cover.style.transform = ""
+    const target = canMove() ? getMove(cover, origin) : transform
+    const frames = { transform: [transform, target] }
+    if (!canMove()) frames.opacity = [1, 0]
+    await cover.animate?.(frames, {
+      ...CLOSING,
+      duration: getClosingTime(transform, target, speed),
+    }).finished
     // The dialog was left meanwhile, by playing
     if (!dialogRef.current) return
     // Both at once, or the cover would be missing for a moment
     dialogRef.current.close()
     flushSync(onExit)
   }
+
+  useSwipeDown(dialogRef, coverRef, close)
 
   return (
     <dialog
@@ -82,32 +106,42 @@ function AlbumDialog({
     >
       <div className="curtain"></div>
       <div className="main-container">
-        <ExitButton onClick={close} />
-        <div className="chosen-album">
-          <div className="big-cover" ref={coverRef}>
-            <Cover src={album.coverUrl} />
-            {/* Over the one that is already loaded */}
-            <img src={album.bigCoverUrl} alt="" />
+        <div className="first-screen">
+          <div className="top" data-fades>
+            <ExitButton onClick={() => close()} />
           </div>
-          <h2 id="album-name">{album.name}</h2>
+          <div className="chosen-album">
+            <div className="big-cover" ref={coverRef}>
+              <Cover src={album.coverUrl} />
+              {/* Over the one that is already loaded */}
+              <img src={album.bigCoverUrl} alt="" />
+            </div>
+            <h2 id="album-name" data-fades>{album.name}</h2>
+          </div>
+          <div className="ways-to-play">
+            <button className="main-way" data-fades onClick={onQuick}>
+              <Icon name="quick" />
+              <span>Quick game</span>
+              <span className="status">
+                {ROUNDS} songs
+                {record && ` · Your record: ${formatPoints(record)}`}
+              </span>
+            </button>
+            <button data-fades onClick={onWhole}>
+              <Icon name="whole" />
+              <span>Whole album</span>
+              <span className="status">
+                {getWholeStatus(isCompleted, wholeRecord)}
+              </span>
+            </button>
+          </div>
         </div>
-        <div className="ways-to-play">
-          <button className="main-way" onClick={onQuick}>
-            <Icon name="quick" />
-            <span>Quick game</span>
-            <span className="status">
-              {ROUNDS} songs
-              {record && ` · Your record: ${formatPoints(record)}`}
-            </span>
-          </button>
-          <button onClick={onWhole}>
-            <Icon name="whole" />
-            <span>Whole album</span>
-            <span className="status">
-              {getWholeStatus(isCompleted, wholeRecord)}
-            </span>
-          </button>
-        </div>
+        <AlbumStats
+          mode={mode}
+          record={record}
+          stats={stats}
+          wholeRecord={wholeRecord}
+        />
       </div>
     </dialog>
   )

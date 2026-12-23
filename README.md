@@ -19,6 +19,8 @@ The daily challenge has the same five songs for everybody, one set for each mode
 
 An album can be played in a quick game of 5 songs or whole, with all of them. After a quick game "Play the whole album" goes on to the other one. The options are songs of the album too, but those that were already asked give their place to songs of other albums, so that the last ones can't be found by ruling out. Its record is how many were guessed, and with no misses, in any mode, the album goes to the shelf of the home page.
 
+Below the ways to play an album are its stats, for the chosen mode. They count its quick games, whole ones and duels, and are saved in the browser.
+
 Survival mixes the songs of every album until the first wrong answer. Its record is how many were guessed in a row.
 
 Extreme has five songs of any album, always by audio. It starts with 1 second of each one, and 2 more can be unlocked up to 4 times. See the points below.
