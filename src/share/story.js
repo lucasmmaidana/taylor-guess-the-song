@@ -1,6 +1,7 @@
 import { ROUNDS } from "../config"
+import { BRACELETS, getBeads, getBracelets } from "../game/bracelets"
 import { getDailyNumber, getModeLabel } from "../game/daily"
-import { ERAS, getEraResults } from "../game/eras"
+import { countGuessedEras, ERAS, getEraResults } from "../game/eras"
 import { compareDuel, getDuelMargin, getRivalTotals } from "../game/duel"
 import { formatPoints, summarize } from "../game/score"
 
@@ -47,11 +48,10 @@ function getDuelStory({ album, answers, duel }) {
 
 /* The covers of the eras, as in the poster of a tour */
 function getErasStory({ album, answers, isNewRecord, mode, score }, albums) {
-  const { correctCount } = summarize(answers)
   return {
     name: "eras",
     label: `${album.name} · ${getModeLabel(mode)}`,
-    total: `${correctCount} / ${ERAS.length} eras`,
+    total: `${countGuessedEras(answers)} / ${ERAS.length} eras`,
     eras: getEraResults(answers).map(({ id, isCorrect }) => ({
       isCorrect: Boolean(isCorrect),
       coverUrl: albums.find((other) => other.id === id)?.coverUrl ?? null,
@@ -60,6 +60,14 @@ function getErasStory({ album, answers, isNewRecord, mode, score }, albums) {
     pill: isNewRecord ? "New record! 🎉" : null,
   }
 }
+
+export const getBraceletsStory = (ids) => ({
+  name: "bracelets",
+  label: "Friendship bracelets",
+  total: `${ids.length} / ${BRACELETS.length}`,
+  bracelets: getBracelets(ids).map(getBeads),
+  question: "Can you collect them all?",
+})
 
 export function getGameStory(game, albums = []) {
   if (game.duel) return getDuelStory(game)

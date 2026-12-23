@@ -1,4 +1,5 @@
 import { MAX_UNLOCKS, ROUNDS } from "../config"
+import { getNewBracelets } from "./bracelets"
 import { addToCollection } from "./collection"
 import { getDailyAnswers } from "./daily"
 import { addDay } from "./days"
@@ -11,6 +12,7 @@ import {
   recordKey,
   summarize,
 } from "./score"
+import { isSurprise } from "./surprises"
 import { addAnswer, addGame, isCounted } from "./stats"
 
 const newGame = {
@@ -26,6 +28,7 @@ const newGame = {
   date: null, // of the daily challenge, if this is one
   duel: null, // if this is one (see parseDuel)
   seed: null,
+  surprises: [], // which of the rounds are a surprise song, from 0
   answers: [],
   question: null,
   selected: null,
@@ -35,7 +38,13 @@ const newGame = {
   correctCount: 0,
   score: 0,
   isNewRecord: false,
+  newBracelets: [], // the ids of those that were earned with it
 }
+
+const addBracelets = (state) => ({
+  ...state,
+  bracelets: [...state.bracelets, ...getNewBracelets(state)],
+})
 
 /* The streak, the records and the daily challenges outlive each game */
 export const createInitialState = ({
@@ -46,22 +55,25 @@ export const createInitialState = ({
   collection,
   stats,
   progress,
+  bracelets = [],
   duel = null,
-}) => ({
-  ...newGame,
-  // The link of a duel was opened
-  ...(duel && { screen: "invite", duel }),
-  streak: 0,
-  // The streak to go back to after a game that has its own (see hasOwnStreak)
-  heldStreak: 0,
-  records,
-  daily,
-  days,
-  misses,
-  collection,
-  stats,
-  progress,
-})
+}) =>
+  addBracelets({
+    ...newGame,
+    // The link of a duel was opened
+    ...(duel && { screen: "invite", duel }),
+    streak: 0,
+    // The streak to go back to after a game that has its own (see hasOwnStreak)
+    heldStreak: 0,
+    records,
+    daily,
+    days,
+    misses,
+    collection,
+    stats,
+    progress,
+    bracelets,
+  })
 
 /* In the challenges everybody can get the same points, and the songs to practice
    are too easy to go on with the streak */
@@ -156,7 +168,7 @@ function finishGame(unfinished) {
   }
 }
 
-export function gameReducer(state, action) {
+function reduceGame(state, action) {
   switch (action.type) {
     case "started": {
       const { album, answers = [], duel = null, kind = "album", mode } = action
@@ -172,6 +184,7 @@ export function gameReducer(state, action) {
         album,
         duel,
         seed: action.seed,
+        surprises: action.surprises ?? [],
         answers,
         ...totals,
         round: answers.length + 1,
@@ -237,6 +250,7 @@ export function gameReducer(state, action) {
             url: state.question.url,
             isCorrect,
             points: speedPoints,
+            ...(isSurprise(state) && { isSurprise: true }),
           },
         ],
       }
@@ -245,7 +259,7 @@ export function gameReducer(state, action) {
         return { ...saved, selected: action.option, streak: 0 }
       }
       const streak = state.streak + 1
-      const points = getPoints(speedPoints, streak)
+      const points = getPoints(speedPoints, streak, isSurprise(state))
       const { records } = state
       return {
         ...saved,
@@ -285,4 +299,12 @@ export function gameReducer(state, action) {
     default:
       throw new Error(`Unknown action: ${action.type}`)
   }
+}
+
+/* The bracelets are given when a game ends, or is left */
+export function gameReducer(state, action) {
+  const next = reduceGame(state, action)
+  if (next.screen === state.screen || next.screen === "quiz") return next
+  const newBracelets = getNewBracelets(next)
+  return { ...addBracelets(next), newBracelets }
 }

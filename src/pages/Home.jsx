@@ -8,6 +8,7 @@ import {
   HITS_TO_LEARN,
   OPTIONS_PER_ROUND,
   ROUNDS,
+  SURPRISE_BONUS,
   UNLOCK_SECONDS,
 } from "../config"
 import AlbumCard from "../components/AlbumCard"
@@ -19,10 +20,12 @@ import Challenges from "../components/Challenges"
 import DayStreak from "../components/DayStreak"
 import ErrorMessage from "../components/ErrorMessage"
 import ModePicker from "../components/ModePicker"
+import Bracelets from "../components/Bracelets"
 import MoreGames from "../components/MoreGames"
 import Shelf from "../components/Shelf"
 import { createAllAlbums } from "../game/allAlbums"
 import { ARTIST_URL } from "../game/appleMusic"
+import { BRACELETS } from "../game/bracelets"
 import { ERAS } from "../game/eras"
 import { getProgressKey } from "../game/progress"
 import { recordKey } from "../game/score"
@@ -39,6 +42,7 @@ function Home({
   collection,
   stats,
   progress,
+  bracelets,
   onDaily,
   onSurvival,
   onExtreme,
@@ -124,6 +128,7 @@ function Home({
           onTheme={onTheme}
         />
         <Shelf albums={albums} collection={collection} />
+        <Bracelets earned={bracelets} />
       </main>
       {chosen && (
         <AlbumDialog
@@ -175,6 +180,15 @@ function Home({
             each one. In Guess the album you choose the cover instead of the title,
             and in Finish the lyric, the line that comes next. Track 5 and From the
             Vault have {ROUNDS} songs of that kind, and so are all the options.
+          </p>
+          <p>
+            In All albums and Eras Tour there may be a surprise song or two, as in
+            the acoustic set of the tour. Each one gives {SURPRISE_BONUS} extra
+            points.
+          </p>
+          <p>
+            There are {BRACELETS.length} friendship bracelets, each one for a feat.
+            Collect them all!
           </p>
         </details>
         <p>Covers and previews provided courtesy of iTunes.</p>

@@ -230,6 +230,63 @@ function drawEras(ctx, { label, total, points, eras }, covers) {
   write(ctx, points, 1186, { font: SANS(56), fill: color("purple-800") })
 }
 
+const HEART = "M10 18C4 13 0 10 0 5.500A5.500 5.500 0 0 1 10 2.500 5.500 5.500 0 0 1 20 5.500C20 10 16 13 10 18Z"
+
+function drawBead(ctx, { letter, isHeart, color: fill }, x, y, size) {
+  ctx.save()
+  ctx.translate(x, y)
+  if (isHeart) {
+    ctx.scale(size / 22, size / 22)
+    ctx.translate(-10, -9)
+    ctx.fillStyle = fill
+    ctx.fill(new Path2D(HEART))
+  } else {
+    const box = { x: -size / 2, y: -size / 2, width: size - 2, height: size - 2 }
+    if (letter) {
+      fillRounded(ctx, { ...box, radius: size * 0.28, fill: color("purple-200") })
+      fillRounded(ctx, {
+        x: box.x + 2,
+        y: box.y + 2,
+        width: size - 6,
+        height: size - 6,
+        radius: size * 0.24,
+        fill: "#ffffff",
+      })
+      write(ctx, letter, size * 0.23, {
+        x: -1,
+        font: SANS(size * 0.62),
+        fill: color("purple-800"),
+      })
+    } else {
+      fillRounded(ctx, { ...box, radius: size / 2, fill })
+      // The light on it
+      ctx.fillStyle = "rgb(255 255 255 / 0.45)"
+      ctx.beginPath()
+      ctx.arc(-size * 0.17, -size * 0.19, size * 0.12, 0, Math.PI * 2)
+      ctx.fill()
+    }
+  }
+  ctx.restore()
+}
+
+/* One below another, bigger if there are few */
+function drawBracelets(ctx, { label, total, bracelets }) {
+  write(ctx, label, 600, { font: SANS(46), fill: color("purple-500") })
+  write(ctx, total, 706, { font: SERIF(900, 92), fill: color("purple-700") })
+  const area = { y: 752, height: 510 }
+  const step = Math.min(area.height / bracelets.length, 130)
+  const longest = Math.max(...bracelets.map((beads) => beads.length))
+  const size = Math.min(step * 0.86, (CARD.width - 100) / (longest + 2))
+  const top = area.y + (area.height - step * bracelets.length) / 2
+  bracelets.forEach((beads, i) => {
+    const y = top + step * (i + 0.5)
+    const left = CENTER - (beads.length * size) / 2
+    ctx.fillStyle = color("purple-300")
+    ctx.fillRect(left - size, y - 1.5, (beads.length + 2) * size, 3)
+    beads.forEach((bead, j) => drawBead(ctx, bead, left + (j + 0.5) * size, y, size))
+  })
+}
+
 /* Both players side by side, with the winner highlighted */
 function drawDuel(ctx, { label, title, margin, players }) {
   write(ctx, label, 606, { font: SANS(46), fill: color("purple-500") })
@@ -294,6 +351,8 @@ export async function createStoryImage({ name, album, pill, url, ...result }) {
   ctx.textAlign = "center"
   if (result.players) {
     drawDuel(ctx, result)
+  } else if (result.bracelets) {
+    drawBracelets(ctx, result)
   } else if (result.eras) {
     drawEras(ctx, result, eraCovers)
   } else {
@@ -310,7 +369,7 @@ export async function createStoryImage({ name, album, pill, url, ...result }) {
     })
   }
 
-  write(ctx, "Can you beat me?", 1432, {
+  write(ctx, result.question ?? "Can you beat me?", 1432, {
     font: SANS(52),
     fill: color("purple-800"),
   })

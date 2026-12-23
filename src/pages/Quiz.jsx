@@ -16,12 +16,25 @@ import Option from "../components/Option"
 import RoundCounter from "../components/RoundCounter"
 import ScoreBoard from "../components/ScoreBoard"
 import UnlockButton from "../components/UnlockButton"
+import Confetti from "../components/Confetti"
+import SurpriseBanner from "../components/SurpriseBanner"
+import SurpriseStage from "../components/SurpriseStage"
 import TextSwap from "../components/TextSwap"
 import { ARTIST_URL } from "../game/appleMusic"
-import { getCurrentEra } from "../game/eras"
+import { ERAS, getCurrentEra } from "../game/eras"
 import { isLastRound } from "../game/reducer"
+import { getInstrument, isSurprise } from "../game/surprises"
 import { formatPoints } from "../game/score"
 import { useStopwatch } from "../hooks/useStopwatch"
+
+/* The surprise songs of the Eras Tour come between two eras, without a number.
+   How many songs there are would tell if there is any left */
+function getCounter({ kind, round, rounds, surprises }, isSurpriseSong) {
+  if (kind !== "eras") return { current: round, total: rounds }
+  if (isSurpriseSong) return { current: "★", total: Infinity }
+  const before = surprises.filter((i) => i < round - 1).length
+  return { current: round - before, total: ERAS.length }
+}
 
 /* What has to be chosen */
 const TASKS = {
@@ -50,7 +63,10 @@ const getExtremeSeconds = (unlocks) =>
 function Quiz({ game, albums }) {
   const { album, answers, kind, mode, question, round, selected, status, unlocks } = game
   const isExtreme = kind === "extreme"
-  const era = kind === "eras" ? getCurrentEra(question, answers) : null
+  const isSurpriseSong = isSurprise(game)
+  // The one of a surprise song isn't told
+  const era =
+    kind === "eras" && !isSurpriseSong ? getCurrentEra(question, answers) : null
   // Its cover may still be loading
   const eraAlbum = era && (albums.find(({ id }) => id === era.id) ?? era)
   const isAnswered = selected !== null
@@ -90,7 +106,13 @@ function Quiz({ game, albums }) {
   }, [isAnswered])
 
   return (
-    <div className={`quizz main-container ${era ? "with-record" : ""}`}>
+    <div
+      className={`quizz main-container ${era ? "with-record" : ""} ${isSurpriseSong ? "surprise" : ""}`}
+    >
+      {game.surprises.length > 0 && <SurpriseStage isOn={isSurpriseSong} />}
+      {isSurpriseSong && isAnswered && selected === question.answer && (
+        <Confetti />
+      )}
       {eraAlbum?.thumbUrl && (
         <img
           className="backdrop"
@@ -106,8 +128,11 @@ function Quiz({ game, albums }) {
         </div>
         <header>
           <AlbumChip album={eraAlbum ?? album} key={era?.id} />
-          <RoundCounter current={round} total={game.rounds} />
+          <RoundCounter {...getCounter(game, isSurpriseSong)} />
         </header>
+        {isSurpriseSong && (
+          <SurpriseBanner key={round} instrument={getInstrument(game)} />
+        )}
         {era && <EraRow albums={albums} answers={answers} current={era} />}
         {status !== "error" && (
           <Clue

@@ -9,6 +9,22 @@ const getEraName = ({ name }) => name.replace(RECORDED_AGAIN, "")
    era of the first one */
 export const ERAS = ALBUMS.filter((album) => getEraName(album) === album.name)
 
+/* The color fans know each era by, in the same order */
+export const ERA_COLORS = [
+  "#6cc4a1", // Taylor Swift
+  "#e8b93f", // Fearless
+  "#9457c4", // Speak Now
+  "#c0273f", // Red
+  "#7cc8ee", // 1989
+  "#2b2b2e", // reputation
+  "#f590bb", // Lover
+  "#a3a7a9", // folklore
+  "#b5713d", // evermore
+  "#2f3f7f", // Midnights
+  "#d9c9ad", // THE TORTURED POETS DEPARTMENT
+  "#f4752c", // The Life of a Showgirl
+]
+
 const getEditions = (era) =>
   ALBUMS.filter((album) => getEraName(album) === era.name)
 
@@ -24,12 +40,20 @@ export const ERA_STAGES = ERAS.map(
 export const getEraResults = (answers) =>
   ERAS.map((era) => ({
     ...era,
-    isCorrect: answers.find(({ albumId }) => isFromEra(era, albumId))?.isCorrect,
+    isCorrect: answers.find(
+      ({ albumId, isSurprise }) => !isSurprise && isFromEra(era, albumId)
+    )?.isCorrect,
   }))
+
+/* The surprise songs aren't of any era in particular */
+export const countGuessedEras = (answers) =>
+  getEraResults(answers).filter(({ isCorrect }) => isCorrect).length
 
 /* The era of the question, or the one that comes next while it loads */
 export function getCurrentEra(question, answers) {
-  const albumId = question?.albumId ?? answers.at(-1)?.albumId
+  const albumId =
+    question?.albumId ??
+    answers.findLast(({ isSurprise }) => !isSurprise)?.albumId
   const i = ERAS.findIndex((era) => isFromEra(era, albumId))
   return ERAS[question ? i : Math.min(i + 1, ERAS.length - 1)]
 }

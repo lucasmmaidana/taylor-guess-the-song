@@ -1,6 +1,7 @@
 import { useEffect, useReducer, useRef } from "react"
 import { ALBUMS, ROUNDS } from "../config"
 import { fetchSongs } from "../api/itunes"
+import { loadBracelets, saveBracelets } from "../game/bracelets"
 import { chooseVerses, getClue } from "../game/clues"
 import {
   createCoversAlbum,
@@ -20,7 +21,7 @@ import {
 } from "../game/daily"
 import { loadDays, saveDays } from "../game/days"
 import { createSeed, parseDuel } from "../game/duel"
-import { chooseAlbums, ERA_STAGES, ERAS } from "../game/eras"
+import { chooseAlbums, ERA_STAGES } from "../game/eras"
 import {
   createMissFilter,
   getMisses,
@@ -29,6 +30,7 @@ import {
 } from "../game/misses"
 import { getProgressKey, loadProgress, saveProgress } from "../game/progress"
 import { createThemeAlbum } from "../game/themes"
+import { addSurprises, getSeededSurprises } from "../game/surprises"
 import { createQuestionQueue } from "../game/questions"
 import { loadRecords, saveRecords } from "../game/records"
 import { createInitialState, gameReducer, isLastRound } from "../game/reducer"
@@ -44,6 +46,7 @@ export function useGame() {
       collection: loadCollection(),
       stats: loadStats(),
       progress: loadProgress(),
+      bracelets: loadBracelets(),
       // The page is also rendered when it's built
       duel: typeof window === "undefined" ? null : parseDuel(location),
     })
@@ -57,6 +60,7 @@ export function useGame() {
   useEffect(() => saveCollection(state.collection), [state.collection])
   useEffect(() => saveStats(state.stats), [state.stats])
   useEffect(() => saveProgress(state.progress), [state.progress])
+  useEffect(() => saveBracelets(state.bracelets), [state.bracelets])
 
   async function loadQuestion() {
     const queue = queueRef.current
@@ -95,7 +99,8 @@ export function useGame() {
 
   function start(album, mode) {
     // To be able to send the same questions to somebody else
-    play({ album, mode, seed: createSeed() })
+    const seed = createSeed()
+    play({ album, mode, seed, surprises: getSeededSurprises(album.id, seed) })
   }
 
   /* From where it was left, unless it's to start over */
@@ -140,9 +145,10 @@ export function useGame() {
 
   function startEras(albums, mode) {
     const album = createErasAlbum(albums)
+    const { stages, surprises } = addSurprises(ERA_STAGES)
     play(
-      { album, mode, kind: "eras", rounds: ERAS.length },
-      { stages: ERA_STAGES }
+      { album, mode, kind: "eras", rounds: stages.length, surprises },
+      { stages }
     )
   }
 
@@ -188,7 +194,11 @@ export function useGame() {
     } else {
       const songIds = rival.map(({ id }) => id)
       const kind = album.id === "extreme" ? "extreme" : "album"
-      play({ album, mode, kind, seed, duel }, { isFixed: true, songIds })
+      const surprises = getSeededSurprises(album.id, seed)
+      play(
+        { album, mode, kind, seed, duel, surprises },
+        { isFixed: true, songIds }
+      )
     }
   }
 

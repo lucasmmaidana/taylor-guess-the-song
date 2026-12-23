@@ -21,6 +21,8 @@ An album can be played in a quick game of 5 songs or whole, with all of them. Af
 
 Below the ways to play an album are its stats, for the chosen mode. They count its quick games, whole ones and duels, and are saved in the browser.
 
+Some games have up to two surprise songs (`src/game/surprises.js`), like the acoustic set of the Eras Tour, and never the first one. Each gives 500 extra points (`SURPRISE_BONUS`). In "All albums" they are some of the 5 songs, chosen from the seed so that both players of a duel get the same. In Eras Tour they are extra songs of any era, between two others.
+
 Survival mixes the songs of every album until the first wrong answer. Its record is how many were guessed in a row.
 
 Extreme has five songs of any album, always by audio. It starts with 1 second of each one, and 2 more can be unlocked up to 4 times. See the points below.
@@ -32,6 +34,8 @@ Guess the album is played by audio, with covers as options: never the two editio
 Track 5 has the fifth song of each album, and From the Vault the ones released only when an album was recorded again (`src/game/themes.js`). The options are songs of the same kind, and never one that was already asked.
 
 These games can't be sent as a duel.
+
+The friendship bracelets are the achievements of the game: 13 feats in `src/game/bracelets.js`, given when a game ends. Those that can be told from what was already saved, like the albums on the shelf, are given when the page is opened.
 
 Practice has the songs that were missed in any game, one list for each mode. A song leaves it after two right answers (`HITS_TO_LEARN`). It gives no record.
 

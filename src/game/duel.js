@@ -16,6 +16,7 @@ import {
 import { getModeLabel, toMarks } from "./daily.js"
 import { randomInt } from "./random.js"
 import { formatPoints, summarize } from "./score.js"
+import { getSeededSurprises } from "./surprises.js"
 
 const PATH = "/duel/"
 
@@ -82,7 +83,11 @@ export function parseDuel({ pathname, search }) {
     rival.length === ROUNDS &&
     rival.every(Boolean) &&
     new Set(rival.map(({ id }) => id)).size === ROUNDS
-  return isValid ? { mode, albumId, seed, rival } : null
+  if (!isValid) return null
+  // The link doesn't say it, but the seed does
+  const surprises = getSeededSurprises(albumId, seed)
+  for (const i of surprises) rival[i].isSurprise = true
+  return { mode, albumId, seed, rival }
 }
 
 /* The covers may still be loading */
