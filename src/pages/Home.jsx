@@ -1,3 +1,4 @@
+import { useState } from "react"
 import {
   ALBUMS,
   ALL_ALBUMS_NAME,
@@ -6,10 +7,12 @@ import {
   EXTREME_SECONDS,
   HITS_TO_LEARN,
   OPTIONS_PER_ROUND,
+  ROUNDS,
   UNLOCK_SECONDS,
 } from "../config"
 import AlbumCard from "../components/AlbumCard"
 import AlbumCarousel from "../components/AlbumCarousel"
+import AlbumDialog from "../components/AlbumDialog"
 import AlbumPlaceholder from "../components/AlbumPlaceholder"
 import AppleMusicBadge from "../components/AppleMusicBadge"
 import Challenges from "../components/Challenges"
@@ -36,11 +39,20 @@ function Home({
   onExtreme,
   onPractice,
   onModeChange,
-  onSelect,
+  onQuick,
+  onWhole,
 }) {
+  // The album that was chosen and its cover in the carousel
+  const [chosen, setChosen] = useState(null)
   const names = [ALL_ALBUMS_NAME, ...ALBUMS.map(({ name }) => name)]
   const choices =
     albums.length > 1 ? [createAllAlbums(albums), ...albums] : albums
+
+  function select(album, origin) {
+    // All of them at once can't be played whole, it would never end
+    if (album.id === "all") onQuick(album)
+    else setChosen({ album, origin })
+  }
 
   return (
     <div className="home main-container">
@@ -83,17 +95,29 @@ function Home({
                   <AlbumCard
                     key={album.id}
                     album={album}
+                    isChosen={chosen?.album.id === album.id}
                     isCompleted={collection.includes(album.id)}
                     record={records.scores[recordKey(mode, album)]}
                     // The first ones may be in view
                     loading={i < 4 || i === choices.length - 1 ? "eager" : "lazy"}
-                    onSelect={onSelect}
+                    onSelect={select}
                   />
                 ))}
           </AlbumCarousel>
         )}
         <Shelf albums={albums} collection={collection} />
       </main>
+      {chosen && (
+        <AlbumDialog
+          {...chosen}
+          record={records.scores[recordKey(mode, chosen.album)]}
+          wholeRecord={records.scores[recordKey(mode, chosen.album, "whole")]}
+          isCompleted={collection.includes(chosen.album.id)}
+          onQuick={() => onQuick(chosen.album)}
+          onWhole={() => onWhole(chosen.album)}
+          onExit={() => setChosen(null)}
+        />
+      )}
       <footer>
         <h3>How to play</h3>
         <p>
@@ -110,8 +134,8 @@ function Home({
           any game, until you get each one right {HITS_TO_LEARN} times.
         </p>
         <p>
-          At the end of a game with an album you can play it whole. Guess every
-          song and its cover goes to your shelf.
+          Each album has a quick game of {ROUNDS} songs, or you can play it whole.
+          Guess every song and its cover goes to your shelf.
         </p>
         <p>Covers and previews provided courtesy of iTunes.</p>
         <AppleMusicBadge href={ARTIST_URL} />

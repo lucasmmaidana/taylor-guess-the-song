@@ -45,7 +45,8 @@ function App() {
           onExtreme={() => game.startExtreme(albums.albums)}
           onPractice={() => game.startPractice(albums.albums, mode)}
           onModeChange={setMode}
-          onSelect={(album) => game.start(album, mode)}
+          onQuick={(album) => game.start(album, mode)}
+          onWhole={(album) => game.startWhole(album, mode)}
         />
       )
   }

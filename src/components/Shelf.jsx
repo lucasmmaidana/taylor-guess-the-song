@@ -46,8 +46,8 @@ function Shelf({ albums, collection }) {
       </ul>
       {collection.length === 0 && (
         <p>
-          At the end of a game, choose “Play the whole album” and guess every
-          song to put its cover here.
+          Choose an album, play it whole and guess every song to put its cover
+          here.
         </p>
       )}
     </section>
