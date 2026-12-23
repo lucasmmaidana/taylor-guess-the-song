@@ -47,12 +47,19 @@ export async function fetchSongs(albumIds) {
   )
   const songs = new Map()
   for (const song of results) {
-    const { kind, trackId, trackName, previewUrl, trackViewUrl } = song
+    const { kind, collectionId, trackId, trackName, previewUrl, trackViewUrl } =
+      song
     if (kind !== "song") continue
     const title = cleanTitle(trackName)
     const key = titleKey(title)
     if (songs.has(key)) continue
-    songs.set(key, { id: trackId, title, previewUrl, url: trackViewUrl })
+    songs.set(key, {
+      id: trackId,
+      albumId: collectionId,
+      title,
+      previewUrl,
+      url: trackViewUrl,
+    })
   }
   return [...songs.values()]
 }

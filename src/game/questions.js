@@ -3,16 +3,12 @@ import { createSeededRandom, shuffle } from "./random"
 
 const MAX_FAILURES = 3
 
-function createQuestion(song, songs, clue, random) {
-  const others = shuffle(songs.filter(({ id }) => id !== song.id), random)
+function createQuestion(song, others, clue, random) {
   return {
     id: song.id,
     url: song.url,
     answer: song.title,
-    options: shuffle(
-      [song, ...others.slice(0, OPTIONS_PER_ROUND - 1)],
-      random
-    ).map(({ title }) => title),
+    options: shuffle([song, ...others], random).map(({ title }) => title),
     clue,
   }
 }
@@ -27,6 +23,9 @@ function createQuestion(song, songs, clue, random) {
    `asked` has the titles of those that were already answered, and `songIds`
    the only ones to ask about, if they were chosen before. `isIncluded` limits
    them too, but the other options can still be any song.
+   With `hasStandIns` those options are songs that take part too, but once one was
+   asked another that doesn't takes its place. Otherwise the last answers could be
+   found by ruling out the ones that were already right.
    `rounds` is how many questions there will be, to load the next one only if it's
    needed. If there are no songs left the question is null */
 export function createQuestionQueue(
@@ -38,11 +37,14 @@ export function createQuestionQueue(
     asked = [],
     songIds,
     isIncluded = () => true,
+    hasStandIns = false,
     rounds = ROUNDS,
   } = {}
 ) {
   let songs = null
   let pending = []
+  let standIns = []
+  const used = new Set()
   let upcoming = null
   let served = asked.length
   // The songs that take part, without those that have no clue
@@ -66,6 +68,20 @@ export function createQuestionQueue(
     return last === -1 ? shuffled : shuffled.slice(0, last)
   }
 
+  function pickOthers(song, random) {
+    const count = OPTIONS_PER_ROUND - 1
+    const others = songs.filter(({ id }) => id !== song.id)
+    if (!hasStandIns) return shuffle(others, random).slice(0, count)
+
+    const unused = others.filter((other) => isIncluded(other) && !used.has(other.id))
+    const pool = [...unused, ...standIns.slice(0, used.size)]
+    const picked = shuffle(pool, random).slice(0, count)
+    used.add(song.id)
+    // Seeing one again would tell that it isn't the answer
+    standIns = standIns.filter((standIn) => !picked.includes(standIn))
+    return picked
+  }
+
   async function build() {
     if (!songs) {
       songs = await loadSongs()
@@ -75,6 +91,10 @@ export function createQuestionQueue(
       }
       pending = sortSongs()
       count = pending.length
+      standIns = shuffle(
+        songs.filter((song) => !isIncluded(song)),
+        randomFor("standIns")
+      )
     }
     let failures = 0
     while (pending.length > 0) {
@@ -82,7 +102,9 @@ export function createQuestionQueue(
       const random = randomFor(song.title)
       try {
         const clue = await getClue(song, random)
-        if (clue) return createQuestion(song, songs, clue, random)
+        if (clue) {
+          return createQuestion(song, pickOthers(song, random), clue, random)
+        }
         // It had one when it was chosen
         if (songIds) throw new Error(`There is no clue for ${song.title}`)
         count -= 1

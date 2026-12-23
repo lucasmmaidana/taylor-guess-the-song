@@ -1,5 +1,5 @@
 import { useEffect, useReducer, useRef } from "react"
-import { ROUNDS } from "../config"
+import { ALBUMS, ROUNDS } from "../config"
 import { fetchSongs } from "../api/itunes"
 import { getClue } from "../game/clues"
 import {
@@ -83,7 +83,12 @@ export function useGame() {
   }
 
   function startWhole(album, mode) {
-    play({ album, mode, kind: "whole", rounds: Infinity })
+    // Its own go first, because a song that is in two albums is kept only once
+    const albumIds = [...new Set([album.id, ...ALBUMS.map(({ id }) => id)])]
+    play(
+      { album: { ...album, albumIds }, mode, kind: "whole", rounds: Infinity },
+      { isIncluded: (song) => song.albumId === album.id, hasStandIns: true }
+    )
   }
 
   function startSurvival(albums, mode) {

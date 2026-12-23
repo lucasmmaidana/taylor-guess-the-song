@@ -53,17 +53,19 @@ export function createFakeFetch({ albums, titles }, realFetch) {
       return json({ lyrics: lines.join("\n") })
     }
     if (url.hostname !== "itunes.apple.com") return realFetch(input, options)
+    const ids = url.searchParams.get("id").split(",").map(Number)
     if (url.searchParams.has("entity")) {
       return json({
         results: titles.map((trackName, trackId) => ({
           kind: "song",
+          // Half of them in the first album and half in the last one
+          collectionId: ids.at(-(trackId % 2)),
           trackId,
           trackName,
           previewUrl: "https://example.invalid/preview.m4a",
         })),
       })
     }
-    const ids = url.searchParams.get("id").split(",").map(Number)
     return json({
       results: albums.map(([collectionName, artworkUrl100], i) => ({
         collectionId: ids[i],
