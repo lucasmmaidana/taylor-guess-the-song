@@ -36,7 +36,7 @@ function getTitle({ correctCount, date }) {
 }
 
 function Over({ game }) {
-  const { album, correctCount, daily, date, exit, mode } = game
+  const { album, correctCount, daily, date, days, exit, mode } = game
 
   return (
     <div className="over main-container">
@@ -67,6 +67,7 @@ function Over({ game }) {
           date={date}
           mode={mode}
           answers={getDailyAnswers(daily, mode, date)}
+          dayStreak={getDayStreak(days, date)}
         />
       ) : (
         <button className="button-primary" onClick={exit}>

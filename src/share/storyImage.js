@@ -76,27 +76,33 @@ function drawAnswers(ctx, answers, y) {
   })
 }
 
-function drawLink(ctx, link, y) {
+function drawPill(ctx, text, y, { fill, textFill }) {
   ctx.font = SANS(40)
-  const width = Math.min(ctx.measureText(link).width + 96, WIDTH - 80)
+  const width = Math.min(ctx.measureText(text).width + 96, WIDTH - 80)
   fillRounded(ctx, {
     x: CENTER - width / 2,
     y,
     width,
     height: 100,
     radius: 50,
-    fill: color("purple-500"),
+    fill,
   })
-  write(ctx, link, y + 64, {
+  write(ctx, text, y + 64, {
     font: SANS(40),
-    fill: "#ffffff",
+    fill: textFill,
     maxWidth: width - 64,
   })
 }
 
 /* The result of a daily challenge as a picture for a story. It doesn't give the
    songs away */
-export async function createStoryImage({ date, mode, answers, url }) {
+export async function createStoryImage({
+  date,
+  mode,
+  answers,
+  dayStreak,
+  url,
+}) {
   // A canvas doesn't wait for the fonts on its own
   await Promise.all(
     [SERIF(700, 80), SERIF(900, 80), SANS(40)].map((font) =>
@@ -120,25 +126,36 @@ export async function createStoryImage({ date, mode, answers, url }) {
   write(ctx, ARTIST, 440, { font: SERIF(900, 84), fill: color("purple-500") })
 
   drawCard(ctx)
-  write(ctx, `Daily #${getDailyNumber(date)} · ${getModeLabel(mode)}`, 620, {
+  write(ctx, `Daily #${getDailyNumber(date)} · ${getModeLabel(mode)}`, 606, {
     font: SANS(46),
     fill: color("purple-500"),
   })
-  write(ctx, `${correctCount} / ${ROUNDS}`, 890, {
+  write(ctx, `${correctCount} / ${ROUNDS}`, 866, {
     font: SERIF(900, 220),
     fill: color("purple-700"),
   })
-  drawAnswers(ctx, answers, 990)
-  write(ctx, `${formatPoints(score)} pts`, 1230, {
+  drawAnswers(ctx, answers, 954)
+  write(ctx, `${formatPoints(score)} pts`, 1186, {
     font: SANS(56),
     fill: color("purple-800"),
   })
 
-  write(ctx, "Can you beat me?", 1420, {
+  // On the edge of the card
+  if (dayStreak > 1) {
+    drawPill(ctx, `🔥 ${dayStreak} days in a row`, CARD.y + CARD.height - 50, {
+      fill: color("purple-100"),
+      textFill: color("purple-700"),
+    })
+  }
+
+  write(ctx, "Can you beat me?", 1432, {
     font: SANS(52),
     fill: color("purple-800"),
   })
-  drawLink(ctx, new URL(url).host, 1465)
+  drawPill(ctx, new URL(url).host, 1475, {
+    fill: color("purple-500"),
+    textFill: "#ffffff",
+  })
 
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"))
   if (!blob) throw new Error("The image couldn't be created")
