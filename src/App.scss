@@ -345,12 +345,106 @@ img {
   }
 }
 
+.albums-carousel {
+  position: relative;
+  /* From side to side of the screen, over the padding of the page */
+  margin-inline: calc(-1 * min(2.5em, 11vw));
+  container-type: inline-size;
+  --size: min(12em, 60vw);
+  @media (min-width: 54em) {
+    margin-inline: -10em;
+  }
+
+  .arrows {
+    display: none;
+    @media (hover: hover) and (pointer: fine) {
+      display: contents;
+    }
+  }
+  .arrow {
+    position: absolute;
+    /* The middle of the covers */
+    top: calc(1.2em + var(--size) / 2 - 1.4em);
+    left: 0.6em;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 2.8em;
+    height: 2.8em;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    font: inherit;
+    color: var(--purple-700);
+    background: #ffffff;
+    box-shadow: 0px 5px 16px var(--purple-200);
+    transition: transform 0.15s var(--ease-out);
+
+    &:last-child {
+      right: 0.6em;
+      left: auto;
+    }
+    &:active {
+      transform: scale(0.95);
+    }
+    svg {
+      width: 1.3em;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
+}
 .albums-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(8em, 1fr));
-  column-gap: 1.3em;
-  row-gap: 1.5em;
-  align-items: start;
+  display: flex;
+  gap: 0.5em;
+  /* The first one and the last one can be in the middle too. The shadows need
+     the space above and below */
+  padding: 1.2em calc(50cqw - var(--size) / 2) 1.5em;
+  margin-top: -1.2em;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  /* Going past the end doesn't go back to the previous page */
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  /* It doesn't get to the sides of a wide screen */
+  @media (min-width: 54em) {
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000000 5em calc(100% - 5em),
+      transparent
+    );
+  }
+
+  .slide {
+    flex: 0 0 var(--size);
+    scroll-snap-align: center;
+    text-align: center;
+  }
+  /* Flat where the browser can't follow the scroll, or without motion */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .slide {
+        view-timeline: --slide inline;
+      }
+      .turn {
+        animation: turn linear both;
+        animation-timeline: --slide;
+      }
+    }
+  }
+  @keyframes turn {
+    0% {
+      transform: perspective(700px) translate3d(-25%, 0, -150px) rotateY(-60deg);
+    }
+    50% {
+      transform: perspective(700px);
+    }
+    100% {
+      transform: perspective(700px) translate3d(25%, 0, -150px) rotateY(60deg);
+    }
+  }
 
   /* Same size as the card that takes its place */
   .album-placeholder {
@@ -377,6 +471,7 @@ img {
   }
 
   .album-card {
+    width: 100%;
     padding: 0;
     border: none;
     font: inherit;
@@ -445,18 +540,14 @@ img {
 
 /* The last ones share the delay, so nobody waits for the whole list */
 @for $i from 1 through 17 {
-  .album-card,
-  .option {
-    &:nth-child(#{$i}) {
-      animation-delay: math.min($i - 1, 6) * 0.04s;
-    }
+  .slide:nth-child(#{$i}) .album-card,
+  .option:nth-child(#{$i}) {
+    animation-delay: math.min($i - 1, 6) * 0.04s;
   }
 }
 @for $i from 1 through 17 {
-  .album-placeholder {
-    &:nth-child(#{$i}) {
-      animation-delay: $i * (0.07s);
-    }
+  .slide:nth-child(#{$i}) .album-placeholder {
+    animation-delay: $i * (0.07s);
   }
 }
 

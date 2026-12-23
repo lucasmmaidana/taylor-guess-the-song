@@ -9,6 +9,7 @@ import {
   UNLOCK_SECONDS,
 } from "../config"
 import AlbumCard from "../components/AlbumCard"
+import AlbumCarousel from "../components/AlbumCarousel"
 import AlbumPlaceholder from "../components/AlbumPlaceholder"
 import AppleMusicBadge from "../components/AppleMusicBadge"
 import Challenges from "../components/Challenges"
@@ -71,7 +72,7 @@ function Home({
         {status === "error" ? (
           <ErrorMessage onRetry={retry}>We couldn't load the albums</ErrorMessage>
         ) : (
-          <div className="albums-list">
+          <AlbumCarousel>
             {status === "loading"
               ? names.map((name) => (
                   <AlbumPlaceholder key={name} name={name} />
@@ -82,11 +83,11 @@ function Home({
                     album={album}
                     record={records.scores[recordKey(mode, album)]}
                     // The first ones may be in view
-                    loading={i < 6 ? "eager" : "lazy"}
+                    loading={i < 4 ? "eager" : "lazy"}
                     onSelect={onSelect}
                   />
                 ))}
-          </div>
+          </AlbumCarousel>
         )}
       </main>
       <footer>
