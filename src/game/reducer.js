@@ -264,7 +264,8 @@ function reduceGame(state, action) {
       return {
         ...saved,
         selected: action.option,
-        correctCount: state.correctCount + 1,
+        // The surprise songs are extra
+        correctCount: state.correctCount + (isSurprise(state) ? 0 : 1),
         points,
         score: state.score + points,
         streak,

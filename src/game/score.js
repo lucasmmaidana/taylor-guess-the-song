@@ -32,7 +32,8 @@ export const getPoints = (speedPoints, streak, isSurprise = false) =>
   speedPoints * Math.min(streak, MAX_MULTIPLIER) +
   (isSurprise ? SURPRISE_BONUS : 0)
 
-/* The totals of a list of answers in a row, from no streak */
+/* The totals of a list of answers in a row, from no streak. The surprise songs only
+   count for the score and the streak */
 export function summarize(answers) {
   let correctCount = 0
   let score = 0
@@ -40,7 +41,7 @@ export function summarize(answers) {
   for (const { isCorrect, isSurprise, points = OLD_POINTS } of answers) {
     streak = isCorrect ? streak + 1 : 0
     if (isCorrect) {
-      correctCount += 1
+      if (!isSurprise) correctCount += 1
       score += getPoints(points, streak, isSurprise)
     }
   }

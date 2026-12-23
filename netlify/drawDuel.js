@@ -3,6 +3,7 @@ import { CROSS, TICK } from "../src/components/icons.js"
 import { getModeLabel } from "../src/game/daily.js"
 import { getDuelAlbum, getRivalTotals } from "../src/game/duel.js"
 import { formatPoints } from "../src/game/score.js"
+import { withoutSurprises } from "../src/game/surprises.js"
 
 const TILE = 84
 const TILE_GAP = 16
@@ -41,7 +42,7 @@ export function drawDuel(duel, cat) {
   ${
     duel.survival
       ? `<text x="${LEFT}" y="456" font-family="Poppins SemiBold" font-size="48" fill="${COLORS.title}">${points}</text>`
-      : duel.rival.map(drawAnswer).join("\n  ")
+      : withoutSurprises(duel.rival).map(drawAnswer).join("\n  ")
   }
   <text x="${LEFT}" y="552" font-family="Poppins SemiBold" font-size="34" fill="${COLORS.text}">${name} · ${getModeLabel(duel.mode)}</text>
   <image x="910" y="165" width="168" height="300" href="${cat}"/>

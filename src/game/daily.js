@@ -2,6 +2,7 @@ import { ARTIST, DAILY_START, MODES, ROUNDS } from "../config.js"
 import { isStoreUrl } from "./appleMusic.js"
 import { formatPoints, summarize } from "./score.js"
 import { load, save } from "./storage.js"
+import { withoutSurprises } from "./surprises.js"
 
 /* The player's own date, as "2026-12-31": the challenge changes at midnight */
 export function getToday(now = new Date()) {
@@ -45,7 +46,9 @@ export const saveDaily = (daily) => save("daily", daily)
 export const getModeLabel = (mode) => MODES.find(({ id }) => id === mode).label
 
 export const toMarks = (answers) =>
-  answers.map(({ isCorrect }) => (isCorrect ? "✅" : "❌")).join("")
+  withoutSurprises(answers)
+    .map(({ isCorrect }) => (isCorrect ? "✅" : "❌"))
+    .join("")
 
 export function getShareText({ date, mode, answers, url }) {
   const { correctCount, score } = summarize(answers)

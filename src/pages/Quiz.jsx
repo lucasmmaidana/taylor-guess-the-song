@@ -21,19 +21,18 @@ import SurpriseBanner from "../components/SurpriseBanner"
 import SurpriseStage from "../components/SurpriseStage"
 import TextSwap from "../components/TextSwap"
 import { ARTIST_URL } from "../game/appleMusic"
-import { ERAS, getCurrentEra } from "../game/eras"
+import { getCurrentEra } from "../game/eras"
 import { isLastRound } from "../game/reducer"
-import { getInstrument, isSurprise } from "../game/surprises"
+import { getInstrument, getSongCount, isSurprise } from "../game/surprises"
 import { formatPoints } from "../game/score"
 import { useStopwatch } from "../hooks/useStopwatch"
 
-/* The surprise songs of the Eras Tour come between two eras, without a number.
-   How many songs there are would tell if there is any left */
-function getCounter({ kind, round, rounds, surprises }, isSurpriseSong) {
-  if (kind !== "eras") return { current: round, total: rounds }
+/* The surprise songs come between two others, without a number. How many there are
+   isn't told */
+function getCounter(game, isSurpriseSong) {
   if (isSurpriseSong) return { current: "★", total: Infinity }
-  const before = surprises.filter((i) => i < round - 1).length
-  return { current: round - before, total: ERAS.length }
+  const before = game.surprises.filter((i) => i < game.round - 1).length
+  return { current: game.round - before, total: getSongCount(game) }
 }
 
 /* What has to be chosen */

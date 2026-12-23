@@ -1,7 +1,7 @@
 import { expect, test } from "vitest"
 import { ROUNDS } from "../config"
 import { getDuelCode, parseDuel } from "./duel"
-import { countGuessedEras, ERA_STAGES, ERAS } from "./eras"
+import { ERA_STAGES, ERAS } from "./eras"
 import { createQuestionQueue } from "./questions"
 import { createSeededRandom } from "./random"
 import { summarize } from "./score"
@@ -17,9 +17,13 @@ test("there are none, one or two, and never the first song", () => {
   for (const places of all) expect(new Set(places).size).toBe(places.length)
 })
 
-test("only All albums has them among its songs", () => {
-  expect(getSeededSurprises("all", SEED)).toEqual(getSeededSurprises("all", SEED))
+test("only All albums has them from its seed, between two of its songs", () => {
   expect(getSeededSurprises(1468058165, SEED)).toEqual([])
+  for (const seed of SEEDS) {
+    const surprises = getSeededSurprises("all", seed)
+    expect(surprises).not.toContain(0)
+    expect(surprises).not.toContain(ROUNDS + surprises.length - 1)
+  }
 })
 
 test("they give extra points, only when they are guessed", () => {
@@ -30,11 +34,25 @@ test("they give extra points, only when they are guessed", () => {
   expect(summarize([answer, { ...surprise, isCorrect: false }]).score).toBe(200)
 })
 
-test("the rival of a duel had the same ones", () => {
-  const rival = Array.from({ length: ROUNDS }, (_, i) => ({ id: i + 1, points: 200 }))
-  const pathname = `/duel/${getDuelCode({ mode: "audio", albumId: "all", seed: SEED, rival })}`
-  const duel = parseDuel({ pathname, search: "" })
-  expect(summarize(duel.rival).score).toBe(3000 + 2 * 500)
+test("they aren't counted with the other songs", () => {
+  const answers = [{ isCorrect: true }, { isCorrect: true, isSurprise: true }]
+  expect(summarize(answers).correctCount).toBe(1)
+})
+
+test("the link of a duel has them too", () => {
+  const open = (count, seed = SEED) => {
+    const rival = Array.from({ length: count }, (_, i) => ({ id: i + 1, points: 200 }))
+    const code = getDuelCode({ mode: "audio", albumId: "all", seed, rival })
+    return parseDuel({ pathname: `/duel/${code}`, search: "" })
+  }
+  const { rival } = open(ROUNDS + 2)
+  expect(rival.flatMap(({ isSurprise }, i) => (isSurprise ? [i] : []))).toEqual(
+    getSeededSurprises("all", SEED)
+  )
+  expect(summarize(rival).correctCount).toBe(ROUNDS)
+  // The ones sent before there were surprises
+  expect(summarize(open(ROUNDS).rival).score).toBe(3000)
+  expect(open(ROUNDS + 1)).toBeNull()
 })
 
 test("in the Eras Tour they are extra songs, and nothing is asked twice", async () => {
@@ -59,6 +77,6 @@ test("in the Eras Tour they are extra songs, and nothing is asked twice", async 
       isCorrect: !surprises.includes(i),
       ...(surprises.includes(i) && { isSurprise: true }),
     }))
-    expect(countGuessedEras(answers)).toBe(ERAS.length)
+    expect(summarize(answers).correctCount).toBe(ERAS.length)
   }
 })

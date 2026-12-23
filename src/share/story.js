@@ -1,11 +1,13 @@
 import { ROUNDS } from "../config"
 import { BRACELETS, getBeads, getBracelets } from "../game/bracelets"
 import { getDailyNumber, getModeLabel } from "../game/daily"
-import { countGuessedEras, ERAS, getEraResults } from "../game/eras"
+import { ERAS, getEraResults } from "../game/eras"
 import { compareDuel, getDuelMargin, getRivalTotals } from "../game/duel"
 import { formatPoints, summarize } from "../game/score"
+import { withoutSurprises } from "../game/surprises"
 
-const toMarks = (answers) => answers.map(({ isCorrect }) => isCorrect)
+const toMarks = (answers) =>
+  withoutSurprises(answers).map(({ isCorrect }) => isCorrect)
 const toPoints = (score) => `${formatPoints(score)} pts`
 
 /* What the picture for a story says. It doesn't give the songs away */
@@ -48,10 +50,11 @@ function getDuelStory({ album, answers, duel }) {
 
 /* The covers of the eras, as in the poster of a tour */
 function getErasStory({ album, answers, isNewRecord, mode, score }, albums) {
+  const { correctCount } = summarize(answers)
   return {
     name: "eras",
     label: `${album.name} · ${getModeLabel(mode)}`,
-    total: `${countGuessedEras(answers)} / ${ERAS.length} eras`,
+    total: `${correctCount} / ${ERAS.length} eras`,
     eras: getEraResults(answers).map(({ id, isCorrect }) => ({
       isCorrect: Boolean(isCorrect),
       coverUrl: albums.find((other) => other.id === id)?.coverUrl ?? null,
@@ -84,7 +87,7 @@ export function getGameStory(game, albums = []) {
     label: ["covers", "verses"].includes(kind)
       ? album.name
       : `${album.name} · ${getModeLabel(mode)}`,
-    total: isSurvival ? `${correctCount}` : `${correctCount} / ${answers.length}`,
+    total: isSurvival ? `${correctCount}` : `${correctCount} / ${withoutSurprises(answers).length}`,
     ...(isSurvival && { unit: "in a row" }),
     // Too many for a row of marks
     ...(isWhole && { unit: "the whole album" }),

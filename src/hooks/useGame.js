@@ -100,7 +100,8 @@ export function useGame() {
   function start(album, mode) {
     // To be able to send the same questions to somebody else
     const seed = createSeed()
-    play({ album, mode, seed, surprises: getSeededSurprises(album.id, seed) })
+    const surprises = getSeededSurprises(album.id, seed)
+    play({ album, mode, seed, rounds: ROUNDS + surprises.length, surprises })
   }
 
   /* From where it was left, unless it's to start over */
@@ -194,9 +195,11 @@ export function useGame() {
     } else {
       const songIds = rival.map(({ id }) => id)
       const kind = album.id === "extreme" ? "extreme" : "album"
-      const surprises = getSeededSurprises(album.id, seed)
+      const surprises = rival.flatMap(({ isSurprise }, i) =>
+        isSurprise ? [i] : []
+      )
       play(
-        { album, mode, kind, seed, duel, surprises },
+        { album, mode, kind, rounds: rival.length, seed, duel, surprises },
         { isFixed: true, songIds }
       )
     }
