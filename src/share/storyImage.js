@@ -1,4 +1,5 @@
 import { ARTIST, ROUNDS } from "../config"
+import cat from "./cat.png"
 import { CROSS, TICK } from "../components/icons"
 import { getDailyNumber, getModeLabel } from "../game/daily"
 import { formatPoints, summarize } from "../game/score"
@@ -29,6 +30,13 @@ function write(ctx, text, y, { font, fill, maxWidth = CARD.width }) {
   ctx.font = font
   ctx.fillStyle = fill
   ctx.fillText(text, CENTER, y, maxWidth)
+}
+
+async function loadCat() {
+  const image = new Image()
+  image.src = cat
+  await image.decode()
+  return image
 }
 
 function drawCard(ctx) {
@@ -115,17 +123,23 @@ export async function createStoryImage({
   const ctx = canvas.getContext("2d")
   const { correctCount, score } = summarize(answers)
 
-  ctx.textAlign = "center"
   ctx.fillStyle = color("purple-50")
   ctx.fillRect(0, 0, WIDTH, HEIGHT)
 
-  write(ctx, "Guess the song", 340, {
-    font: SERIF(700, 84),
-    fill: color("purple-700"),
-  })
-  write(ctx, ARTIST, 440, { font: SERIF(900, 84), fill: color("purple-500") })
+  // At the left, next to the cat
+  ctx.font = SERIF(700, 84)
+  ctx.fillStyle = color("purple-700")
+  ctx.fillText("Guess the song", CARD.x, 340)
+  ctx.font = SERIF(900, 84)
+  ctx.fillStyle = color("purple-500")
+  ctx.fillText(ARTIST, CARD.x, 440)
 
   drawCard(ctx)
+  // Sitting on the card. The picture is fine without it
+  const image = await loadCat().catch(() => null)
+  if (image) ctx.drawImage(image, 780, CARD.y + 24 - image.height)
+
+  ctx.textAlign = "center"
   write(ctx, `Daily #${getDailyNumber(date)} · ${getModeLabel(mode)}`, 606, {
     font: SANS(46),
     fill: color("purple-500"),
