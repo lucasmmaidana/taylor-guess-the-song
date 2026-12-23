@@ -1,8 +1,6 @@
-import { ARTIST, ROUNDS } from "../config"
+import { ARTIST } from "../config"
 import cat from "./cat.png"
 import { CROSS, TICK } from "../components/icons"
-import { getDailyNumber, getModeLabel } from "../game/daily"
-import { formatPoints, summarize } from "../game/score"
 
 /* The size of a story. Apps cover the first 250 px and the last 340 px or so
    with their own buttons, so everything is drawn between them */
@@ -10,8 +8,6 @@ const WIDTH = 1080
 const HEIGHT = 1920
 const CENTER = WIDTH / 2
 const CARD = { x: 110, y: 510, width: 860, height: 790 }
-const TILE = 128
-const TILE_GAP = 22
 
 const SERIF = (weight, size) => `${weight} ${size}px Merriweather, serif`
 const SANS = (size) => `600 ${size}px Poppins, sans-serif`
@@ -26,10 +22,15 @@ function fillRounded(ctx, { x, y, width, height, radius, fill }) {
   ctx.fill()
 }
 
-function write(ctx, text, y, { font, fill, maxWidth = CARD.width }) {
+function write(
+  ctx,
+  text,
+  y,
+  { font, fill, x = CENTER, maxWidth = CARD.width - 80 }
+) {
   ctx.font = font
   ctx.fillStyle = fill
-  ctx.fillText(text, CENTER, y, maxWidth)
+  ctx.fillText(text, x, y, maxWidth)
 }
 
 async function loadCat() {
@@ -61,23 +62,24 @@ function drawCard(ctx) {
   ctx.restore()
 }
 
-/* One tile for each answer, with the same icons as the options */
-function drawAnswers(ctx, answers, y) {
-  const width = answers.length * (TILE + TILE_GAP) - TILE_GAP
-  answers.forEach(({ isCorrect }, i) => {
-    const x = CENTER - width / 2 + i * (TILE + TILE_GAP)
+/* A circle for each answer, like the ones in the results */
+function drawMarks(ctx, marks, y, { x = CENTER, size }) {
+  const gap = size * 0.17
+  const left = x - (marks.length * (size + gap) - gap) / 2
+  marks.forEach((isCorrect, i) => {
+    ctx.save()
+    ctx.translate(left + i * (size + gap), y)
     fillRounded(ctx, {
-      x,
-      y,
-      width: TILE,
-      height: TILE,
-      radius: 30,
+      x: 0,
+      y: 0,
+      width: size,
+      height: size,
+      radius: size / 2,
       fill: color(isCorrect ? "green-shadow" : "red-shadow"),
     })
-    ctx.save()
-    ctx.translate(x + TILE * 0.18, y + TILE * 0.18)
+    ctx.translate(size * 0.18, size * 0.18)
     // The icons are drawn on a 20 x 20 square
-    ctx.scale((TILE * 0.64) / 20, (TILE * 0.64) / 20)
+    ctx.scale((size * 0.64) / 20, (size * 0.64) / 20)
     ctx.fillStyle = color(isCorrect ? "green" : "red")
     ctx.fill(new Path2D(isCorrect ? TICK : CROSS), "evenodd")
     ctx.restore()
@@ -102,15 +104,47 @@ function drawPill(ctx, text, y, { fill, textFill }) {
   })
 }
 
-/* The result of a daily challenge as a picture for a story. It doesn't give the
-   songs away */
-export async function createStoryImage({
-  date,
-  mode,
-  answers,
-  dayStreak,
-  url,
-}) {
+function drawTotal(ctx, { total, unit, marks, points }) {
+  write(ctx, total, 866, {
+    font: SERIF(900, 220),
+    fill: color("purple-700"),
+  })
+  if (marks) drawMarks(ctx, marks, 954, { size: 128 })
+  if (unit) {
+    write(ctx, unit, 1020, { font: SANS(72), fill: color("purple-500") })
+  }
+  write(ctx, points, 1186, { font: SANS(56), fill: color("purple-800") })
+}
+
+/* Both players side by side, with the winner highlighted */
+function drawDuel(ctx, { title, margin, players }) {
+  write(ctx, title, margin ? 730 : 760, {
+    font: SERIF(900, 96),
+    fill: color("purple-700"),
+  })
+  if (margin) {
+    write(ctx, margin, 806, { font: SANS(46), fill: color("purple-500") })
+  }
+  players.forEach(({ name, isWinner, total, unit, marks, points }, i) => {
+    const panel = { x: 150 + i * 400, y: 860, width: 380, height: 390 }
+    const x = panel.x + panel.width / 2
+    const maxWidth = panel.width - 50
+    const fill = isWinner ? "#ffffff" : color("purple-800")
+    fillRounded(ctx, {
+      ...panel,
+      radius: 44,
+      fill: color(isWinner ? "purple-500" : "purple-50"),
+    })
+    write(ctx, name, 930, { x, maxWidth, fill, font: SANS(46) })
+    write(ctx, total, 1052, { x, maxWidth, fill, font: SANS(108) })
+    write(ctx, unit, 1112, { x, maxWidth, fill, font: SANS(42) })
+    if (marks) drawMarks(ctx, marks, 1158, { x, size: 54 })
+    if (points) write(ctx, points, 1200, { x, maxWidth, fill, font: SANS(42) })
+  })
+}
+
+/* A result as a picture for a story, with what `story.js` says */
+export async function createStoryImage({ name, label, pill, url, ...result }) {
   // A canvas doesn't wait for the fonts on its own
   await Promise.all(
     [SERIF(700, 80), SERIF(900, 80), SANS(40)].map((font) =>
@@ -121,7 +155,6 @@ export async function createStoryImage({
   canvas.width = WIDTH
   canvas.height = HEIGHT
   const ctx = canvas.getContext("2d")
-  const { correctCount, score } = summarize(answers)
 
   ctx.fillStyle = color("purple-50")
   ctx.fillRect(0, 0, WIDTH, HEIGHT)
@@ -140,23 +173,13 @@ export async function createStoryImage({
   if (image) ctx.drawImage(image, 780, CARD.y + 24 - image.height)
 
   ctx.textAlign = "center"
-  write(ctx, `Daily #${getDailyNumber(date)} · ${getModeLabel(mode)}`, 606, {
-    font: SANS(46),
-    fill: color("purple-500"),
-  })
-  write(ctx, `${correctCount} / ${ROUNDS}`, 866, {
-    font: SERIF(900, 220),
-    fill: color("purple-700"),
-  })
-  drawAnswers(ctx, answers, 954)
-  write(ctx, `${formatPoints(score)} pts`, 1186, {
-    font: SANS(56),
-    fill: color("purple-800"),
-  })
+  write(ctx, label, 606, { font: SANS(46), fill: color("purple-500") })
+  if (result.players) drawDuel(ctx, result)
+  else drawTotal(ctx, result)
 
   // On the edge of the card
-  if (dayStreak > 1) {
-    drawPill(ctx, `🔥 ${dayStreak} days in a row`, CARD.y + CARD.height - 50, {
+  if (pill) {
+    drawPill(ctx, pill, CARD.y + CARD.height - 50, {
       fill: color("purple-100"),
       textFill: color("purple-700"),
     })
@@ -173,7 +196,5 @@ export async function createStoryImage({
 
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"))
   if (!blob) throw new Error("The image couldn't be created")
-  return new File([blob], `guess-the-song-daily-${getDailyNumber(date)}.png`, {
-    type: "image/png",
-  })
+  return new File([blob], `guess-the-song-${name}.png`, { type: "image/png" })
 }

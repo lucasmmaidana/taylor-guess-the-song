@@ -15,7 +15,7 @@ After each answer the next song (or the result, after the last one) starts on it
 
 "All albums" mixes the songs of the whole discography, asking once for those that were recorded again.
 
-The daily challenge has the same five songs for everybody, one set for each mode. It can be played once a day, going on later if it's left halfway, and its result can be shared as a picture for a story or as a text. The days in a row with a finished challenge, in any mode, are counted too.
+The daily challenge has the same five songs for everybody, one set for each mode. It can be played once a day, going on later if it's left halfway, and its result can be shared as a picture for a story or as a text. Albums, survival and duels can be shared as a picture too. The days in a row with a finished challenge, in any mode, are counted too.
 
 Survival mixes the songs of every album until the first wrong answer. Its record is how many were guessed in a row.
 

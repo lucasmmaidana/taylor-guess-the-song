@@ -4,6 +4,7 @@ import AlbumChip from "../components/AlbumChip"
 import DuelResult from "../components/DuelResult"
 import ExitButton from "../components/ExitButton"
 import Marks from "../components/Marks"
+import ShareImageButton from "../components/ShareImageButton"
 import ShareResult from "../components/ShareResult"
 import ShareTextButton from "../components/ShareTextButton"
 import SongList from "../components/SongList"
@@ -17,6 +18,7 @@ import {
 } from "../game/duel"
 import { getMisses } from "../game/misses"
 import { formatPoints, recordKey } from "../game/score"
+import { getGameStory } from "../share/story"
 
 function formatDays(days, date) {
   const count = getDayStreak(days, date)
@@ -119,6 +121,9 @@ function Actions({ game, albums }) {
         >
           Send the result
         </ShareTextButton>
+        <ShareImageButton className="button-text" story={getGameStory(game)}>
+          Share as a story
+        </ShareImageButton>
         <button className="button-text" onClick={exit}>
           Play something else
         </button>
@@ -157,12 +162,17 @@ function Actions({ game, albums }) {
       </button>
       {/* There is nothing to beat if the first song was missed */}
       {(!isSurvival || game.correctCount > 0) && (
-        <ShareTextButton
-          className="button-text"
-          text={getChallengeText({ origin, mode, album, seed, answers })}
-        >
-          Challenge a friend
-        </ShareTextButton>
+        <>
+          <ShareTextButton
+            className="button-text"
+            text={getChallengeText({ origin, mode, album, seed, answers })}
+          >
+            Challenge a friend
+          </ShareTextButton>
+          <ShareImageButton className="button-text" story={getGameStory(game)}>
+            Share as a story
+          </ShareImageButton>
+        </>
       )}
     </div>
   )
