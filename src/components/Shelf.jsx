@@ -44,12 +44,6 @@ function Shelf({ albums, collection }) {
           )
         )}
       </ul>
-      {collection.length === 0 && (
-        <p>
-          Choose an album, play it whole and guess every song to put its cover
-          here.
-        </p>
-      )}
     </section>
   )
 }
