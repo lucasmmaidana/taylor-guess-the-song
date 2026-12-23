@@ -182,24 +182,28 @@ function Actions({ game, albums }) {
     )
   }
   const isSurvival = kind === "survival"
+  // All the albums at once would never end
+  const hasWhole = kind === "album" && album.id !== "all"
   const startAgain = {
     survival: () => game.startSurvival(albums, mode),
     extreme: () => game.startExtreme(albums),
   }
   return (
     <div className="share-result">
-      <button className="button-primary" onClick={startAgain[kind] ?? exit}>
-        Start again
-      </button>
-      {/* All of them at once would never end */}
-      {kind === "album" && album.id !== "all" && (
+      {hasWhole && (
         <button
-          className="button-text"
+          className="button-primary"
           onClick={() => game.startWhole(album, mode)}
         >
           Play the whole album
         </button>
       )}
+      <button
+        className={hasWhole ? "button-text" : "button-primary"}
+        onClick={startAgain[kind] ?? exit}
+      >
+        Start again
+      </button>
       {/* There is nothing to beat if the first song was missed */}
       {(!isSurvival || game.correctCount > 0) && (
         <>
