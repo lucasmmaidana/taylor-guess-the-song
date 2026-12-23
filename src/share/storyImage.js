@@ -7,6 +7,7 @@ import { CROSS, TICK } from "../components/icons"
 const WIDTH = 1080
 const HEIGHT = 1920
 const CENTER = WIDTH / 2
+const IMAGE_TIMEOUT = 5000
 const CARD = { x: 110, y: 510, width: 860, height: 790 }
 
 const SERIF = (weight, size) => `${weight} ${size}px Merriweather, serif`
@@ -33,11 +34,45 @@ function write(
   ctx.fillText(text, x, y, maxWidth)
 }
 
-async function loadCat() {
+/* The picture is fine without any of its images, so one that fails or takes too
+   long is left out */
+async function loadImage(src) {
   const image = new Image()
-  image.src = cat
-  await image.decode()
-  return image
+  // Without it the canvas can't be read after drawing an image of another site
+  image.crossOrigin = "anonymous"
+  image.src = src
+  const timeout = new Promise((resolve) => setTimeout(resolve, IMAGE_TIMEOUT))
+  try {
+    return await Promise.race([image.decode().then(() => image), timeout])
+  } catch {
+    return null
+  }
+}
+
+/* In as few lines as possible, up to two */
+function splitName(ctx, name, maxWidth) {
+  const getWidth = (text) => ctx.measureText(text).width
+  if (getWidth(name) <= maxWidth) return [name]
+  // "(Taylor's Version)" stays together
+  const note = name.indexOf(" (")
+  if (note > 0) return [name.slice(0, note), name.slice(note + 1)]
+  const words = name.split(" ")
+  const options = words
+    .slice(1)
+    .map((_, i) => [
+      words.slice(0, i + 1).join(" "),
+      words.slice(i + 1).join(" "),
+    ])
+  const getLongest = (lines) => Math.max(...lines.map(getWidth))
+  options.sort((one, other) => getLongest(one) - getLongest(other))
+  return options[0] ?? [name]
+}
+
+/* The biggest size, up to the given one, that fits in the width */
+function fitSize(ctx, getFont, size, texts, maxWidth) {
+  ctx.font = getFont(size)
+  const widths = texts.map((text) => ctx.measureText(text).width)
+  return Math.min(size, (size * maxWidth) / Math.max(...widths))
 }
 
 function drawCard(ctx) {
@@ -104,11 +139,15 @@ function drawPill(ctx, text, y, { fill, textFill }) {
   })
 }
 
-function drawTotal(ctx, { total, unit, marks, points }) {
+function drawTotal(ctx, { label, total }) {
+  write(ctx, label, 606, { font: SANS(46), fill: color("purple-500") })
   write(ctx, total, 866, {
     font: SERIF(900, 220),
     fill: color("purple-700"),
   })
+}
+
+function drawDetails(ctx, { unit, marks, points }) {
   if (marks) drawMarks(ctx, marks, 954, { size: 128 })
   if (unit) {
     write(ctx, unit, 1020, { font: SANS(72), fill: color("purple-500") })
@@ -116,8 +155,57 @@ function drawTotal(ctx, { total, unit, marks, points }) {
   write(ctx, points, 1186, { font: SANS(56), fill: color("purple-800") })
 }
 
+/* The cover, with the name and the songs guessed next to it */
+function drawAlbum(ctx, { name, mode, total, cover }) {
+  const box = { x: 170, y: 570, width: 340, height: 340 }
+  ctx.save()
+  ctx.shadowColor = color("purple-200")
+  ctx.shadowBlur = 50
+  ctx.shadowOffsetY = 16
+  fillRounded(ctx, { ...box, radius: 16, fill: color("purple-100") })
+  ctx.restore()
+  ctx.save()
+  ctx.beginPath()
+  ctx.roundRect(box.x, box.y, box.width, box.height, 16)
+  ctx.clip()
+  ctx.drawImage(cover, box.x, box.y, box.width, box.height)
+  ctx.restore()
+
+  const maxWidth = 370
+  const x = 730
+  ctx.font = SANS(46)
+  const lines = splitName(ctx, name, maxWidth)
+  const nameSize = fitSize(ctx, SANS, 46, lines, maxWidth)
+  const boldSerif = (size) => SERIF(900, size)
+  const totalSize = fitSize(ctx, boldSerif, 150, [total], maxWidth)
+  // Everything in the middle of the cover's height
+  const top = lines.length > 1 ? 622 : 648
+  lines.forEach((line, i) =>
+    write(ctx, line, top + i * 54, {
+      x,
+      maxWidth,
+      font: SANS(nameSize),
+      fill: color("purple-700"),
+    })
+  )
+  const last = top + (lines.length - 1) * 54
+  write(ctx, mode, last + 54, {
+    x,
+    maxWidth,
+    font: SANS(40),
+    fill: color("purple-500"),
+  })
+  write(ctx, total, last + 212, {
+    x,
+    maxWidth,
+    font: boldSerif(totalSize),
+    fill: color("purple-700"),
+  })
+}
+
 /* Both players side by side, with the winner highlighted */
-function drawDuel(ctx, { title, margin, players }) {
+function drawDuel(ctx, { label, title, margin, players }) {
+  write(ctx, label, 606, { font: SANS(46), fill: color("purple-500") })
   write(ctx, title, margin ? 730 : 760, {
     font: SERIF(900, 96),
     fill: color("purple-700"),
@@ -144,13 +232,15 @@ function drawDuel(ctx, { title, margin, players }) {
 }
 
 /* A result as a picture for a story, with what `story.js` says */
-export async function createStoryImage({ name, label, pill, url, ...result }) {
-  // A canvas doesn't wait for the fonts on its own
-  await Promise.all(
-    [SERIF(700, 80), SERIF(900, 80), SANS(40)].map((font) =>
+export async function createStoryImage({ name, album, pill, url, ...result }) {
+  const [catImage, cover] = await Promise.all([
+    loadImage(cat),
+    album && loadImage(album.coverUrl),
+    // A canvas doesn't wait for the fonts on its own
+    ...[SERIF(700, 80), SERIF(900, 80), SANS(40)].map((font) =>
       document.fonts.load(font)
-    )
-  )
+    ),
+  ])
   const canvas = document.createElement("canvas")
   canvas.width = WIDTH
   canvas.height = HEIGHT
@@ -168,14 +258,17 @@ export async function createStoryImage({ name, label, pill, url, ...result }) {
   ctx.fillText(ARTIST, CARD.x, 440)
 
   drawCard(ctx)
-  // Sitting on the card. The picture is fine without it
-  const image = await loadCat().catch(() => null)
-  if (image) ctx.drawImage(image, 780, CARD.y + 24 - image.height)
+  // Sitting on the card
+  if (catImage) ctx.drawImage(catImage, 780, CARD.y + 24 - catImage.height)
 
   ctx.textAlign = "center"
-  write(ctx, label, 606, { font: SANS(46), fill: color("purple-500") })
-  if (result.players) drawDuel(ctx, result)
-  else drawTotal(ctx, result)
+  if (result.players) {
+    drawDuel(ctx, result)
+  } else {
+    if (cover) drawAlbum(ctx, { ...album, cover, total: result.total })
+    else drawTotal(ctx, result)
+    drawDetails(ctx, result)
+  }
 
   // On the edge of the card
   if (pill) {

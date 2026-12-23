@@ -61,6 +61,14 @@ export function getGameStory(game) {
     ...(isWhole && { unit: "the whole album" }),
     ...(!isSurvival && !isWhole && { marks: toMarks(answers) }),
     points: toPoints(score),
+    // Only one album has it: "All albums" is a mosaic of several
+    ...(album.bigCoverUrl && {
+      album: {
+        name: album.name,
+        mode: getModeLabel(mode),
+        coverUrl: album.bigCoverUrl,
+      },
+    }),
     pill: isCompleted ? "Album completed! 🏆" : isNewRecord ? "New record! 🎉" : null,
   }
 }
