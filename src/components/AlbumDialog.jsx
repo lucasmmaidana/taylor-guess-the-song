@@ -35,7 +35,8 @@ function getClosingTime(from, to, speed) {
   return Math.min(Math.max(time, SHORTEST), CLOSING.duration)
 }
 
-function getWholeStatus(isCompleted, record) {
+function getWholeStatus({ isCompleted, progress, record }) {
+  if (progress) return `${progress.answers.length} of ${progress.rounds} songs played`
   if (isCompleted) return "You have it on your shelf"
   if (record) return `Your record: ${record} ${record === 1 ? "song" : "songs"}`
   return "Guess them all to fill your shelf"
@@ -51,6 +52,7 @@ function AlbumDialog({
   wholeRecord,
   isCompleted,
   stats,
+  progress,
   onQuick,
   onWhole,
   onExit,
@@ -128,13 +130,22 @@ function AlbumDialog({
                 {record && ` · Your record: ${formatPoints(record)}`}
               </span>
             </button>
-            <button data-fades onClick={onWhole}>
+            <button data-fades onClick={() => onWhole()}>
               <Icon name="whole" />
-              <span>Whole album</span>
+              <span>{progress ? "Continue the album" : "Whole album"}</span>
               <span className="status">
-                {getWholeStatus(isCompleted, wholeRecord)}
+                {getWholeStatus({ isCompleted, progress, record: wholeRecord })}
               </span>
             </button>
+            {progress && (
+              <button
+                className="button-text"
+                data-fades
+                onClick={() => onWhole(true)}
+              >
+                Start the album over
+              </button>
+            )}
           </div>
         </div>
         {/* Nothing until it's played */}

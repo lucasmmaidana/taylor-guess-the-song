@@ -1,5 +1,6 @@
 import { ROUNDS } from "../config"
 import { getDailyNumber, getModeLabel } from "../game/daily"
+import { ERAS, getEraResults } from "../game/eras"
 import { compareDuel, getDuelMargin, getRivalTotals } from "../game/duel"
 import { formatPoints, summarize } from "../game/score"
 
@@ -44,8 +45,25 @@ function getDuelStory({ album, answers, duel }) {
   }
 }
 
-export function getGameStory(game) {
+/* The covers of the eras, as in the poster of a tour */
+function getErasStory({ album, answers, isNewRecord, mode, score }, albums) {
+  const { correctCount } = summarize(answers)
+  return {
+    name: "eras",
+    label: `${album.name} · ${getModeLabel(mode)}`,
+    total: `${correctCount} / ${ERAS.length} eras`,
+    eras: getEraResults(answers).map(({ id, isCorrect }) => ({
+      isCorrect: Boolean(isCorrect),
+      coverUrl: albums.find((other) => other.id === id)?.coverUrl ?? null,
+    })),
+    points: toPoints(score),
+    pill: isNewRecord ? "New record! 🎉" : null,
+  }
+}
+
+export function getGameStory(game, albums = []) {
   if (game.duel) return getDuelStory(game)
+  if (game.kind === "eras") return getErasStory(game, albums)
 
   const { album, answers, isNewRecord, kind, mode } = game
   const { correctCount, score } = summarize(answers)
@@ -54,7 +72,10 @@ export function getGameStory(game) {
   const isCompleted = isWhole && correctCount === answers.length
   return {
     name: kind,
-    label: `${album.name} · ${getModeLabel(mode)}`,
+    // These are always played in the same one
+    label: ["covers", "verses"].includes(kind)
+      ? album.name
+      : `${album.name} · ${getModeLabel(mode)}`,
     total: isSurvival ? `${correctCount}` : `${correctCount} / ${answers.length}`,
     ...(isSurvival && { unit: "in a row" }),
     // Too many for a row of marks

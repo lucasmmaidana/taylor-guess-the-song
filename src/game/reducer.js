@@ -3,6 +3,7 @@ import { addToCollection } from "./collection"
 import { getDailyAnswers } from "./daily"
 import { addDay } from "./days"
 import { updateMisses } from "./misses"
+import { getProgressKey, removeProgress } from "./progress"
 import {
   getExtremePoints,
   getPoints,
@@ -17,7 +18,8 @@ const newGame = {
   status: "loading", // loading | ready | error (of the current question)
   mode: null, // one of MODES
   kind: "album", // album | survival (until the first miss) | extreme |
-  // practice | whole (every song of an album)
+  // practice | whole (every song of an album) | eras (a song of each one) |
+  // covers (guess the album) | verses (guess the next line)
   rounds: ROUNDS, // Infinity in survival, and until they are known in whole
   album: null,
   date: null, // of the daily challenge, if this is one
@@ -42,6 +44,7 @@ export const createInitialState = ({
   misses,
   collection,
   stats,
+  progress,
   duel = null,
 }) => ({
   ...newGame,
@@ -56,6 +59,7 @@ export const createInitialState = ({
   misses,
   collection,
   stats,
+  progress,
 })
 
 /* In the challenges everybody can get the same points, and the songs to practice
@@ -65,6 +69,21 @@ const hasOwnStreak = ({ date, duel, kind }) =>
 
 const getMainStreak = (state) =>
   hasOwnStreak(state) ? state.heldStreak : state.streak
+
+/* In the others the title isn't what was missed */
+const isAboutTitle = ({ kind }) => !["covers", "verses"].includes(kind)
+
+/* A whole album can be left and gone on with later */
+const saveProgress = (state) =>
+  state.kind === "whole"
+    ? {
+        ...state.progress,
+        [getProgressKey(state.mode, state.album)]: {
+          answers: state.answers,
+          rounds: state.rounds,
+        },
+      }
+    : state.progress
 
 /* Whether there are no more songs after this one */
 export const isLastRound = ({ kind, question, round, rounds, selected }) =>
@@ -105,9 +124,18 @@ const getStatsKey = ({ album, mode }) => recordKey(mode, album)
 
 /* The record of survival, and of a whole album, is how many songs were guessed */
 function finishGame(unfinished) {
-  const state = isCounted(unfinished)
-    ? { ...unfinished, stats: addGame(unfinished.stats, getStatsKey(unfinished)) }
-    : unfinished
+  const state = {
+    ...unfinished,
+    ...(isCounted(unfinished) && {
+      stats: addGame(unfinished.stats, getStatsKey(unfinished)),
+    }),
+    ...(unfinished.kind === "whole" && {
+      progress: removeProgress(
+        unfinished.progress,
+        getProgressKey(unfinished.mode, unfinished.album)
+      ),
+    }),
+  }
   const { album, correctCount, date, duel, kind, mode, records } = state
   if (date || duel || kind === "practice") return { ...state, screen: "over" }
   const score = ["survival", "whole"].includes(kind) ? correctCount : state.score
@@ -130,8 +158,10 @@ function finishGame(unfinished) {
 export function gameReducer(state, action) {
   switch (action.type) {
     case "started": {
-      const { album, duel = null, kind = "album", mode, seed } = action
+      const { album, answers = [], duel = null, kind = "album", mode } = action
       const streak = getMainStreak(state)
+      // Those of a game that was left halfway
+      const { streak: ownStreak, ...totals } = summarize(answers)
       const game = {
         ...newGame,
         screen: "quiz",
@@ -140,12 +170,15 @@ export function gameReducer(state, action) {
         rounds: action.rounds ?? ROUNDS,
         album,
         duel,
-        seed,
+        seed: action.seed,
+        answers,
+        ...totals,
+        round: answers.length + 1,
       }
       return {
         ...state,
         ...game,
-        streak: hasOwnStreak(game) ? 0 : streak,
+        streak: hasOwnStreak(game) ? ownStreak : streak,
         heldStreak: streak,
       }
     }
@@ -164,7 +197,7 @@ export function gameReducer(state, action) {
       return { ...state, status: "error" }
     case "songsFinished":
       // Every song was guessed, or one to practice isn't there anymore
-      return !["survival", "practice", "whole"].includes(state.kind) ||
+      return !["survival", "practice", "whole", "eras"].includes(state.kind) ||
         state.answers.length === 0
         ? { ...state, status: "error" }
         : finishGame({ ...state, rounds: state.answers.length })
@@ -175,6 +208,7 @@ export function gameReducer(state, action) {
     case "answered": {
       if (state.selected !== null) return state
       const isCorrect = action.option === state.question.answer
+      const title = state.question.title ?? state.question.answer
       const possiblePoints =
         state.kind === "extreme"
           ? getExtremePoints(action.seconds, state.unlocks)
@@ -182,16 +216,13 @@ export function gameReducer(state, action) {
       const speedPoints = isCorrect ? possiblePoints : 0
       const saved = {
         ...saveDailyAnswer(state, isCorrect, speedPoints),
-        misses: updateMisses(
-          state.misses,
-          state.mode,
-          state.question.answer,
-          isCorrect
-        ),
+        misses: isAboutTitle(state)
+          ? updateMisses(state.misses, state.mode, title, isCorrect)
+          : state.misses,
         stats: isCounted(state)
           ? addAnswer(state.stats, getStatsKey(state), {
               id: state.question.id,
-              title: state.question.answer,
+              title,
               isCorrect,
               seconds: action.seconds,
             })
@@ -200,13 +231,15 @@ export function gameReducer(state, action) {
           ...state.answers,
           {
             id: state.question.id,
-            title: state.question.answer,
+            albumId: state.question.albumId,
+            title,
             url: state.question.url,
             isCorrect,
             points: speedPoints,
           },
         ],
       }
+      saved.progress = saveProgress(saved)
       if (!isCorrect) {
         return { ...saved, selected: action.option, streak: 0 }
       }

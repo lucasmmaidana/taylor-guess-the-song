@@ -618,3 +618,66 @@ test("the stats show up once the album is played", async () => {
   screen.getByText("Your stats")
   screen.getByText("100%")
 })
+
+test("a whole album left halfway goes on where it was", async () => {
+  renderInLyricsMode()
+  const getFirst = async () =>
+    (await screen.findAllByRole("button", { name: /Album \d/ }))[0]
+  await chooseAlbum(await getFirst(), /^Whole album/)
+  const asked = [await pick(true)]
+  await click(NEXT)
+  asked.push(await pick(true))
+  await click("Exit")
+
+  cleanup()
+  renderInLyricsMode()
+  await userEvent.click(await getFirst())
+  screen.getByText(`2 of ${TITLES.length} songs played`)
+  await click(/^Continue the album/)
+  for (let left = TITLES.length - 2; left > 0; left--) {
+    asked.push(await pick(true))
+    await click(NEXT)
+  }
+  // None twice, and the ones from before count
+  expect(asked.toSorted()).toEqual(TITLES.toSorted())
+  await screen.findByText("Album completed! 🏆")
+  await click("Play something else")
+  await userEvent.click(await getFirst())
+  screen.getByRole("button", { name: /^Whole album/ })
+})
+
+test("a whole album left halfway can be started over", async () => {
+  renderInLyricsMode()
+  const [first] = await screen.findAllByRole("button", { name: /Album \d/ })
+  await chooseAlbum(first, /^Whole album/)
+  await pick(true)
+  await click("Exit")
+  await userEvent.click((await screen.findAllByRole("button", { name: /Album \d/ }))[0])
+  await click("Start the album over")
+  await currentAnswer()
+  expect(document.querySelector(".quizz").textContent).toContain("0 pts")
+})
+
+test("guesses the album of a song, and the title isn't a miss", async () => {
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(async () => {})
+  vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {})
+  render(<App />)
+  await screen.findAllByRole("button", { name: /Album \d/ })
+  await click(/^Guess the album/)
+  for (let round = 1; round <= ROUNDS; round++) {
+    await findTitle("Listen to the song")
+    fireEvent.playing(document.querySelector("audio"))
+    const options = getOptions().map(({ textContent }) => textContent)
+    // Every fake song is from the first one
+    const wrong = options.find((name) => name !== ALBUMS[0].name)
+    expect(options).toContain(ALBUMS[0].name)
+    await click(round === 1 ? wrong : ALBUMS[0].name)
+    await click(NEXT)
+  }
+  expect((await screen.findByText(/You guessed/)).textContent).toBe(
+    `You guessed 4 / ${ROUNDS} albums.`
+  )
+  expect(screen.queryByText("Challenge a friend")).toBeNull()
+  await click("Exit")
+  screen.getByText("No misses")
+})

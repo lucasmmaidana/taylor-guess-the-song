@@ -203,6 +203,33 @@ function drawAlbum(ctx, { name, mode, total, cover }) {
   })
 }
 
+/* Every era in two rows. The ones that were missed fade away */
+function drawEras(ctx, { label, total, points, eras }, covers) {
+  write(ctx, label, 606, { font: SANS(46), fill: color("purple-500") })
+  write(ctx, total, 726, { font: SERIF(900, 100), fill: color("purple-700") })
+  const columns = eras.length / 2
+  const size = 114
+  const gap = 16
+  const left = CENTER - (columns * (size + gap) - gap) / 2
+  eras.forEach(({ isCorrect }, i) => {
+    const x = left + (i % columns) * (size + gap)
+    const y = 800 + Math.floor(i / columns) * (size + 34)
+    ctx.save()
+    if (!isCorrect) ctx.globalAlpha = 0.25
+    const box = { x, y, width: size, height: size }
+    fillRounded(ctx, { ...box, radius: 10, fill: color("purple-200") })
+    if (covers[i]) {
+      ctx.beginPath()
+      ctx.roundRect(x, y, size, size, 10)
+      ctx.clip()
+      ctx.drawImage(covers[i], x, y, size, size)
+    }
+    ctx.restore()
+    drawMarks(ctx, [isCorrect], y + size - 24, { x: x + size / 2, size: 44 })
+  })
+  write(ctx, points, 1186, { font: SANS(56), fill: color("purple-800") })
+}
+
 /* Both players side by side, with the winner highlighted */
 function drawDuel(ctx, { label, title, margin, players }) {
   write(ctx, label, 606, { font: SANS(46), fill: color("purple-500") })
@@ -233,9 +260,12 @@ function drawDuel(ctx, { label, title, margin, players }) {
 
 /* A result as a picture for a story, with what `story.js` says */
 export async function createStoryImage({ name, album, pill, url, ...result }) {
-  const [catImage, cover] = await Promise.all([
+  const [catImage, cover, eraCovers] = await Promise.all([
     loadImage(cat),
     album && loadImage(album.coverUrl),
+    Promise.all(
+      (result.eras ?? []).map(({ coverUrl }) => coverUrl && loadImage(coverUrl))
+    ),
     // A canvas doesn't wait for the fonts on its own
     ...[SERIF(700, 80), SERIF(900, 80), SANS(40)].map((font) =>
       document.fonts.load(font)
@@ -264,6 +294,8 @@ export async function createStoryImage({ name, album, pill, url, ...result }) {
   ctx.textAlign = "center"
   if (result.players) {
     drawDuel(ctx, result)
+  } else if (result.eras) {
+    drawEras(ctx, result, eraCovers)
   } else {
     if (cover) drawAlbum(ctx, { ...album, cover, total: result.total })
     else drawTotal(ctx, result)

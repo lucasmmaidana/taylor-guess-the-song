@@ -1,12 +1,15 @@
 import { useEffect, useReducer, useRef } from "react"
 import { ALBUMS, ROUNDS } from "../config"
 import { fetchSongs } from "../api/itunes"
-import { getClue } from "../game/clues"
+import { chooseVerses, getClue } from "../game/clues"
 import {
+  createCoversAlbum,
   createDailyAlbum,
+  createErasAlbum,
   createExtremeAlbum,
   createPracticeAlbum,
   createSurvivalAlbum,
+  createVersesAlbum,
 } from "../game/allAlbums"
 import { loadCollection, saveCollection } from "../game/collection"
 import {
@@ -17,12 +20,14 @@ import {
 } from "../game/daily"
 import { loadDays, saveDays } from "../game/days"
 import { createSeed, parseDuel } from "../game/duel"
+import { chooseAlbums, ERA_STAGES, ERAS } from "../game/eras"
 import {
   createMissFilter,
   getMisses,
   loadMisses,
   saveMisses,
 } from "../game/misses"
+import { getProgressKey, loadProgress, saveProgress } from "../game/progress"
 import { createQuestionQueue } from "../game/questions"
 import { loadRecords, saveRecords } from "../game/records"
 import { createInitialState, gameReducer, isLastRound } from "../game/reducer"
@@ -37,6 +42,7 @@ export function useGame() {
       misses: loadMisses(),
       collection: loadCollection(),
       stats: loadStats(),
+      progress: loadProgress(),
       // The page is also rendered when it's built
       duel: typeof window === "undefined" ? null : parseDuel(location),
     })
@@ -49,6 +55,7 @@ export function useGame() {
   useEffect(() => saveMisses(state.misses), [state.misses])
   useEffect(() => saveCollection(state.collection), [state.collection])
   useEffect(() => saveStats(state.stats), [state.stats])
+  useEffect(() => saveProgress(state.progress), [state.progress])
 
   async function loadQuestion() {
     const queue = queueRef.current
@@ -69,11 +76,11 @@ export function useGame() {
     }
   }
 
-  function play(game, options) {
-    const { album, mode, rounds } = game
+  function play(game, { clue = game.mode, ...options } = {}) {
+    const { album, rounds } = game
     queueRef.current = createQuestionQueue(
       () => fetchSongs(album.albumIds ?? [album.id]),
-      getClue[mode],
+      getClue[clue],
       { seed: game.seed, rounds, ...options }
     )
     dispatch({ type: "started", ...game })
@@ -85,12 +92,23 @@ export function useGame() {
     play({ album, mode, seed: createSeed() })
   }
 
-  function startWhole(album, mode) {
+  /* From where it was left, unless it's to start over */
+  function startWhole(album, mode, isNew = false) {
+    const saved = isNew
+      ? undefined
+      : state.progress[getProgressKey(mode, album)]
+    const { answers = [], rounds = Infinity } = saved ?? {}
     // Its own go first, because a song that is in two albums is kept only once
     const albumIds = [...new Set([album.id, ...ALBUMS.map(({ id }) => id)])]
     play(
-      { album: { ...album, albumIds }, mode, kind: "whole", rounds: Infinity },
-      { isIncluded: (song) => song.albumId === album.id, hasStandIns: true }
+      { album: { ...album, albumIds }, mode, kind: "whole", rounds, answers },
+      {
+        isIncluded: (song) => song.albumId === album.id,
+        hasStandIns: true,
+        answeredIds: answers.map(({ id }) => id),
+        // Until there are none left
+        rounds: Infinity,
+      }
     )
   }
 
@@ -112,6 +130,28 @@ export function useGame() {
       kind: "extreme",
       seed: createSeed(),
     })
+  }
+
+  function startEras(albums, mode) {
+    const album = createErasAlbum(albums)
+    play(
+      { album, mode, kind: "eras", rounds: ERAS.length },
+      { stages: ERA_STAGES }
+    )
+  }
+
+  function startCovers(albums) {
+    play(
+      { album: createCoversAlbum(albums), mode: "audio", kind: "covers" },
+      { choose: chooseAlbums }
+    )
+  }
+
+  function startVerses(albums) {
+    play(
+      { album: createVersesAlbum(albums), mode: "lyrics", kind: "verses" },
+      { clue: "verse", choose: chooseVerses }
+    )
   }
 
   function startPractice(albums, mode) {
@@ -191,6 +231,9 @@ export function useGame() {
     startSurvival,
     startExtreme,
     startPractice,
+    startEras,
+    startCovers,
+    startVerses,
     unlock,
     retry,
     nextRound,

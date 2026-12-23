@@ -9,6 +9,7 @@ const nothingSaved = {
   misses: {},
   collection: [],
   stats: {},
+  progress: {},
 }
 const run = (state, ...actions) => actions.reduce(gameReducer, state)
 const start = (id = 1, mode = "lyrics") => ({
