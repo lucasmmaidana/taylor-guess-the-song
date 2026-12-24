@@ -119,7 +119,6 @@ function Home({
           </AlbumCarousel>
         )}
         <MoreGames
-          albums={albums}
           mode={mode}
           records={records}
           onEras={onEras}
