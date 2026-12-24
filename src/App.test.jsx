@@ -106,7 +106,7 @@ afterEach(() => {
 
 function renderInLyricsMode() {
   render(<App />)
-  fireEvent.click(screen.getByRole("button", { name: "Lyrics" }))
+  fireEvent.click(screen.getByRole("radio", { name: "Lyrics" }))
 }
 
 async function chooseAlbum(album, way = /^Quick game/) {
@@ -171,7 +171,7 @@ test("shows the points and remembers the record", async () => {
   renderInLyricsMode()
   await screen.findByRole("button", { name: /Best score: 3,000/ })
   // Each mode has its own
-  await userEvent.click(screen.getByRole("button", { name: "Audio" }))
+  await userEvent.click(screen.getByRole("radio", { name: "Audio" }))
   expect(screen.queryByRole("button", { name: /Best score/ })).toBeNull()
 })
 
@@ -320,9 +320,7 @@ test("plays a game in audio mode", async () => {
   })
   render(<App />)
   // It's the mode selected at the start
-  expect(
-    screen.getByRole("button", { name: "Audio" }).getAttribute("aria-pressed")
-  ).toBe("true")
+  expect(screen.getByRole("radio", { name: "Audio" }).checked).toBe(true)
   await chooseAlbum((await screen.findAllByRole("button", { name: /Album/ }))[0])
 
   for (let round = 1; round <= ROUNDS; round++) {

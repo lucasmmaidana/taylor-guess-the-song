@@ -189,32 +189,68 @@ img {
   }
 }
 
+/* A track with a pill that slides to the chosen one */
 .mode-picker {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6em;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  border-radius: 18px;
+  background: var(--purple-100);
 
-  button {
-    border: 0;
-    font: inherit;
-    color: var(--purple-700);
-    background: #ffffff;
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 3px auto 3px 3px;
+    width: calc(50% - 3px);
+    /* Only seen with the high contrast colors of the system */
+    border: 1px solid transparent;
     border-radius: 15px;
-    padding: 0.6rem 1.2rem;
-    box-shadow: 0px 5px 16px var(--purple-100);
-    transition: box-shadow 0.2s var(--ease-out),
-      background-color 0.2s var(--ease-out),
-      transform 0.15s var(--ease-out);
+    background: var(--purple-500);
+    box-shadow: 0 2px 6px rgb(68 51 122 / 0.25);
+    transition: transform 0.2s var(--ease-out);
+  }
+  &:has(label:last-child :checked)::before {
+    transform: translateX(100%);
+  }
+  label {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 38px;
+    /* Next to the title in the smallest phones too */
+    padding: 0 clamp(0.45rem, 9vw - 1.35rem, 1.2rem);
+    border-radius: 15px;
+    color: var(--purple-700);
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    transition: color 0.2s var(--ease-out);
 
+    /* The whole height of the track can be touched */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -3px 0;
+    }
     @include hover {
-      box-shadow: 0px 5px 10px var(--purple-200);
+      color: var(--purple-800);
     }
-    &:active {
-      transform: scale(0.97);
+    &:has(:checked) {
+      color: #ffffff;
     }
-    &[aria-pressed="true"] {
-      color: white;
-      background-color: var(--purple-500);
+    &:has(:focus-visible) {
+      outline: 3px solid var(--purple-300);
+      outline-offset: 3px;
+    }
+    span {
+      transition: transform 0.15s var(--ease-out);
+    }
+    &:active span {
+      transform: scale(0.95);
     }
   }
 }
@@ -2171,7 +2207,7 @@ body:has(.surprise-stage.on) {
   }
   .album-card .image-container,
   .next-song-container,
-  .mode-picker button,
+  .mode-picker label span,
   .challenges button,
   .more-games button,
   .ways-to-play button,
@@ -2188,6 +2224,9 @@ body:has(.surprise-stage.on) {
     from {
       opacity: 0;
     }
+  }
+  .mode-picker::before {
+    transition: none;
   }
   .surprise-stage .spotlight {
     transform: none;
