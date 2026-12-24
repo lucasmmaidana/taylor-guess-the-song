@@ -6,8 +6,8 @@ import {
 import { ERAS } from "../game/eras"
 import { formatPoints, recordKey } from "../game/score"
 import { createThemeAlbum, THEMES } from "../game/themes"
-import Cover from "./Cover"
 import Icon from "./Icon"
+import StageLights from "./StageLights"
 
 const ERAS_ALBUM = createErasAlbum([])
 const COVERS = createCoversAlbum([])
@@ -15,7 +15,6 @@ const VERSES = createVersesAlbum([])
 
 /* The games that don't fit with the challenges, or the albums would be out of view */
 function MoreGames({
-  albums,
   mode,
   records,
   onEras,
@@ -32,21 +31,13 @@ function MoreGames({
     <section className="more-games">
       <h3>More games</h3>
       <button className="eras-game" onClick={onEras}>
+        <span className="stage" aria-hidden="true">
+          <StageLights count={42} scale={0.65} />
+        </span>
         <Icon name="eras" />
         <span>Eras Tour</span>
         <span className="status">
           {getStatus(mode, ERAS_ALBUM, `${ERAS.length} eras, one song each`)}
-        </span>
-        <span className="era-row">
-          {ERAS.map(({ id }) => (
-            <Cover
-              // The covers may still be loading
-              key={`${id}-${albums.length}`}
-              className="era-cover"
-              src={albums.find((album) => album.id === id)?.thumbUrl}
-              loading="lazy"
-            />
-          ))}
         </span>
       </button>
       <button onClick={onCovers}>
