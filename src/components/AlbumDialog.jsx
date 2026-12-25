@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { ROUNDS } from "../config"
 import { formatPoints } from "../game/score"
+import { useBack } from "../hooks/useBack"
 import { useSwipeDown } from "../hooks/useSwipeDown"
 import AlbumStats from "./AlbumStats"
 import Cover from "./Cover"
@@ -93,6 +94,7 @@ function AlbumDialog({
     flushSync(onExit)
   }
 
+  useBack(true, () => close())
   useSwipeDown(dialogRef, coverRef, close)
 
   return (
@@ -105,6 +107,8 @@ function AlbumDialog({
         event.preventDefault()
         close()
       }}
+      // The phone may close it without asking
+      onClose={onExit}
     >
       <div className="curtain"></div>
       <div className="main-container">

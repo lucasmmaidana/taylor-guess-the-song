@@ -5,6 +5,7 @@ import { MODES } from "./config"
 import { getToday } from "./game/daily"
 import { getDuelAlbum } from "./game/duel"
 import { useAlbums } from "./hooks/useAlbums"
+import { useBack, useHistory } from "./hooks/useBack"
 import { useGame } from "./hooks/useGame"
 import Home from "./pages/Home"
 import Invite from "./pages/Invite"
@@ -18,6 +19,12 @@ function App() {
   // The day that is chosen in the calendar, while it's open. It goes back to it
   // after playing one
   const [calendarDate, setCalendarDate] = useState(null)
+  const isPlaying = ["quiz", "over"].includes(game.screen)
+
+  useHistory()
+  // The calendar waits below the game, and it closes by itself when it's there
+  useBack(isPlaying && calendarDate !== null, () => setCalendarDate(null))
+  useBack(isPlaying, game.exit)
 
   switch (game.screen) {
     case "invite": {

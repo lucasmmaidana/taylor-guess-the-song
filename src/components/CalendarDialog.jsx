@@ -12,6 +12,7 @@ import {
 } from "../game/calendar"
 import { getDailyAnswers, getDailyNumber } from "../game/daily"
 import { formatPoints, summarize } from "../game/score"
+import { useBack } from "../hooks/useBack"
 import { useSwipeDown } from "../hooks/useSwipeDown"
 import useToday from "../hooks/useToday"
 import ExitButton from "./ExitButton"
@@ -141,6 +142,7 @@ function CalendarDialog({
     onExit()
   }
 
+  useBack(true, () => close())
   useSwipeDown(dialogRef, cardRef, close)
 
   const { offset, dates } = getMonthDays(month)
@@ -163,6 +165,8 @@ function CalendarDialog({
         event.preventDefault()
         close()
       }}
+      // The phone may close it without asking
+      onClose={onExit}
     >
       <div className="curtain"></div>
       <div className="main-container">

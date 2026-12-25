@@ -38,6 +38,7 @@ import { createQuestionQueue } from "../game/questions"
 import { loadRecords, saveRecords } from "../game/records"
 import { createInitialState, gameReducer, isLastRound } from "../game/reducer"
 import { loadStats, saveStats } from "../game/stats"
+import { leaveDuel } from "./useBack"
 
 export function useGame() {
   const [state, dispatch] = useReducer(gameReducer, null, () =>
@@ -259,8 +260,7 @@ export function useGame() {
 
   function exit() {
     queueRef.current = null
-    // Reloading the page doesn't go back to the duel
-    if (state.duel) history.replaceState(null, "", "/")
+    if (state.duel) leaveDuel()
     dispatch({ type: "exited" })
   }
 
