@@ -27,6 +27,7 @@ const newGame = {
   album: null,
   date: null, // of the daily challenge, if this is one
   isPast: false, // if that date was over when it was started
+  isReview: false, // if it was opened to see its answers, without playing
   duel: null, // if this is one (see parseDuel)
   seed: null,
   surprises: [], // which of the rounds are a surprise song, from 0
@@ -106,11 +107,13 @@ export const isLastRound = ({ kind, question, round, rounds, selected }) =>
 /* Starts the challenge, goes on from the last answer or shows the result */
 function startDaily(state, { album, mode, date, isPast = false }) {
   const answers = getDailyAnswers(state.daily, mode, date)
+  const isReview = answers.length === ROUNDS
   return {
     ...state,
     ...newGame,
     ...summarize(answers),
-    screen: answers.length === ROUNDS ? "over" : "quiz",
+    screen: isReview ? "over" : "quiz",
+    isReview,
     round: Math.min(answers.length + 1, ROUNDS),
     mode,
     album,

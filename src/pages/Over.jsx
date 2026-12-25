@@ -285,7 +285,9 @@ function NewBracelets({ ids }) {
   )
 }
 
-function Over({ game, albums }) {
+/* `isBack` if it was opened from another screen, instead of ending a game that
+   started at the home page */
+function Over({ game, albums, isBack }) {
   // The last question may have been scrolled down
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" })
@@ -297,7 +299,7 @@ function Over({ game, albums }) {
     <div className="over main-container">
       <div className="screen">
         <div>
-          <ExitButton onClick={exit} />
+          <ExitButton isBack={isBack} onClick={exit} />
           <header>
             <AlbumChip album={album} />
           </header>

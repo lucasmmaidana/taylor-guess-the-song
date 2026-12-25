@@ -285,6 +285,7 @@ test("plays the daily challenge once, across visits", async () => {
     await user.click(screen.getByRole("button", { name: NEXT }))
   }
   expect(new Set(asked).size).toBe(ROUNDS)
+  screen.getByRole("button", { name: "Exit" })
 
   // Playing it in one mode is enough
   cleanup()
@@ -298,6 +299,8 @@ test("plays the daily challenge once, across visits", async () => {
   vi.useRealTimers()
 
   await visit(/^Daily #\d+ ?3,000 pts$/)
+  // It was opened to see it
+  screen.getByRole("button", { name: "Back" })
   expect(screen.getAllByRole("link")).toHaveLength(ROUNDS + 1)
   const marks = Array(ROUNDS).fill("Correct").join(", ")
   screen.getByRole("img", { name: marks })
@@ -328,13 +331,48 @@ test("plays a day that was missed from the calendar", async () => {
   expect(screen.queryByText("Days in a row")).toBeNull()
 
   // Back to the same day
-  await user.click(screen.getByRole("button", { name: "Exit" }))
+  await user.click(screen.getByRole("button", { name: "Back" }))
   const day = screen.getByRole("button", { name: "December 23, 5 of 5" })
   expect(day.getAttribute("aria-pressed")).toBe("true")
   screen.getByRole("button", { name: "See answers" })
   // The one of today is still waiting
   expect(document.querySelector(".new-dot")).not.toBeNull()
   vi.useRealTimers()
+})
+
+test("the back button of the phone closes what is open", async () => {
+  const user = userEvent.setup()
+  const goBack = async () => {
+    const isBack = new Promise((resolve) =>
+      window.addEventListener("popstate", resolve, { once: true })
+    )
+    history.back()
+    await isBack
+  }
+  const getDepth = () => history.state?.depth ?? 0
+  renderInLyricsMode()
+  await waitFor(() => expect(getDepth()).toBe(0))
+
+  await user.click(screen.getByRole("button", { name: "Calendar" }))
+  await user.click(screen.getByRole("button", { name: "Play" }))
+  await currentAnswer()
+  await waitFor(() => expect(getDepth()).toBe(2))
+  await goBack()
+  // The game, and then the calendar
+  await screen.findByRole("heading", { name: "Daily challenges" })
+  expect(getDepth()).toBe(1)
+  await goBack()
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+  expect(getDepth()).toBe(0)
+
+  // Its own button goes back in the history too
+  const [album] = await screen.findAllByRole("button", { name: /Album/ })
+  await chooseAlbum(album)
+  await currentAnswer()
+  await waitFor(() => expect(getDepth()).toBe(1))
+  await user.click(screen.getByRole("button", { name: "Exit" }))
+  await waitFor(() => expect(getDepth()).toBe(0))
+  screen.getByRole("heading", { name: "Challenges" })
 })
 
 test("recovers when the albums fail to load", async () => {
