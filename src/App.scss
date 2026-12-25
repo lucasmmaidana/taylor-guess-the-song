@@ -404,6 +404,38 @@ img {
   font-variant-numeric: tabular-nums;
 }
 
+/* The daily challenge of today is waiting, on the corner of its button */
+.new-dot {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 11px;
+  height: 11px;
+  border: 2px solid #faf5ff;
+  border-radius: 50%;
+  background: #d53f8c;
+
+  /* It calls twice, and then it stays quiet */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: inherit;
+    opacity: 0;
+    animation: call 1.2s var(--ease-out) 0.6s 2;
+  }
+}
+@keyframes call {
+  from {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 0;
+    transform: scale(3);
+  }
+}
+
 .challenges {
   display: grid;
   /* Two in a row on a phone, or one if the text is very big */
@@ -415,6 +447,7 @@ img {
   }
 
   button {
+    position: relative;
     display: grid;
     grid-template-columns: auto 1fr;
     column-gap: min(0.6em, 1.8vw);
@@ -2227,6 +2260,9 @@ body:has(.surprise-stage.on) {
   }
   .mode-picker::before {
     transition: none;
+  }
+  .new-dot::after {
+    animation: none;
   }
   .surprise-stage .spotlight {
     transform: none;
