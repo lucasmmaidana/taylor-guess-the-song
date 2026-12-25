@@ -57,10 +57,10 @@ test.each(["{", "[]", '{"count":"3","best":3,"last":"2026-12-22"}', '{"count":3,
 test("starts from the challenges that were already finished", () => {
   const answers = Array(ROUNDS).fill({ title: "One", isCorrect: true })
   saveDaily({
-    lyrics: { date: "2026-12-23", answers },
-    audio: { date: "2026-12-22", answers },
+    lyrics: { "2026-12-23": answers },
+    audio: { "2026-12-22": answers },
   })
   expect(loadDays()).toEqual({ count: 2, best: 2, last: "2026-12-23" })
-  saveDaily({ lyrics: { date: "2026-12-23", answers: answers.slice(1) } })
+  saveDaily({ lyrics: { "2026-12-23": answers.slice(1) } })
   expect(loadDays()).toEqual(none)
 })

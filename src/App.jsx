@@ -2,6 +2,7 @@ import { useState } from "react"
 import "./App.scss"
 import "./transitions.css"
 import { MODES } from "./config"
+import { getToday } from "./game/daily"
 import { getDuelAlbum } from "./game/duel"
 import { useAlbums } from "./hooks/useAlbums"
 import { useGame } from "./hooks/useGame"
@@ -14,6 +15,9 @@ function App() {
   const albums = useAlbums()
   const game = useGame()
   const [mode, setMode] = useState(MODES[0].id)
+  // The day that is chosen in the calendar, while it's open. It goes back to it
+  // after playing one
+  const [calendarDate, setCalendarDate] = useState(null)
 
   switch (game.screen) {
     case "invite": {
@@ -44,6 +48,10 @@ function App() {
           stats={game.stats}
           progress={game.progress}
           bracelets={game.bracelets}
+          calendarDate={calendarDate}
+          onCalendar={() => setCalendarDate(getToday())}
+          onDayChange={setCalendarDate}
+          onDay={(date) => game.startDaily(albums.albums, mode, date)}
           onDaily={() => game.startDaily(albums.albums, mode)}
           onSurvival={() => game.startSurvival(albums.albums, mode)}
           onExtreme={() => game.startExtreme(albums.albums)}

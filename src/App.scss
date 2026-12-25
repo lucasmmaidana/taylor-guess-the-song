@@ -398,10 +398,40 @@ img {
     margin: 0;
   }
 }
-.day-streak {
+.calendar-button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.25em 0.7em;
+  border: 0;
+  border-radius: 99px;
+  font: inherit;
+  font-size: 0.9em;
   font-weight: 600;
-  color: var(--purple-500);
   font-variant-numeric: tabular-nums;
+  color: var(--purple-500);
+  background: #ffffff;
+  box-shadow: 0px 3px 10px var(--purple-100);
+  transition: box-shadow 0.2s var(--ease-out), transform 0.15s var(--ease-out);
+
+  /* Easier to touch */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -8px 0;
+  }
+  @include hover {
+    box-shadow: 0px 3px 8px var(--purple-200);
+  }
+  &:active {
+    transform: scale(0.97);
+  }
+  svg {
+    width: 1.15em;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
 }
 
 /* The daily challenge of today is waiting, on the corner of its button */
@@ -1196,6 +1226,181 @@ img {
       top: 12px;
       filter: blur(26px) saturate(1.4);
       opacity: 0.7;
+    }
+  }
+}
+.calendar-dialog {
+  h2 {
+    margin: 0 0 0.7em;
+    text-align: center;
+    color: var(--purple-700);
+  }
+  /* Wider than the rest, for the days to be easy to touch */
+  .calendar {
+    --width: min(100vw - 1.5rem, 25rem);
+    display: grid;
+    grid-template-columns: 100%;
+    gap: 1em;
+    width: var(--width);
+    margin-inline: calc(50% - var(--width) / 2);
+    animation: 0.28s var(--ease-out) 0.04s backwards rise;
+  }
+  .mode-picker {
+    justify-self: center;
+  }
+  .highlights {
+    margin: 0;
+  }
+  .month {
+    padding: 0.8rem 0.5rem;
+    border-radius: 20px;
+    background: #ffffff;
+    box-shadow: 0px 5px 16px var(--purple-100);
+  }
+  .month-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    h3 {
+      margin: 0;
+      font-size: 1.05em;
+    }
+  }
+  .month-arrow {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: var(--purple-500);
+    background: transparent;
+    transition: background-color 0.2s var(--ease-out),
+      transform 0.15s var(--ease-out);
+
+    @include hover {
+      background-color: var(--purple-50);
+    }
+    &:active {
+      transform: scale(0.92);
+    }
+    /* Nothing to see there */
+    &:disabled {
+      visibility: hidden;
+    }
+    svg {
+      width: 1.4em;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
+  .days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+  }
+  .weekday {
+    padding-bottom: 0.2rem;
+    font-size: 0.75em;
+    font-weight: 600;
+    color: var(--purple-500);
+  }
+  .day {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    font: inherit;
+    font-size: 0.85em;
+    font-variant-numeric: tabular-nums;
+    color: var(--purple-300);
+    background: transparent;
+
+    > span {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      transition: transform 0.15s var(--ease-out);
+    }
+  }
+  button.day {
+    font-weight: 600;
+    color: var(--purple-700);
+    transition: background-color 0.2s var(--ease-out);
+
+    &:active > span {
+      transform: scale(0.92);
+    }
+    &[aria-pressed="true"] {
+      background-color: var(--purple-100);
+    }
+    &.new > span {
+      border: 1.5px dashed var(--purple-300);
+    }
+    &.played > span {
+      background: var(--purple-200);
+    }
+    /* A ring with the part that was guessed */
+    &.started > span,
+    &.finished > span {
+      background: radial-gradient(
+          closest-side,
+          #ffffff 78%,
+          transparent calc(78% + 1px)
+        ),
+        conic-gradient(var(--purple-500) var(--part), var(--purple-200) 0);
+    }
+    &.perfect > span {
+      color: #ffffff;
+      background: var(--purple-500);
+    }
+    /* Today, in the color of the dot that is on its button */
+    &[aria-current].new > span {
+      border: 2px solid #d53f8c;
+    }
+  }
+  .chosen-day {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.7rem;
+    margin-top: 0.7rem;
+    padding: 0.9rem 0.5rem 0.1rem;
+    border-top: 1px solid var(--purple-100);
+
+    > div {
+      flex: 1 1 8rem;
+    }
+    .button-primary {
+      min-width: 0;
+      margin: 0;
+      padding: 0.6rem 1.2rem;
+      font-size: 1em;
+    }
+    h3,
+    p {
+      margin: 0;
+    }
+    h3 {
+      font-size: 1em;
+    }
+    p {
+      display: flex;
+      align-items: center;
+      gap: 0.5em;
+      min-height: 1.7em;
+      font-size: 0.85em;
+      color: var(--purple-500);
+      font-variant-numeric: tabular-nums;
     }
   }
 }
@@ -2241,6 +2446,9 @@ body:has(.surprise-stage.on) {
   .album-card .image-container,
   .next-song-container,
   .mode-picker label span,
+  .calendar-button,
+  .calendar-dialog .month-arrow,
+  .calendar-dialog .day > span,
   .challenges button,
   .more-games button,
   .ways-to-play button,

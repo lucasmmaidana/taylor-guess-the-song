@@ -216,11 +216,16 @@ export function useGame() {
     }
   }
 
-  function startDaily(albums, mode) {
+  function startDaily(albums, mode, date = getToday()) {
     const album = createDailyAlbum(albums)
-    const date = getToday()
     const answers = getDailyAnswers(state.daily, mode, date)
-    dispatch({ type: "dailyStarted", album, mode, date })
+    dispatch({
+      type: "dailyStarted",
+      album,
+      mode,
+      date,
+      isPast: date !== getToday(),
+    })
     if (answers.length === ROUNDS) return
     queueRef.current = createQuestionQueue(
       () => fetchSongs(album.albumIds),

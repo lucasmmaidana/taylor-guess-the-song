@@ -14,6 +14,7 @@ import {
   createSurvivalAlbum,
 } from "./allAlbums.js"
 import { getModeLabel, toMarks } from "./daily.js"
+import { expand, shorten } from "./duelCode.js"
 import { randomInt } from "./random.js"
 import { formatPoints, summarize } from "./score.js"
 import { getBaseCount, getSeededSurprises } from "./surprises.js"
@@ -28,14 +29,15 @@ export const createSeed = () => randomInt(36 ** 6).toString(36)
    "<mode>.<album>.<seed>.<song>-<points>.<song>-<points>..."
    In survival the songs come from the seed, until the first miss:
    "<mode>.survival.<seed>.<songs guessed>-<score>"
-   The one of the Eras Tour has the song of each era, and the surprise ones */
+   The one of the Eras Tour has the song of each era, and the surprise ones.
+   All but the one of survival are written in a shorter way */
 export function getDuelCode({ mode, albumId, seed, rival, survival }) {
   if (survival) {
     const { correctCount, score } = survival
     return `${mode}.survival.${seed}.${correctCount}-${score}`
   }
   const songs = rival.map(({ id, points }) => `${id}-${points}`)
-  return [mode, albumId, seed, ...songs].join(".")
+  return shorten([mode, albumId, seed, ...songs].join("."))
 }
 
 /* The songs guessed and the score of who sent the duel */
@@ -67,7 +69,7 @@ export function parseDuel({ pathname, search }) {
     ? pathname.slice(PATH.length)
     : // The first links had it here
       (new URLSearchParams(search).get("duel") ?? "")
-  const [mode, albumId, seed, ...songs] = text.split(".")
+  const [mode, albumId, seed, ...songs] = expand(text).split(".")
   const isValidStart =
     MODES.some(({ id }) => id === mode) && /^[a-z0-9]{1,10}$/.test(seed)
   if (!isValidStart) return null
