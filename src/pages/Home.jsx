@@ -16,8 +16,9 @@ import AlbumCarousel from "../components/AlbumCarousel"
 import AlbumDialog from "../components/AlbumDialog"
 import AlbumPlaceholder from "../components/AlbumPlaceholder"
 import AppleMusicBadge from "../components/AppleMusicBadge"
+import CalendarButton from "../components/CalendarButton"
+import CalendarDialog from "../components/CalendarDialog"
 import Challenges from "../components/Challenges"
-import DayStreak from "../components/DayStreak"
 import ErrorMessage from "../components/ErrorMessage"
 import ModePicker from "../components/ModePicker"
 import Bracelets from "../components/Bracelets"
@@ -43,6 +44,10 @@ function Home({
   stats,
   progress,
   bracelets,
+  calendarDate,
+  onCalendar,
+  onDayChange,
+  onDay,
   onDaily,
   onSurvival,
   onExtreme,
@@ -83,7 +88,7 @@ function Home({
         </div>
         <div className="challenges-title">
           <h3>Challenges</h3>
-          <DayStreak days={days} />
+          <CalendarButton days={days} onClick={onCalendar} />
         </div>
         <Challenges
           daily={daily}
@@ -144,6 +149,18 @@ function Home({
           onExit={() => setChosen(null)}
         />
       )}
+      {calendarDate && (
+        <CalendarDialog
+          date={calendarDate}
+          daily={daily}
+          days={days}
+          mode={mode}
+          onChoose={onDayChange}
+          onModeChange={onModeChange}
+          onPlay={onDay}
+          onExit={() => onDayChange(null)}
+        />
+      )}
       <footer>
         <details className="how-to-play">
           <summary>
@@ -162,7 +179,8 @@ function Home({
             of it, and choose its title out of {OPTIONS_PER_ROUND}. The faster you
             answer, the more points you get. Play one of her {ALBUMS.length} albums
             or all of them at once, and come back every day for a new challenge
-            with the same songs for everybody.
+            with the same songs for everybody. If you miss a day, you can play it
+            from the calendar.
           </p>
           <p>
             Survival goes on until you miss a song. Extreme starts with{" "}

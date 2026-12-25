@@ -128,6 +128,28 @@ test("the daily challenge goes on where it was left, and is played once", () => 
   })
 })
 
+test("a day that is played later keeps its answers, but isn't one more in a row", () => {
+  const today = run(
+    createInitialState(nothingSaved),
+    daily("2026-12-24"),
+    ...perfect,
+    { type: "exited" }
+  )
+  const { days } = today
+  expect(days.count).toBe(1)
+  const before = run(today, { ...daily("2026-12-23"), isPast: true }, ...perfect)
+  expect(before.days).toEqual(days)
+  expect(Object.keys(before.daily.lyrics)).toEqual(["2026-12-24", "2026-12-23"])
+  // Neither if it's after the last one that was played
+  const after = run(
+    before,
+    { type: "exited" },
+    { ...daily("2026-12-25"), isPast: true },
+    ...perfect
+  )
+  expect(after.days).toEqual(days)
+})
+
 test("the daily challenge doesn't touch the streak of the other games", () => {
   const playing = run(
     createInitialState(nothingSaved),

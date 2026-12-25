@@ -308,6 +308,35 @@ test("plays the daily challenge once, across visits", async () => {
   vi.unstubAllGlobals()
 })
 
+test("plays a day that was missed from the calendar", async () => {
+  const user = userEvent.setup()
+  vi.useFakeTimers({ now: new Date(2026, 11, 25, 12), toFake: ["Date"] })
+  renderInLyricsMode()
+  await user.click(screen.getByRole("button", { name: "Calendar" }))
+  screen.getByRole("heading", { name: "Daily #4 · Today" })
+  await user.click(
+    screen.getByRole("button", { name: "December 23, not played" })
+  )
+  await user.click(screen.getByRole("button", { name: "Play" }))
+  for (let round = 1; round <= ROUNDS; round++) {
+    const answer = await currentAnswer()
+    await user.click(
+      getOptions().find((option) => option.textContent === answer)
+    )
+    await user.click(screen.getByRole("button", { name: NEXT }))
+  }
+  expect(screen.queryByText("Days in a row")).toBeNull()
+
+  // Back to the same day
+  await user.click(screen.getByRole("button", { name: "Exit" }))
+  const day = screen.getByRole("button", { name: "December 23, 5 of 5" })
+  expect(day.getAttribute("aria-pressed")).toBe("true")
+  screen.getByRole("button", { name: "See answers" })
+  // The one of today is still waiting
+  expect(document.querySelector(".new-dot")).not.toBeNull()
+  vi.useRealTimers()
+})
+
 test("recovers when the albums fail to load", async () => {
   failing = ["itunes"]
   renderInLyricsMode()

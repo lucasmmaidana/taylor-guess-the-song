@@ -32,8 +32,9 @@ export function loadDays() {
   if (isSaved(saved)) return saved
   // Whoever played before the days were counted keeps the ones that are known
   return Object.values(loadDaily())
-    .filter(({ answers }) => answers.length === ROUNDS)
-    .map(({ date }) => date)
+    .flatMap(Object.entries)
+    .filter(([, answers]) => answers.length === ROUNDS)
+    .map(([date]) => date)
     .sort()
     .reduce(addDay, noDays)
 }

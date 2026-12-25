@@ -32,12 +32,28 @@ test("the shared result doesn't give the songs away", () => {
 
 test("saves and loads, ignoring broken data", () => {
   expect(loadDaily()).toEqual({})
-  const daily = { lyrics: { date: DAILY_START, answers } }
+  const daily = {
+    lyrics: { [DAILY_START]: answers, "2026-12-23": answers.slice(2) },
+  }
   saveDaily(daily)
   expect(loadDaily()).toEqual(daily)
-  saveDaily({ ...daily, audio: { date: DAILY_START, answers: [{ ...answers[0], points: "1" }] }, other: 1 })
+  const [first] = answers
+  saveDaily({
+    lyrics: { ...daily.lyrics, today: answers, "2026-12-24": null },
+    audio: {
+      "2026-12-23": [{ ...first, points: "1" }],
+      "2026-12-24": [{ ...first, url: "javascript:alert(1)" }],
+    },
+    other: 1,
+  })
   expect(loadDaily()).toEqual(daily)
-  const url = "javascript:alert(1)"
-  saveDaily({ ...daily, audio: { date: DAILY_START, answers: [{ ...answers[0], url }] } })
-  expect(loadDaily()).toEqual(daily)
+})
+
+test("keeps the last one from before there was a calendar", () => {
+  const save = (value) =>
+    localStorage.setItem("guess-the-song:daily", JSON.stringify(value))
+  save({ audio: { date: DAILY_START, answers }, lyrics: null })
+  expect(loadDaily()).toEqual({ audio: { [DAILY_START]: answers } })
+  saveDaily({ audio: { "2026-12-23": answers } })
+  expect(loadDaily()).toEqual({ audio: { "2026-12-23": answers } })
 })

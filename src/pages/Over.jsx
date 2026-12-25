@@ -46,8 +46,12 @@ function getResults(game) {
     return [
       ["Score", formatPoints(score)],
       ["Your answers", <Marks key="marks" answers={getDailyAnswers(daily, mode, date)} />],
-      ["Days in a row", formatDays(days, date)],
-      ["Next challenge", "Tomorrow"],
+      ...(game.isPast
+        ? []
+        : [
+            ["Days in a row", formatDays(days, date)],
+            ["Next challenge", "Tomorrow"],
+          ]),
     ]
   }
   if (game.kind === "practice") {
@@ -104,6 +108,7 @@ function getTitle(game) {
   if (isCompleted(game)) return "Album completed! 🏆"
   if (kind === "eras" && correctCount === count) return "You know every era! 🏆"
   if (correctCount > count / 2) return "You did great!"
+  if (game.isPast) return "Maybe the next one?"
   return date ? "Maybe tomorrow?" : "Maybe try again?"
 }
 
@@ -143,7 +148,7 @@ function Actions({ game, albums }) {
         date={date}
         mode={mode}
         answers={getDailyAnswers(daily, mode, date)}
-        dayStreak={getDayStreak(days, date)}
+        dayStreak={game.isPast ? 0 : getDayStreak(days, date)}
       />
     )
   }

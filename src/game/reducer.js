@@ -26,6 +26,7 @@ const newGame = {
   rounds: ROUNDS, // Infinity in survival, and until they are known in whole
   album: null,
   date: null, // of the daily challenge, if this is one
+  isPast: false, // if that date was over when it was started
   duel: null, // if this is one (see parseDuel)
   seed: null,
   surprises: [], // which of the rounds are a surprise song, from 0
@@ -103,7 +104,7 @@ export const isLastRound = ({ kind, question, round, rounds, selected }) =>
   round === rounds || (kind === "survival" && selected !== question?.answer)
 
 /* Starts the challenge, goes on from the last answer or shows the result */
-function startDaily(state, { album, mode, date }) {
+function startDaily(state, { album, mode, date, isPast = false }) {
   const answers = getDailyAnswers(state.daily, mode, date)
   return {
     ...state,
@@ -114,13 +115,15 @@ function startDaily(state, { album, mode, date }) {
     mode,
     album,
     date,
+    isPast,
     heldStreak: getMainStreak(state),
   }
 }
 
-/* The day counts from the last answer, whatever the result is */
+/* The day counts from the last answer, whatever the result is. Those that are
+   played later don't */
 function saveDailyAnswer(state, isCorrect, points) {
-  const { daily, date, days, mode, question } = state
+  const { daily, date, days, isPast, mode, question } = state
   if (!date) return state
   const answers = [
     ...getDailyAnswers(daily, mode, date),
@@ -128,8 +131,8 @@ function saveDailyAnswer(state, isCorrect, points) {
   ]
   return {
     ...state,
-    daily: { ...daily, [mode]: { date, answers } },
-    days: answers.length === ROUNDS ? addDay(days, date) : days,
+    daily: { ...daily, [mode]: { ...daily[mode], [date]: answers } },
+    days: answers.length === ROUNDS && !isPast ? addDay(days, date) : days,
   }
 }
 
