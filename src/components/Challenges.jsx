@@ -1,8 +1,9 @@
 import { ROUNDS } from "../config"
 import { createExtremeAlbum, createSurvivalAlbum } from "../game/allAlbums"
-import { getDailyAnswers, getDailyNumber, getToday } from "../game/daily"
+import { getDailyAnswers, getDailyNumber } from "../game/daily"
 import { getMisses } from "../game/misses"
 import { formatPoints, recordKey, summarize } from "../game/score"
+import useToday from "../hooks/useToday"
 import Icon from "./Icon"
 
 const SURVIVAL = createSurvivalAlbum([])
@@ -23,6 +24,7 @@ function getPracticeStatus(count) {
    in view too */
 function Challenges({
   daily,
+  days,
   misses,
   mode,
   records,
@@ -31,8 +33,9 @@ function Challenges({
   onExtreme,
   onPractice,
 }) {
-  // The page is also rendered when it's built, days before it's opened
-  const today = typeof window === "undefined" ? null : getToday()
+  const today = useToday()
+  // Until the one of today is finished, in any mode
+  const isDailyWaiting = today !== null && days.last !== today
   const best = records.scores[recordKey(mode, SURVIVAL)]
   // Always by audio
   const extreme = records.scores[recordKey("audio", EXTREME)]
@@ -46,6 +49,7 @@ function Challenges({
         <span className="status">
           {getDailyStatus(getDailyAnswers(daily, mode, today))}
         </span>
+        {isDailyWaiting && <span className="new-dot" aria-hidden="true"></span>}
       </button>
       <button onClick={onSurvival}>
         <Icon name="survival" />

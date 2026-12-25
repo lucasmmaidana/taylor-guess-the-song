@@ -1,8 +1,9 @@
-import { getToday } from "../game/daily"
 import { getDayStreak } from "../game/days"
+import useToday from "../hooks/useToday"
 
 function DayStreak({ days }) {
-  const count = getDayStreak(days, getToday())
+  const today = useToday()
+  const count = today === null ? 0 : getDayStreak(days, today)
   if (count === 0) return null
 
   return (

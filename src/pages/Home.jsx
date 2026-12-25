@@ -87,6 +87,7 @@ function Home({
         </div>
         <Challenges
           daily={daily}
+          days={days}
           misses={misses}
           mode={mode}
           records={records}

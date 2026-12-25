@@ -261,6 +261,8 @@ test("plays the daily challenge once, across visits", async () => {
     return answer
   }
 
+  const getDot = () => document.querySelector(".new-dot")
+
   await visit(/^Daily #\d+ ?Play$/)
   const asked = [await play()]
   await user.click(screen.getByRole("button", { name: NEXT }))
@@ -270,6 +272,11 @@ test("plays the daily challenge once, across visits", async () => {
   const getLink = () => screen.getByRole("link", { name: /Apple Music/ }).href
   expect(getLink()).toContain(`?i=${TITLES.indexOf(asked[1])}`)
 
+  // It waits until it's finished
+  cleanup()
+  render(<App />)
+  expect(getDot()).not.toBeNull()
+
   // Reloading goes on with the third song
   await visit(/Round 3\/5/)
   for (let round = 3; round <= ROUNDS; round++) {
@@ -278,6 +285,17 @@ test("plays the daily challenge once, across visits", async () => {
     await user.click(screen.getByRole("button", { name: NEXT }))
   }
   expect(new Set(asked).size).toBe(ROUNDS)
+
+  // Playing it in one mode is enough
+  cleanup()
+  render(<App />)
+  screen.getByRole("button", { name: /^Daily #\d+ ?Play$/ })
+  expect(getDot()).toBeNull()
+  // Until tomorrow, even if the page stays open
+  vi.useFakeTimers({ now: Date.now() + 86_400_000, toFake: ["Date"] })
+  fireEvent(document, new Event("visibilitychange"))
+  expect(getDot()).not.toBeNull()
+  vi.useRealTimers()
 
   await visit(/^Daily #\d+ ?3,000 pts$/)
   expect(screen.getAllByRole("link")).toHaveLength(ROUNDS + 1)
