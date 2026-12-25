@@ -285,6 +285,7 @@ test("plays the daily challenge once, across visits", async () => {
     await user.click(screen.getByRole("button", { name: NEXT }))
   }
   expect(new Set(asked).size).toBe(ROUNDS)
+  screen.getByRole("button", { name: "Exit" })
 
   // Playing it in one mode is enough
   cleanup()
@@ -298,6 +299,8 @@ test("plays the daily challenge once, across visits", async () => {
   vi.useRealTimers()
 
   await visit(/^Daily #\d+ ?3,000 pts$/)
+  // It was opened to see it
+  screen.getByRole("button", { name: "Back" })
   expect(screen.getAllByRole("link")).toHaveLength(ROUNDS + 1)
   const marks = Array(ROUNDS).fill("Correct").join(", ")
   screen.getByRole("img", { name: marks })
@@ -328,7 +331,7 @@ test("plays a day that was missed from the calendar", async () => {
   expect(screen.queryByText("Days in a row")).toBeNull()
 
   // Back to the same day
-  await user.click(screen.getByRole("button", { name: "Exit" }))
+  await user.click(screen.getByRole("button", { name: "Back" }))
   const day = screen.getByRole("button", { name: "December 23, 5 of 5" })
   expect(day.getAttribute("aria-pressed")).toBe("true")
   screen.getByRole("button", { name: "See answers" })

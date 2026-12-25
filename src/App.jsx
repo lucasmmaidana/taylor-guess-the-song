@@ -34,7 +34,13 @@ function App() {
     case "quiz":
       return <Quiz game={game} albums={albums.albums} />
     case "over":
-      return <Over game={game} albums={albums.albums} />
+      return (
+        <Over
+          game={game}
+          albums={albums.albums}
+          isBack={game.isReview || calendarDate !== null}
+        />
+      )
     default:
       return (
         <Home
