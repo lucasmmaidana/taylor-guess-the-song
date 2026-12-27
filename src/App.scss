@@ -2216,6 +2216,92 @@ body:has(.surprise-stage.on) {
 .options.verses .option {
   font-size: 1.05em;
 }
+.titles-game {
+  .clue {
+    display: grid;
+    place-content: center;
+    /* Room for three lines, so the options are always in the same place */
+    min-height: 9.5rem;
+    font-size: 1.6em;
+    font-weight: 700;
+    font-style: normal;
+    text-align: center;
+
+    p {
+      animation: 0.25s var(--ease-out) backwards appear;
+    }
+    /* The three options have to be in view, there is no time to scroll */
+    @media (max-height: 620px) {
+      min-height: 6.5rem;
+      padding-block: 0.75rem;
+      font-size: 1.35em;
+    }
+  }
+  .options .option:last-child {
+    margin-bottom: 0.8rem;
+  }
+  .blank {
+    display: inline-grid;
+    position: relative;
+    vertical-align: baseline;
+    border-bottom: 2px solid var(--purple-400);
+    line-height: 1.25;
+    /* All of them in the same cell */
+    > * {
+      grid-area: 1 / 1;
+    }
+    .room {
+      visibility: hidden;
+    }
+    .word {
+      color: var(--green);
+      transition: opacity 0.2s var(--ease-out), transform 0.2s var(--ease-out);
+
+      @starting-style {
+        opacity: 0;
+        transform: translateY(0.25em);
+      }
+    }
+  }
+  .points {
+    min-width: 0;
+  }
+}
+.clock {
+  position: relative;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 3.1em;
+  height: 3.1em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--purple-700);
+  transition: color 0.2s ease;
+
+  > * {
+    grid-area: 1 / 1;
+  }
+  svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+    stroke: var(--purple-100);
+    stroke-width: 4;
+  }
+  .left {
+    stroke: var(--purple-500);
+    stroke-linecap: round;
+    transition: stroke-dashoffset 1s linear, stroke 0.2s ease;
+  }
+  &.warning {
+    color: var(--red);
+    .left {
+      stroke: var(--red);
+    }
+  }
+}
+
 /* Always takes its space, so the options don't move when it appears */
 .next-song-container {
   visibility: hidden;
@@ -2455,6 +2541,7 @@ body:has(.surprise-stage.on) {
   .albums-carousel .arrow,
   .option,
   .option svg,
+  .titles-game .word,
   .play-button,
   .button-primary,
   .button-text,

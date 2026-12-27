@@ -1,5 +1,5 @@
 import { useEffect } from "react"
-import { HITS_TO_LEARN } from "../config"
+import { HITS_TO_LEARN, TITLES_SECONDS } from "../config"
 import AlbumChip from "../components/AlbumChip"
 import Bracelet from "../components/Bracelet"
 import Confetti from "../components/Confetti"
@@ -39,6 +39,8 @@ function getSurpriseResults(answers) {
   return [["Surprise songs", <Marks key="surprises" answers={surprises} />]]
 }
 
+const countTitles = (count) => `${count} ${count === 1 ? "title" : "titles"}`
+
 function getResults(game) {
   const { album, daily, date, days, isNewRecord, mode, records, score } = game
   const record = records.scores[recordKey(mode, album, game.kind)] ?? 0
@@ -64,6 +66,12 @@ function getResults(game) {
     return [
       ["Score", formatPoints(score)],
       [isNewRecord ? "New record! 🎉" : "Your record", `${record} in a row`],
+    ]
+  }
+  if (game.kind === "titles") {
+    return [
+      [isNewRecord ? "New record! 🎉" : "Your record", countTitles(record)],
+      ["Mistakes", game.answers.length - game.correctCount],
     ]
   }
   if (game.kind === "whole") {
@@ -105,6 +113,7 @@ function getTitle(game) {
     if (correctCount === answers.length) return "You know them all! 🏆"
     return game.isNewRecord ? "You did great!" : "Maybe try again?"
   }
+  if (kind === "titles") return "Time's up! ⏰"
   if (isCompleted(game)) return "Album completed! 🏆"
   if (kind === "eras" && correctCount === count) return "You know every era! 🏆"
   if (correctCount > count / 2) return "You did great!"
@@ -123,6 +132,14 @@ function getSubtitle(game) {
       <>
         You guessed <mark>{correctCount}</mark>{" "}
         {correctCount === 1 ? "song" : "songs"} in a row.
+      </>
+    )
+  }
+  if (kind === "titles") {
+    return (
+      <>
+        You completed <mark>{countTitles(correctCount)}</mark> in{" "}
+        {TITLES_SECONDS} seconds.
       </>
     )
   }
@@ -207,18 +224,20 @@ function Actions({ game, albums }) {
       </div>
     )
   }
-  const isSurvival = kind === "survival"
+  // They don't have a number of songs
+  const isEndless = ["survival", "titles"].includes(kind)
   // All the albums at once would never end
   const hasWhole = kind === "album" && album.id !== "all"
   const isHalfway = Boolean(game.progress[getProgressKey(mode, album)])
   // The link of a duel only has songs to guess by their title
-  const canChallenge = !["covers", "verses", "theme"].includes(kind)
+  const canChallenge = !["covers", "verses", "titles", "theme"].includes(kind)
   const startAgain = {
     survival: () => game.startSurvival(albums, mode),
     extreme: () => game.startExtreme(albums),
     eras: () => game.startEras(albums, mode),
     covers: () => game.startCovers(albums),
     verses: () => game.startVerses(albums),
+    titles: () => game.startTitles(albums),
     theme: () =>
       game.startTheme(
         THEMES.find(({ id }) => id === album.id),
@@ -242,8 +261,8 @@ function Actions({ game, albums }) {
       >
         Start again
       </button>
-      {/* There is nothing to beat if the first song was missed */}
-      {(!isSurvival || game.correctCount > 0) && (
+      {/* There is nothing to beat if none was guessed */}
+      {(!isEndless || game.correctCount > 0) && (
         <>
           {canChallenge && (
             <ShareTextButton

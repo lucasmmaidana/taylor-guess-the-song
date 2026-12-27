@@ -65,3 +65,19 @@ test("a duel tells who won, and by how much", () => {
     margin: null,
   })
 })
+
+test("the story of the titles is about how many, not about points", () => {
+  const story = getGameStory({
+    album: { id: "titles", name: "Fill the title" },
+    answers: [answer(true, 200), answer(false), answer(true, 200)],
+    kind: "titles",
+    mode: "lyrics",
+  })
+  expect(story).toMatchObject({
+    label: "Fill the title",
+    total: "2",
+    unit: "titles in 45 seconds",
+  })
+  expect(story.points).toBeUndefined()
+  expect(story.marks).toBeUndefined()
+})

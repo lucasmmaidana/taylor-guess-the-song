@@ -152,7 +152,9 @@ function drawDetails(ctx, { unit, marks, points }) {
   if (unit) {
     write(ctx, unit, 1020, { font: SANS(72), fill: color("purple-500") })
   }
-  write(ctx, points, 1186, { font: SANS(56), fill: color("purple-800") })
+  if (points) {
+    write(ctx, points, 1186, { font: SANS(56), fill: color("purple-800") })
+  }
 }
 
 /* The cover, with the name and the songs guessed next to it */

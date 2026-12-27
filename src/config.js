@@ -26,6 +26,10 @@ export const UNLOCK_SECONDS = 2
 export const MAX_UNLOCKS = 4
 export const UNLOCK_COST = 40
 
+/* How long Fill the title lasts, and what a wrong answer takes, in seconds */
+export const TITLES_SECONDS = 45
+export const TITLES_PENALTY = 3
+
 /* The first one is selected at the start */
 export const MODES = [
   { id: "audio", label: "Audio" },
