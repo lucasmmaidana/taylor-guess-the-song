@@ -1,5 +1,6 @@
 import { ARTIST, OPTIONS_PER_ROUND } from "../config"
 import { fetchLyrics } from "../api/lyrics"
+import { pickBlank } from "./blanks"
 import { createSeededRandom, randomInt, shuffle } from "./random"
 
 /* Lowercase words only, so "Don’t Blame Me" and "don't blame me," match.
@@ -103,7 +104,7 @@ export const chooseVerses = (song, { line, answer, wrong }, random) => ({
 })
 
 /* What the player gets to guess each song, by game mode, or to
-   finish a verse.
+   finish a verse or a title.
    A song without a clue (null) is skipped */
 export const getClue = {
   async lyrics({ title }, random) {
@@ -112,6 +113,9 @@ export const getClue = {
   },
   async verse({ title }, random) {
     return pickVerse(await fetchLyrics(ARTIST, title), random)
+  },
+  async title({ title }, random) {
+    return pickBlank(title, random)
   },
   async audio({ previewUrl }) {
     return previewUrl ?? null

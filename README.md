@@ -33,6 +33,8 @@ Guess the album is played by audio, with covers as options: never the two editio
 
 Track 5 has the fifth song of each album, and From the Vault the ones released only when an album was recorded again (`src/game/themes.js`). The options are songs of the same kind, and never one that was already asked.
 
+Fill the title is against the clock: 45 seconds to choose the word that is missing in each title (`src/game/blanks.js`). A right answer stops the clock while it's shown, and a wrong one takes 3 seconds. No option makes another title of hers. Its record is how many were completed, and it doesn't count for Practice nor for the best streak.
+
 Of these games, only Eras Tour can be sent as a duel.
 
 The friendship bracelets are the achievements of the game: 13 feats in `src/game/bracelets.js`, given when a game ends. Those that can be told from what was already saved, like the albums on the shelf, are given when the page is opened.

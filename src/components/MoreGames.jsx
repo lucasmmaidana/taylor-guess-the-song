@@ -1,6 +1,8 @@
+import { TITLES_SECONDS } from "../config"
 import {
   createCoversAlbum,
   createErasAlbum,
+  createTitlesAlbum,
   createVersesAlbum,
 } from "../game/allAlbums"
 import { ERAS } from "../game/eras"
@@ -12,6 +14,7 @@ import StageLights from "./StageLights"
 const ERAS_ALBUM = createErasAlbum([])
 const COVERS = createCoversAlbum([])
 const VERSES = createVersesAlbum([])
+const TITLES = createTitlesAlbum([])
 
 /* The games that don't fit with the challenges, or the albums would be out of view */
 function MoreGames({
@@ -20,12 +23,16 @@ function MoreGames({
   onEras,
   onCovers,
   onVerses,
+  onTitles,
   onTheme,
 }) {
   const getStatus = (mode, album, text) => {
     const record = records.scores[recordKey(mode, album)]
     return record ? `Best: ${formatPoints(record)} pts` : text
   }
+
+  // It's about how many, not about points
+  const titles = records.scores[recordKey("lyrics", TITLES)]
 
   return (
     <section className="more-games">
@@ -52,6 +59,15 @@ function MoreGames({
         <span>Finish the lyric</span>
         <span className="status">
           {getStatus("lyrics", VERSES, "Pick the line that follows")}
+        </span>
+      </button>
+      <button onClick={onTitles}>
+        <Icon name="titles" />
+        <span>Fill the title</span>
+        <span className="status">
+          {titles
+            ? `Best: ${titles} ${titles === 1 ? "title" : "titles"}`
+            : `${TITLES_SECONDS} seconds, go!`}
         </span>
       </button>
       {THEMES.map((theme) => (

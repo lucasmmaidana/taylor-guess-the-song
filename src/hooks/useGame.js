@@ -2,6 +2,7 @@ import { useEffect, useReducer, useRef } from "react"
 import { ALBUMS, ROUNDS } from "../config"
 import { fetchSongs } from "../api/itunes"
 import { loadBracelets, saveBracelets } from "../game/bracelets"
+import { chooseWords } from "../game/blanks"
 import { chooseVerses, getClue } from "../game/clues"
 import {
   createCoversAlbum,
@@ -10,6 +11,7 @@ import {
   createExtremeAlbum,
   createPracticeAlbum,
   createSurvivalAlbum,
+  createTitlesAlbum,
   createVersesAlbum,
 } from "../game/allAlbums"
 import { loadCollection, saveCollection } from "../game/collection"
@@ -173,6 +175,18 @@ export function useGame() {
     )
   }
 
+  function startTitles(albums) {
+    play(
+      {
+        album: createTitlesAlbum(albums),
+        mode: "lyrics",
+        kind: "titles",
+        rounds: Infinity,
+      },
+      { clue: "title", choose: chooseWords }
+    )
+  }
+
   function startTheme(theme, albums, mode) {
     play(
       { album: createThemeAlbum(theme, albums), mode, kind: "theme" },
@@ -254,6 +268,12 @@ export function useGame() {
     dispatch({ type: "answered", option, seconds })
   }
 
+  /* The time is up, wherever the game is */
+  function finish() {
+    queueRef.current = null
+    dispatch({ type: "timeUp" })
+  }
+
   function unlock() {
     dispatch({ type: "unlocked" })
   }
@@ -277,6 +297,8 @@ export function useGame() {
     startCovers,
     startVerses,
     startTheme,
+    startTitles,
+    finish,
     unlock,
     retry,
     nextRound,

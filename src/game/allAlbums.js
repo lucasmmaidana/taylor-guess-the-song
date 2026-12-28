@@ -44,5 +44,8 @@ export const createCoversAlbum = (albums) =>
 export const createVersesAlbum = (albums) =>
   createMix("verses", "Finish the lyric", albums)
 
+export const createTitlesAlbum = (albums) =>
+  createMix("titles", "Fill the title", albums)
+
 export const createPracticeAlbum = (albums) =>
   createMix("practice", "Practice", albums)

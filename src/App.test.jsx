@@ -375,6 +375,77 @@ test("the back button of the phone closes what is open", async () => {
   screen.getByRole("heading", { name: "Challenges" })
 })
 
+test("fills titles until the time is up", async () => {
+  const titles = ["Cruel Summer", "Love Story", "Blank Space", "Wildest Dreams", "Paper Rings"]
+  fetch.mockImplementation(async (input) => {
+    const res = await fakeFetch(input)
+    if (!input.includes("entity=song")) return res
+    const { results } = await res.json()
+    return json({
+      results: results.map((song) => ({
+        ...song,
+        trackName: titles[song.trackId] ?? "Fearless",
+      })),
+    })
+  })
+  render(<App />)
+  await screen.findAllByRole("button", { name: /Album/ })
+  vi.useFakeTimers()
+  onTestFinished(() => vi.useRealTimers())
+  // Both clocks move together
+  const wait = async (ms) => {
+    for (let i = 0; i < ms; i += 100) {
+      now += 100
+      await act(() => vi.advanceTimersByTimeAsync(100))
+    }
+  }
+  const answer = async (isRight) => {
+    const text = document.querySelector(".clue p").textContent
+    const isAnswer = ({ textContent }) =>
+      titles.some((title) => {
+        const [first, second] = title.split(" ")
+        return (
+          (textContent === first && text.endsWith(` ${second}`)) ||
+          (textContent === second && text.startsWith(`${first} `))
+        )
+      })
+    await act(async () =>
+      getOptions()
+        .find((option) => isAnswer(option) === isRight)
+        .click()
+    )
+  }
+  const getLeft = () => parseInt(screen.getByRole("timer").textContent)
+
+  fireEvent.click(screen.getByRole("button", { name: /Fill the title/ }))
+  await wait(2300)
+  expect(getLeft()).toBe(43)
+  await answer(true)
+  getTitle("Correct! 😄")
+  // It doesn't run while the answer is shown
+  await wait(700)
+  expect(getLeft()).toBe(43)
+  await answer(false)
+  await wait(3000)
+  expect(getLeft()).toBe(40)
+  getTitle("Fill in the missing word")
+
+  await wait(40_000)
+  getTitle("Time's up! ⏰")
+  await wait(2000)
+  expect(screen.getByRole("heading", { level: 2 }).textContent).toBe(
+    "You completed 1 title in 45 seconds."
+  )
+  screen.getByText("New record! 🎉")
+  // The history needs the real ones
+  vi.useRealTimers()
+  fireEvent.click(screen.getByRole("button", { name: "Exit" }))
+  screen.getByText("Best: 1 title")
+  await waitFor(() => expect(history.state?.depth ?? 0).toBe(0))
+  // The words aren't songs to practice
+  expect(JSON.parse(localStorage.getItem("guess-the-song:misses")) ?? {}).toEqual({})
+})
+
 test("recovers when the albums fail to load", async () => {
   failing = ["itunes"]
   renderInLyricsMode()

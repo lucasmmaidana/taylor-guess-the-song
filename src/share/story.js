@@ -1,4 +1,4 @@
-import { ROUNDS } from "../config"
+import { ROUNDS, TITLES_SECONDS } from "../config"
 import { BRACELETS, getBeads, getBracelets } from "../game/bracelets"
 import { getDailyNumber, getModeLabel } from "../game/daily"
 import { ERAS, getEraResults } from "../game/eras"
@@ -84,20 +84,25 @@ export function getGameStory(game, albums = []) {
   const { album, answers, isNewRecord, kind, mode } = game
   const { correctCount, score } = summarize(answers)
   const isSurvival = kind === "survival"
+  const isTitles = kind === "titles"
+  const isEndless = isSurvival || isTitles
   const isWhole = kind === "whole"
   const isCompleted = isWhole && correctCount === answers.length
   return {
     name: kind,
     // These are always played in the same one
-    label: ["covers", "verses"].includes(kind)
+    label: ["covers", "verses", "titles"].includes(kind)
       ? album.name
       : `${album.name} · ${getModeLabel(mode)}`,
-    total: isSurvival ? `${correctCount}` : `${correctCount} / ${withoutSurprises(answers).length}`,
+    total: isEndless ? `${correctCount}` : `${correctCount} / ${withoutSurprises(answers).length}`,
     ...(isSurvival && { unit: "in a row" }),
+    ...(isTitles && {
+      unit: `${correctCount === 1 ? "title" : "titles"} in ${TITLES_SECONDS} seconds`,
+    }),
     // Too many for a row of marks
     ...(isWhole && { unit: "the whole album" }),
-    ...(!isSurvival && !isWhole && { marks: toMarks(answers) }),
-    points: toPoints(score),
+    ...(!isEndless && !isWhole && { marks: toMarks(answers) }),
+    ...(!isTitles && { points: toPoints(score) }),
     // Only one album has it: "All albums" is a mosaic of several
     ...(album.bigCoverUrl && {
       album: {

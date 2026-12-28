@@ -9,6 +9,8 @@ import {
   OPTIONS_PER_ROUND,
   ROUNDS,
   SURPRISE_BONUS,
+  TITLES_PENALTY,
+  TITLES_SECONDS,
   UNLOCK_SECONDS,
 } from "../config"
 import AlbumCard from "../components/AlbumCard"
@@ -55,6 +57,7 @@ function Home({
   onEras,
   onCovers,
   onVerses,
+  onTitles,
   onTheme,
   onModeChange,
   onQuick,
@@ -130,6 +133,7 @@ function Home({
           onEras={onEras}
           onCovers={onCovers}
           onVerses={onVerses}
+          onTitles={onTitles}
           onTheme={onTheme}
         />
         <Shelf albums={albums} collection={collection} />
@@ -197,7 +201,9 @@ function Home({
             Eras Tour goes through her {ERAS.length} eras in order, with a song of
             each one. In Guess the album you choose the cover instead of the title,
             and in Finish the lyric, the line that comes next. Track 5 and From the
-            Vault have {ROUNDS} songs of that kind, and so are all the options.
+            Vault have {ROUNDS} songs of that kind, and so are all the options. In Fill
+            the title you have {TITLES_SECONDS} seconds to complete as many titles as
+            you can, and each mistake takes {TITLES_PENALTY} of them.
           </p>
           <p>
             In All albums and Eras Tour there may be one or two extra songs, the surprise ones, as in

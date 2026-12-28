@@ -20,7 +20,7 @@ const MAX_FAILURES = 3
    `stages` are filters: there is one question about a song of each, in order, and
    the other options pass it too. A song may be in several, but it's asked once.
    `choose` returns the answer and the options, if they aren't titles, and the
-   `title` of the song then.
+   `title` of the song then. It may change the clue.
    `rounds` is how many questions there will be, to load the next one only if it's
    needed. If there are no songs left the question is null */
 export function createQuestionQueue(
@@ -93,7 +93,9 @@ export function createQuestionQueue(
     albumId: song.albumId,
     url: song.url,
     clue,
-    ...(choose ?? chooseTitles)(song, clue, random, stage),
+    ...(choose
+      ? choose(song, clue, random, songs)
+      : chooseTitles(song, clue, random, stage)),
   })
 
   async function build() {

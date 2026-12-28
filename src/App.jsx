@@ -11,6 +11,7 @@ import Home from "./pages/Home"
 import Invite from "./pages/Invite"
 import Over from "./pages/Over"
 import Quiz from "./pages/Quiz"
+import Titles from "./pages/Titles"
 
 function App() {
   const albums = useAlbums()
@@ -39,6 +40,7 @@ function App() {
       )
     }
     case "quiz":
+      if (game.kind === "titles") return <Titles game={game} />
       return <Quiz game={game} albums={albums.albums} />
     case "over":
       return (
@@ -72,6 +74,7 @@ function App() {
           onEras={() => game.startEras(albums.albums, mode)}
           onCovers={() => game.startCovers(albums.albums)}
           onVerses={() => game.startVerses(albums.albums)}
+          onTitles={() => game.startTitles(albums.albums)}
           onTheme={(theme) => game.startTheme(theme, albums.albums, mode)}
           onModeChange={setMode}
           onQuick={(album) => game.start(album, mode)}

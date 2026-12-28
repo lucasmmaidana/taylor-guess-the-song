@@ -22,8 +22,8 @@ const newGame = {
   kind: "album", // album | survival (until the first miss) | extreme |
   // practice | whole (every song of an album) | eras (a song of each one) |
   // covers (guess the album) | verses (guess the next line) |
-  // theme (songs with something in common)
-  rounds: ROUNDS, // Infinity in survival, and until they are known in whole
+  // theme (songs with something in common) | titles (against the clock)
+  rounds: ROUNDS, // Infinity in survival and titles, and until they are known in whole
   album: null,
   date: null, // of the daily challenge, if this is one
   isPast: false, // if that date was over when it was started
@@ -86,7 +86,7 @@ const getMainStreak = (state) =>
   hasOwnStreak(state) ? state.heldStreak : state.streak
 
 /* In the others the title isn't what was missed */
-const isAboutTitle = ({ kind }) => !["covers", "verses"].includes(kind)
+const isAboutTitle = ({ kind }) => !["covers", "verses", "titles"].includes(kind)
 
 /* A whole album can be left and gone on with later */
 const saveProgress = (state) =>
@@ -141,7 +141,10 @@ function saveDailyAnswer(state, isCorrect, points) {
 
 const getStatsKey = ({ album, mode }) => recordKey(mode, album)
 
-/* The record of survival, and of a whole album, is how many songs were guessed */
+/* Their record is how many songs were guessed, instead of the points */
+const isCountRecord = ({ kind }) =>
+  ["survival", "whole", "titles"].includes(kind)
+
 function finishGame(unfinished) {
   const state = {
     ...unfinished,
@@ -157,7 +160,7 @@ function finishGame(unfinished) {
   }
   const { album, correctCount, date, duel, kind, mode, records } = state
   if (date || duel || kind === "practice") return { ...state, screen: "over" }
-  const score = ["survival", "whole"].includes(kind) ? correctCount : state.score
+  const score = isCountRecord(state) ? correctCount : state.score
   const key = recordKey(mode, album, kind)
   const isCompleted = kind === "whole" && correctCount === state.rounds
   const isNewRecord = score > (records.scores[key] ?? 0)
@@ -217,7 +220,7 @@ function reduceGame(state, action) {
       return { ...state, status: "error" }
     case "songsFinished":
       // Every song was guessed, or one to practice isn't there anymore
-      return !["survival", "practice", "whole", "eras"].includes(state.kind) ||
+      return !["survival", "practice", "whole", "eras", "titles"].includes(state.kind) ||
         state.answers.length === 0
         ? { ...state, status: "error" }
         : finishGame({ ...state, rounds: state.answers.length })
@@ -276,7 +279,8 @@ function reduceGame(state, action) {
         score: state.score + points,
         streak,
         records:
-          streak > records.bestStreak
+          // Those of titles are too quick to compare them
+          streak > records.bestStreak && state.kind !== "titles"
             ? { ...records, bestStreak: streak }
             : records,
       }
@@ -292,11 +296,13 @@ function reduceGame(state, action) {
             unlocks: 0,
             round: state.round + 1,
           }
+    case "timeUp":
+      return finishGame(state)
     case "exited": {
       if (hasOwnStreak(state)) {
         // The songs guessed until now are a record already
         const { records } =
-          state.kind === "survival" ? finishGame(state) : state
+          ["survival", "titles"].includes(state.kind) ? finishGame(state) : state
         return { ...state, ...newGame, records, streak: state.heldStreak }
       }
       // Leaving is not a way to save the streak from a difficult song
